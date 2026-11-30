@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gruppe 4 projektboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Gruppe 4 projektboard, GitHub Pages + Firebase version.
+   VOICE work: a team planning tool, dense, calm and exact
+   IDEA the workshop T-card planning board: one card per job, slotted by status, a wall chart of who does what each day
+   PICTURE the live board itself (four status columns of cards); the time plan as a people x days grid
+   COLOUR white ground, ink #0d1220, cobalt #1240e0 title strip, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT cobalt strip with progress, team row, toolbar, board full width; phone: columns snap sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1220,#e8ecf8);--mute:light-dark(#566078,#9aa3b8);--zone:light-dark(#eef2ff,#131a2e);--line:light-dark(#d5dcef,#26324f);--card:light-dark(#ffffff,#18203a);--cob:#1240e0;--cobi:light-dark(#1240e0,#8aa5ff);--todo:light-dark(#8a93a8,#7a849c);--doing:light-dark(#1240e0,#6f8fff);--test:light-dark(#c77d00,#f0b13a);--done:light-dark(#178a4c,#3cc27a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.g{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--cob);color:#fff;padding-top:22px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(28px,3.6vw,42px);line-height:1.05;font-weight:700;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.88;font-size:15px}
+.prog{min-width:240px;flex:0 1 360px}
+.prog b{font:700 clamp(28px,3vw,36px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.prog span{opacity:.88;font-size:15px}
+.stack4{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.22);margin-top:10px}
+.stack4 i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;opacity:.92}
+.legend em{font-style:normal;white-space:nowrap}
+.legend em::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c);vertical-align:0}
+.team{background:var(--zone);padding-top:14px;padding-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.team h2{font-size:16px;margin-right:4px}
+.mem{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:4px 6px 4px 4px;min-height:40px}
+.mem.on{outline:2px solid var(--cobi);outline-offset:1px}
+.mem .pick{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0 4px 0 0;cursor:pointer;min-height:32px}
+.mem small{color:var(--mute);font-size:13px;white-space:nowrap}
+.mem .x{border:0;background:none;color:var(--mute);cursor:pointer;width:30px;height:30px;border-radius:50%;font-size:15px}
+.mem .x:hover{background:var(--zone);color:var(--ink)}
+.mem .x.sure{width:auto;padding:0 10px;border-radius:14px;background:#d1495b;color:#fff;font-size:13px}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:600 12px/1 Inter,sans-serif;flex:none}
+.add{display:flex;gap:6px;flex-wrap:wrap}
+.add input{width:190px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);font-size:16px}
+.btn{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--cobi);background:var(--cob);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--cobi)}
+.btn.warn{border-color:#d1495b;background:transparent;color:#d1495b}
+.btn.warn.sure{background:#d1495b;color:#fff}
+.btn:focus-visible,.card:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.pick:focus-visible,.x:focus-visible{outline:2px solid var(--cobi);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding-top:16px;padding-bottom:12px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.tab{border:0;background:none;height:38px;padding:0 16px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--cob);color:#fff}
+.bar input,.bar select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);font-size:16px}
+.bar input{width:220px}
+.sp{flex:1}
+.note{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:12px;padding-bottom:28px}
+.col{background:var(--zone);border-radius:12px;padding:12px;min-height:420px;scroll-snap-align:start}
+.col.over{outline:2px dashed var(--cobi);outline-offset:-2px}
+.col h2{font-size:17px;display:flex;align-items:center;gap:8px}
+.col h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.col h2 span{margin-left:auto;font:500 14px Inter,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px 10px;margin-top:8px;cursor:grab;box-shadow:0 1px 0 var(--line)}
+.card:hover{border-color:var(--cobi)}
+.card.drag{opacity:.45}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.meta>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day{flex:none;white-space:nowrap;font-weight:600;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--dc);color:#0d1220}
+.d0{--dc:#d5dcef}.d1{--dc:#bfe8e2}.d2{--dc:#c9d6ff}.d3{--dc:#e2d4fb}.d4{--dc:#ffdcbf}.d5{--dc:#f9d0e6}.d6{--dc:#d6f0cf}.d7{--dc:#fbe7a6}.d8{--dc:#cdebf7}.d9{--dc:#f6d4d4}.d10{--dc:#e3e0d6}
+.wk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tt{display:block;font-weight:600;font-size:15px;line-height:1.35;margin:4px 0 8px}
+.own{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.own .av{width:22px;height:22px;font-size:10px}
+.own.none::before{content:"";width:20px;height:20px;border-radius:50%;border:1.5px dashed var(--todo)}
+.empty{color:var(--mute);font-size:14px;padding:18px 4px}
+.plan{display:grid;grid-template-columns:170px repeat(5,minmax(150px,1fr));min-width:960px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.plan>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px}
+.plan .hd{background:var(--zone)}
+.plan .hd h3{font-size:16px}
+.plan .hd small{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.mini{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--done)}
+.lane{display:flex;align-items:flex-start;gap:8px;background:var(--zone)}
+.lane b{display:block;font-size:15px;line-height:1.3}
+.lane small{color:var(--mute);font-size:13px}
+.chip{display:flex;gap:7px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:13px;line-height:1.3;cursor:pointer}
+.chip:hover{border-color:var(--cobi)}
+.chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
+.chip.done{color:var(--mute);text-decoration:line-through}
+.chip b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.planfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:28px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(620px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,13,24,.5)}
+.dh{background:var(--cob);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dh h2{font-size:22px;line-height:1.15}
+.dh small{opacity:.88;font-size:14px}
+.dh .x{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:8px;flex:none}
+.db{padding:16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.db label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.db .w{grid-column:1/-1}
+.db input,.db select,.db textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--card);font-size:16px}
+.db textarea{min-height:110px;resize:vertical;line-height:1.45}
+.df{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 18px}
+.df .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:15px;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;height:32px}
+.sync{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:rgba(255,255,255,.18)}
+.state code{background:var(--zone);padding:1px 5px;border-radius:4px}
+.out{border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;cursor:pointer;margin-left:6px}
+.locked .team,.locked .bar{display:none}
+.login{max-width:440px;margin:40px 0 60px}
+.login h2{font-size:clamp(24px,3vw,32px);line-height:1.1}
+.login label{display:block;font-weight:600;font-size:14px;margin-top:18px}
+.lrow{display:flex;gap:8px;margin-top:6px}
+.lrow input{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);font-size:16px}
+.lrow .btn{height:44px}
+.lerr{color:#d1495b;font-weight:600;min-height:1.5em;margin:10px 0 0}
+.state{margin:24px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:900px){.scroll.snap{scroll-snap-type:x mandatory}.cols{grid-template-columns:repeat(4,minmax(78vw,1fr))}}
+@media(max-width:600px){.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top g">
+  <div>
+    <h1>Gruppe 4 projektboard</h1>
+    <p>Svendeprøve H3 · build week Mon 30/11 – Fri 4/12 · report week Mon 7/12 – Fri 11/12 · hand-in Sun 13/12 at 11:00</p>
+    <p><span class="sync" id="sync">Connecting…</span> <button class="out" id="logout" type="button" hidden>Log out</button></p>
+  </div>
+  <div class="prog" aria-live="polite">
+    <b id="pDone">0</b> <span id="pOf">of 0 tasks done</span>
+    <div class="stack4" id="pBar"></div>
+    <div class="legend" id="pLeg"></div>
+  </div>
+</header>
+
+<section class="team g" aria-label="Team">
+  <h2>Team</h2>
+  <div id="members" style="display:contents"></div>
+  <form class="add" id="addForm">
+    <input id="mName" maxlength="40" placeholder="Add a team member" aria-label="Name of new team member" autocomplete="off">
+    <button class="btn" type="submit">Add</button>
+  </form>
+</section>
+
+<div class="bar g">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tBoard" data-v="board">Kanban</button>
+    <button class="tab" role="tab" id="tPlan" data-v="plan">Time plan</button>
+  </div>
+  <input id="q" type="search" placeholder="Search tasks or devices" aria-label="Search tasks">
+  <select id="fDay" aria-label="Filter by day">
+    <option value="all">All days</option>
+    <optgroup label="Week 1 · Build"><option value="1">Day 1 · Mon 30/11</option><option value="2">Day 2 · Tue 1/12</option><option value="3">Day 3 · Wed 2/12</option><option value="4">Day 4 · Thu 3/12</option><option value="5">Day 5 · Fri 4/12</option></optgroup>
+    <optgroup label="Week 2 · Report"><option value="6">Day 6 · Mon 7/12</option><option value="7">Day 7 · Tue 8/12</option><option value="8">Day 8 · Wed 9/12</option><option value="9">Day 9 · Thu 10/12</option><option value="10">Day 10 · Fri 11/12</option></optgroup>
+  </select>
+  <select id="fWho" aria-label="Filter by person"></select>
+  <span class="sp"></span>
+  <button class="btn" id="newTask" type="button">New task</button>
+</div>
+
+<main class="g">
+  <form class="login" id="login" hidden autocomplete="on">
+    <h2>Enter the group password</h2>
+    <p class="note">The board is locked so only Gruppe 4 can see and change it. You stay logged in on this device.</p>
+    <input type="text" name="username" autocomplete="username" id="lUser" hidden>
+    <label for="lPw">Password</label>
+    <div class="lrow"><input id="lPw" type="password" autocomplete="current-password" required><button class="btn" type="submit" id="lBtn">Unlock</button></div>
+    <p class="lerr" id="lErr" role="alert"></p>
+  </form>
+  <div class="state" id="state">Loading the board…</div>
+  <div id="vBoard" class="scroll snap" hidden><div class="cols" id="cols"></div></div>
+  <div id="vPlan" hidden>
+    <div class="wk">
+      <div class="tabs" role="tablist" aria-label="Week">
+        <button class="tab wkb" type="button" role="tab" data-wk="1" id="wk1">Week 1 · Build</button>
+        <button class="tab wkb" type="button" role="tab" data-wk="2" id="wk2">Week 2 · Report</button>
+      </div>
+      <span class="note" id="wkNote"></span>
+    </div>
+    <div class="scroll"><div class="plan" id="plan"></div></div>
+    <div class="planfoot">
+      <button class="btn ghost" id="copyPlan" type="button">Copy time plan as a table</button>
+      <span class="note">Pastes into Word or Excel for the report's Tidsplan section.</span>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <form method="dialog" id="dForm">
+    <div class="dh"><div><small id="dCode"></small><h2 id="dTitle">Task</h2></div><button class="x" value="cancel" aria-label="Close">×</button></div>
+    <div class="db">
+      <label class="w">Task<input id="fTitle" maxlength="160" required></label>
+      <label>Device<input id="fDevice" maxlength="60"></label>
+      <label>Day<select id="fDayE"><option value="0">No day</option><optgroup label="Week 1 · Build"><option value="1">Day 1 · Mon 30/11</option><option value="2">Day 2 · Tue 1/12</option><option value="3">Day 3 · Wed 2/12</option><option value="4">Day 4 · Thu 3/12</option><option value="5">Day 5 · Fri 4/12</option></optgroup><optgroup label="Week 2 · Report"><option value="6">Day 6 · Mon 7/12</option><option value="7">Day 7 · Tue 8/12</option><option value="8">Day 8 · Wed 9/12</option><option value="9">Day 9 · Thu 10/12</option><option value="10">Day 10 · Fri 11/12</option></optgroup></select></label>
+      <label>Status<select id="fStatus"><option value="todo">To do</option><option value="doing">In progress</option><option value="test">Testing</option><option value="done">Done</option></select></label>
+      <label>Assigned to<select id="fOwner"></select></label>
+      <label class="w">Details<textarea id="fDetails" maxlength="2000"></textarea></label>
+      <label>Depends on<input id="fDepends" maxlength="200"></label>
+      <label>Report section<input id="fReport" maxlength="60"></label>
+    </div>
+    <div class="df">
+      <button class="btn warn" type="button" id="dDel">Delete task</button>
+      <span class="sp"></span>
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn" type="button" id="dSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Undo</button></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// =====================================================================
+//  STEP 1: paste the firebaseConfig from the Firebase console here.
+//  (Project settings > Your apps > Web app > SDK setup and configuration)
+// =====================================================================
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE",
+  appId: "PASTE"
+};
+
+// =====================================================================
+//  STEP 2: the email of the group account you created in
+//  Firebase > Authentication > Users. The password is NOT stored here:
+//  everyone types it on the login screen.
+// =====================================================================
+const BOARD_EMAIL = "PASTE_THE_GROUP_ACCOUNT_EMAIL";
+// =====================================================================
+
+// Starter tasks: [code, day, device, task, details, depends on, report section]
+const SEED = [
+["P01",1,"Whole group","Plan the project and split the tasks","Make the tidsplan (a schedule in table form for the report) and put an owner on every task in this kanban.","","5 Tidsplan"],
+["P02",1,"Whole group","Make the IP plan and print it","Every subnet, device IP, gateway and DNS. Print it and hang it by the group's equipment.","","6 Topologi"],
+["P03",1,"Whole group","Draw the topology diagram and print it","The whole network with IP addresses and hostnames. Print it and hang it by the group's equipment.","Whole group: IP plan","6 Topologi"],
+["P04",1,"Whole group","Start the protokol (dagbog)","Write each day's work, successes and problems, and who worked on what. Goes in the report as bilag.","","18 Protokol"],
+["T44",1,"Gruppe4.1 (R1)","Configure the edge router","Hostname, user admin / Password, interfaces, default route to the ISP, routes to the internal networks, NAT overload, port forward to Webserver4.","","11 Routere/Switch"],
+["T45",1,"Gruppe4.2 (R2)","Configure router-on-a-stick","Subinterfaces for VLAN 2 (native), 10, 20, 30, 40, 99. ip helper-address to DC2. Default route to R1.","Whole group: IP plan","11 Routere/Switch"],
+["T46",1,"Gruppe4.3 (R3)","Configure the guest router","DHCP pool for the guest PC, ACL that blocks VLAN 10/20/30/99 but allows the webserver and internet. Default route to R1.","Whole group: IP plan","11 Routere/Switch"],
+["T47",1,"Switch A","Configure Switch A","Hostname, admin / Password, VTP server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks with native VLAN 2, management IP in VLAN 99.","Whole group: IP plan","11 Routere/Switch"],
+["T48",1,"Switch B","Configure Switch B","VTP client, trunk to Switch A, access port in VLAN 40 for Webserver4, management IP.","Whole group: IP plan","11 Routere/Switch"],
+["T49",1,"Switch C","Configure Switch C","VTP client, trunk to Switch A, management IP.","Switch A: configured","11 Routere/Switch"],
+["T01",2,"DC1","Install Windows Server with 2 NTFS partitions","Server 2016/2019/2022. C: system, D: data. Hostname DC1, Danish keyboard, static IP from the IP plan, admin password P@ssw0rd.","","12 Installation"],
+["T02",2,"DC1","Install AD DS and create the domain","New forest gruppe4.datamek.dk, DC1 is the first DC.","DC1: Windows Server installed","12 Installation"],
+["T03",2,"DC1","Set up AD-integrated DNS","Forward zone gruppe4.datamek.dk, reverse lookup zone for your subnets, forwarder to external DNS. Test both ways with nslookup.","DC1: domain created","12 Installation"],
+["T19",2,"DC2","Install Windows Server with 2 NTFS partitions","Hostname DC2, Danish keyboard, static IP, admin password P@ssw0rd.","","12 Installation"],
+["T20",2,"DC2","Join the domain and promote to second DC","AD-integrated DNS on DC2 too, same forwarder. Each DC uses the other as preferred DNS.","DC1: domain created; DC2: Windows Server installed","12 Installation"],
+["T29",2,"Webserver4","Install Linux","Distro of your choice. Hostname Webserver4, Danish keyboard, static IP in VLAN 40, DNS = the DCs. Connect to Switch B.","","12 Installation"],
+["T30",2,"Webserver4","Install and test the web server","Apache or Nginx with a test page. Open the firewall for HTTP/HTTPS.","Webserver4: Linux installed","12 Installation"],
+["T31",2,"Webserver4","Add DNS records for Webserver4","A and PTR record on the DCs.","DC1: DNS; Webserver4: Linux installed","12 Installation"],
+["T33",2,"Klient10","Install Windows 10/11","Danish keyboard, IP from DHCP. Placed in VLAN 10.","","13 Klientmaskine"],
+["T34",2,"Klient20","Install Windows 10/11","Danish keyboard, IP from DHCP. Placed in VLAN 20.","","13 Klientmaskine"],
+["T38",2,"Gæste PC","Install Windows (not in the domain)","Danish keyboard. IP and DNS from DHCP, never static. Must not join the domain.","","13 Klientmaskine"],
+["T42",2,"Netværksprinter","Set the printer to DHCP and note its MAC","Gets its IP from the DHCP reservation on DC2.","","12 Installation"],
+["T43",2,"NAS (Backupenhed)","Set the NAS to DHCP and create a backup share","Note the MAC for the reservation. Share and account for the server backups. Place in VLAN 30.","","12 Installation"],
+["T04",3,"DC1","Build the OU structure","Mirror the org plan: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation). Own OUs for computers and groups. Draw it for the report.","DC1: domain created","10 OU struktur"],
+["T05",3,"DC1","Create IGDLA groups","Global groups per department/role (chefs, værkførere, elever/lærlinge, IT, board, personaleforening). Domain local groups per folder right. Global groups go into domain local groups.","DC1: OU structure","15 Dokumentation"],
+["T06",3,"DC1","Create all users","All employees from the virksomhedsmodel. Login = initials, password P@ssw0rd. Set home folder (H:) and roaming profile path. Make the user table (name, department, ID, password) and print it.","DC1: OU structure; DC1: IGDLA groups; DC2: folder structure","14 Ny medarbejder"],
+["T07",3,"DC1","Delegate password reset to Gunnar Jensen","Superbruger in Produktion can reset passwords for the department's staff, but not for Line Kold (produktionschef). Delegation of Control on the right OU. Document the solution.","DC1: users created","15 Dokumentation"],
+["T08",3,"DC1","Set up the personaleforening groups","Pick 10 members (can read) and a board of at least 5 of them (can write).","DC1: IGDLA groups; DC1: users created","15 Dokumentation"],
+["T21",3,"DC2","Install and authorize DHCP with scopes","Scopes for the client VLANs from the IP plan, with router, DNS and domain options. R2 needs ip helper-address pointing at DC2.","DC2: promoted to DC","12 Installation"],
+["T22",3,"DC2","DHCP reservations for printer and NAS","Reserve by MAC address, as the assignment demands.","DC2: DHCP; Printer: on DHCP; NAS: on DHCP","12 Installation"],
+["T23",3,"DC2","File server: create the folder structure on D:","Brugere (hidden), department folders, Manualer, Programmer (with subfolders for programs and antivirus), AdminOpgaver, Personalesager (hidden), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiles, wallpapers, software. Draw it for the report.","DC2: Windows Server installed","8 Mappestruktur"],
+["T24",3,"DC2","Set share and NTFS rights through the groups","Follow the Betingelser list (e.g. IT read/write/modify on Manualer and Programmer, lærling read only; Produktion read on Manualer). Make the drive table: drive, folder, group, rights.","DC1: IGDLA groups; DC2: folder structure","9 Drev struktur"],
+["T25",3,"DC2","FSRM quota of 500 MB on home folders","Hard quota on each user's home folder.","DC2: folder structure","12 Installation"],
+["T35",3,"Klient10 + Klient20","Join both clients to the domain","Move the computer objects to the right OU. Describe the steps for the report.","DC2: DHCP; Klient10 + Klient20: Windows installed","13 Klientmaskine"],
+["T36",3,"Klient10 + Klient20","Install antivirus on both clients","Required on both clients.","Klient10 + Klient20: Windows installed","13 Klientmaskine"],
+["T09",4,"DC1 (GPO)","GPO: wallpaper per department","One wallpaper per department, image files stored on the file server.","DC1: OU structure; DC2: folder structure","12 Installation"],
+["T10",4,"DC1 (GPO)","GPO: remove Run for everyone except IT","Filter or deny the GPO for the IT group.","DC1: IGDLA groups","12 Installation"],
+["T11",4,"DC1 (GPO)","GPO: block CMD and PowerShell except IT","Same filtering as T10.","DC1: IGDLA groups","12 Installation"],
+["T12",4,"DC1 (GPO)","GPO: intranet as locked browser start page","Intranet is the start page and users cannot choose another.","DC2: intranet (IIS)","12 Installation"],
+["T13",4,"DC1 (GPO)","GPO: map network drives","H: home, J: department, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, plus free letters for AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening. Target by group.","DC2: folder structure; DC2: share and NTFS rights","9 Drev struktur"],
+["T14",4,"DC1 (GPO)","GPO: limit roaming profiles to 200 MB","Limit profile size policy for all users.","DC1: users created","12 Installation"],
+["T15",4,"DC1 (GPO)","GPO: deploy the printer to all users","Everyone gets the printer through the print server.","DC2: print server","12 Installation"],
+["T16",4,"DC1 (GPO)","GPO: deploy software from the file server","A small program of your choice (MSI), installed from a share on DC2.","DC2: deployment package","12 Installation"],
+["T17",4,"DC1 (GPO)","GPO: allow remote administration of servers","Enable RDP/WinRM and firewall rules so servers can be managed from the clients (e.g. RSAT on an IT client).","DC1: Windows Server installed; DC2: Windows Server installed","12 Installation"],
+["T26",4,"DC2","Install the print server and share the printer","Driver, share and permissions so all users can print.","DC2: DHCP reservations","12 Installation"],
+["T27",4,"DC2","Install IIS and the intranet page","The intranet page is kept up to date by the informationsmedarbejder (Ulla Hansen), so give her write access to the site content. Add a DNS name for the site.","DC2: promoted to DC","12 Installation"],
+["T28",4,"DC2","Put the deployment package on a share","The MSI for T16, with read for domain computers.","DC2: folder structure","12 Installation"],
+["T18",5,"DC1 + DC2","Set up backup to the NAS","Back up the most important data to the NAS box (Windows Server Backup or third-party). Describe the backup routines and justify your choice.","NAS: backup share","15 Dokumentation"],
+["T32",5,"Webserver4","Test access from the external net","Must be reachable from outside through the port forward on Gruppe4.1.","Webserver4: web server running; R1: configured","12 Installation"],
+["T37",5,"Klient10 + Klient20","Test users and GPOs on the clients","Log in as users from different departments on both clients: roaming profile follows, drives map, wallpaper, Run/CMD blocked for non-IT, intranet start page, printer, deployed software. gpresult /r.","DC1: all GPOs; Klient10 + Klient20: joined to domain","15 Dokumentation"],
+["T39",5,"Gæste PC","Test guest access","Internet works and the webserver (VLAN 40) opens. VLAN 10, 20, 30 and 99 must be blocked.","Webserver4: web server running; Gæste PC: Windows installed; R3: configured","15 Dokumentation"],
+["T40",5,"All devices","Check every keyboard is set to Danish","Assignment rule for all keyboards in the network.","","15 Dokumentation"],
+["T41",5,"All Windows machines","Install Office 2010 where needed","Available in the equipment list; not a stated requirement, so only if the group wants it.","",""],
+["T50",5,"All routers + switches","Save configs and collect outputs for bilag","copy run start, show run, show ip int brief, show vlan, ping/traceroute tests. Configs and key outputs go in as bilag.","All routers and switches: configured","11 Routere/Switch"],
+["R01",6,"Report","Set up the report template","Header with education and school period; footer with page number and page count. Margins left 2.5, right 2; line spacing 1.5; Times New Roman 12. Under every main heading: who implemented, wrote and tested that part.","","1 Rapportens layout"],
+["R02",6,"Report","Front page and table of contents","Front page without header/footer: title, date, class, education, school period, group number, members' names with signatures, photo of the group. Table of contents generated automatically, at least 2 levels.","Report: template","2 Forside · 3 Indhold"],
+["R03",6,"Report","Write the forord and the tidsplan","Forord: a short description of the project for an overview. Tidsplan in table form (use Copy time plan on this board).","Report: template","4 Forord · 5 Tidsplan"],
+["R04",6,"Report","Topology drawing of the finished network","The finished network with IP numbers, client and server types and hostnames.","Whole group: IP plan","6 Topologi"],
+["R05",6,"Report","Drawing of the company's organisation","The org plan from the assignment, extended with who works in each department.","","7 Virksomhedens organisation"],
+["R06",7,"Report","Drawing of the folder structure","The folder structure used on the file server.","DC2: folder structure","8 Mappestruktur"],
+["R07",7,"Report","Table of drives, folders and rights","Every drive letter with its folder and the rights per group.","DC2: share and NTFS rights","9 Drev struktur"],
+["R08",7,"Report","Drawing of the OU structure","The OU structure used in AD.","DC1: OU structure","10 OU struktur"],
+["R09",7,"Report","Router and switch section","Router configs with a comment on each line; the VLAN part of the switch configs. Commands to save and show the config, show interface state and test routing, plus other relevant ones. Key outputs and full configs go in as bilag.","All routers + switches: configs saved","11 Routere/Switch"],
+["R10",8,"Report","Installation: Windows Server and AD/DNS","Description of the Windows Server installation and of the AD/DNS installation, in structured form.","DC1: domain created; DC1: DNS","12 Installation"],
+["R11",8,"Report","Servers: DC1 and DC2","For each server: name and full description; short installation and configuration incl. group policies; test description (tools to check the server).","DC1: all GPOs; DC2: all roles","12 Installation"],
+["R12",8,"Report","Servers: Webserver4 (Linux)","Name and description, installation and configuration, and how it is tested from the external net and the guest PC.","Webserver4: tested from outside","12 Installation"],
+["R13",9,"Report","Klientmaskine: joining the domain","Describe how the Windows client becomes part of the domain.","Klient10 + Klient20: joined to domain","13 Klientmaskine"],
+["R14",9,"Report","Routine for hiring a new employee","In bullet points, with an example of creating a new employee.","DC1: users created","14 Ny medarbejder"],
+["R15",9,"Report","Other documentation the assignment asks for","Backup routines and why the group chose its routine, the intranet solution, Gunnar Jensen's password reset, the personaleforening, the user table and the group policies. Heading fits each topic.","","15 Dokumentation"],
+["R16",9,"Report","Write the conclusion","Problems in the setup and ideas to solve them; how the concept could be improved.","","16 Konklusion"],
+["R17",10,"Report","Literature list","Materials used to solve the project.","","17 Litteraturliste"],
+["R18",10,"Report","Finish the protokol (dagbog) as bilag","Each day's work, successes and problems, and which tasks each member worked on.","Whole group: protokol started","18 Protokol"],
+["R19",10,"Report","Proofread the whole report","Sections in exactly the required order. No \"man\", \"vi\" or \"jeg\". At most 80 pages plus bilag. Changes from default settings documented.","Report: all sections written","Hele rapporten"],
+["R20",10,"Each member","Write your own afslutning","Personal evaluation and ideas to improve the project. Each member writes their own and hands it to the teacher.","","Afslutning"],
+["R21",10,"Whole group","Hand in the report","Deadline Sun 13/12 at 11:00. Check that bilag (configs, outputs, protokol) are attached.","Report: proofread","Projektaflevering"]
+];
+
+const DAYS=['No day','Day 1 · Mon 30/11','Day 2 · Tue 1/12','Day 3 · Wed 2/12','Day 4 · Thu 3/12','Day 5 · Fri 4/12','Day 6 · Mon 7/12','Day 7 · Tue 8/12','Day 8 · Wed 9/12','Day 9 · Thu 10/12','Day 10 · Fri 11/12'];
+const MAXDAY=DAYS.length-1;
+let planWeek=new Date()>=new Date(2026,11,6)?2:1;
+const ST=[['todo','To do','var(--todo)'],['doing','In progress','var(--doing)'],['test','Testing','var(--test)'],['done','Done','var(--done)']];
+const STK=ST.map(s=>s[0]);
+const COLORS=['#1240e0','#d1495b','#178a4c','#c77d00','#7b3fe4','#0f8b8d','#c2410c','#be185d'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let fs=null,tasks=[],members=[],view='board',fWho='all',fDay='all',q='',editing=null,undo=null,loadedT=false,loadedM=false,failed=false;
+
+const dayN=t=>{const n=Math.round(Number(t.day));return n>=1&&n<=MAXDAY?n:0};
+const stOf=t=>STK.includes(t.status)?t.status:'todo';
+const colOf=m=>/^#[0-9a-f]{6}$/i.test(m?.color||'')?m.color:'#566078';
+const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const memberOf=id=>members.find(m=>m._id===id)||null;
+const byPlan=(a,b)=>(dayN(a)||9)-(dayN(b)||9)||String(a.code||'').localeCompare(String(b.code||''),undefined,{numeric:true});
+const avatar=m=>`<span class="av" style="background:${colOf(m)}">${esc(initials(m.name))}</span>`;
+
+function visible(t){
+  if(fWho==='none'&&t.owner&&memberOf(t.owner))return false;
+  if(fWho!=='all'&&fWho!=='none'&&t.owner!==fWho)return false;
+  if(fDay!=='all'&&dayN(t)!==Number(fDay))return false;
+  if(q){const s=(t.code+' '+t.title+' '+t.device+' '+t.details).toLowerCase();if(!s.includes(q))return false}
+  return true;
+}
+
+function renderTop(){
+  const n=tasks.length,c={};STK.forEach(k=>c[k]=tasks.filter(t=>stOf(t)===k).length);
+  $('pDone').textContent=c.done;
+  $('pOf').textContent=`of ${n} task${n===1?'':'s'} done`;
+  $('pBar').innerHTML=n?ST.map(([k,,col])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':col}"></i>`).join(''):'';
+  $('pLeg').innerHTML=ST.map(([k,l,col])=>`<em style="--c:${k==='todo'?'rgba(255,255,255,.5)':col}">${l} ${c[k]}</em>`).join('');
+}
+
+function renderTeam(){
+  $('members').innerHTML=members.map(m=>{
+    const mine=tasks.filter(t=>t.owner===m._id),d=mine.filter(t=>stOf(t)==='done').length;
+    return `<span class="mem${fWho===m._id?' on':''}"><button class="pick" type="button" data-who="${esc(m._id)}" title="Show only ${esc(m.name)}'s tasks">${avatar(m)}<span>${esc(m.name)}</span><small>${d}/${mine.length}</small></button><button class="x" type="button" data-rm="${esc(m._id)}" aria-label="Remove ${esc(m.name)}">×</button></span>`;
+  }).join('')||'<span class="note">No team members yet. Add everyone in the group, then assign tasks.</span>';
+  const opts=[['all','Everyone'],['none','Unassigned'],...members.map(m=>[m._id,m.name])];
+  if(!opts.some(o=>o[0]===fWho))fWho='all';
+  $('fWho').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}"${v===fWho?' selected':''}>${esc(l)}</option>`).join('');
+}
+
+function cardHTML(t){
+  const m=memberOf(t.owner),d=dayN(t);
+  return `<button class="card" type="button" draggable="true" data-id="${esc(t._id)}"><span class="meta"><span>${esc(t.code)} · ${esc(t.device)}</span><span class="day d${d}">${d?'Day '+d:'No day'}</span></span><span class="tt">${esc(t.title)}</span>${m?`<span class="own">${avatar(m)}${esc(m.name)}</span>`:'<span class="own none">Unassigned</span>'}</button>`;
+}
+
+function renderBoard(){
+  const vis=tasks.filter(visible).sort(byPlan);
+  $('cols').innerHTML=ST.map(([k,l,col])=>{
+    const list=vis.filter(t=>stOf(t)===k);
+    return `<section class="col" data-st="${k}" style="--c:${col}"><h2>${l}<span>${list.length}</span></h2>${list.map(cardHTML).join('')||'<div class="empty">Drop a card here</div>'}</section>`;
+  }).join('');
+}
+
+function renderPlan(){
+  let lanes=[...members.map(m=>({id:m._id,m})),{id:null,m:null}];
+  if(fWho==='none')lanes=lanes.filter(l=>!l.id);else if(fWho!=='all')lanes=lanes.filter(l=>l.id===fWho);
+  const vis=tasks.filter(visible).sort(byPlan);
+  const days=planWeek===2?[6,7,8,9,10]:[1,2,3,4,5];
+  $('wk1').setAttribute('aria-selected',planWeek===1);$('wk2').setAttribute('aria-selected',planWeek===2);
+  const wkAll=tasks.filter(t=>days.includes(dayN(t))),wkDone=wkAll.filter(t=>stOf(t)==='done').length;
+  $('wkNote').textContent=`${planWeek===2?'Report writing, Mon 7/12 – Fri 11/12':'Building the network, Mon 30/11 – Fri 4/12'} · ${wkDone}/${wkAll.length} done`;
+  let h='<div class="hd"><h3>Who</h3><small>tasks · done</small></div>';
+  h+=days.map(d=>{const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;return `<div class="hd"><h3>${DAYS[d].split(' · ')[0]}</h3><small>${DAYS[d].split(' · ')[1]} · ${dn}/${all.length} done</small><div class="mini"><i style="width:${all.length?dn/all.length*100:0}%"></i></div></div>`}).join('');
+  for(const l of lanes){
+    const own=vis.filter(t=>l.id?t.owner===l.id:!(t.owner&&memberOf(t.owner)));
+    if(!l.id&&!own.length&&members.length)continue;
+    const dn=own.filter(t=>stOf(t)==='done').length;
+    h+=`<div class="lane">${l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.m?esc(l.m.name):'Unassigned'}</b><small>${own.length} · ${dn} done</small></div></div>`;
+    h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>`<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${esc(t.title)}</span></button>`).join('')}</div>`).join('');
+  }
+  $('plan').innerHTML=h;
+}
+
+function setState(msg,html){const s=$('state');s.hidden=false;if(html)s.innerHTML=msg;else s.textContent=msg}
+
+function render(){
+  renderTop();renderTeam();
+  const ready=loadedT&&loadedM&&!failed;
+  const rSeed=SEED.filter(r=>r[0][0]==='R'),missingR=rSeed.filter(r=>!tasks.some(t=>t._id===r[0]));
+  if(ready&&!tasks.length){setState(`<p style="margin:0 0 12px">The board is empty. Load the ${SEED.length} starter tasks from the svendeprøve plan (build week and report week), or add your own with New task.</p><button class="btn" type="button" id="seedBtn">Load the ${SEED.length} starter tasks</button>`,true)}
+  else if(ready&&missingR.length===rSeed.length){setState(`<p style="margin:0 0 12px">New: a report-writing week, Mon 7/12 – Fri 11/12, with ${rSeed.length} tasks that follow the report's required order.</p><button class="btn" type="button" id="seedBtn">Add the ${rSeed.length} report-week tasks</button>`,true)}
+  else if(ready)$('state').hidden=true;
+  $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';
+  $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
+  if(ready){view==='board'?renderBoard():renderPlan()}
+}
+
+let tt=null;
+function toast(msg,canUndo){
+  $('tMsg').textContent=msg;$('tUndo').hidden=!canUndo;$('toast').classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),canUndo?6000:4000);
+}
+function fail(e){
+  const c=e&&e.code;
+  if(c==='permission-denied')toast('Firebase refused the change. Check the Firestore rules (see the setup notes).');
+  else if(c==='resource-exhausted')toast('The free Firebase limit for today is used up. Try again tomorrow.');
+  else toast('Could not save. Check your connection and try again.');
+}
+function setSync(t){$('sync').textContent=t}
+
+async function patch(id,fields,canUndo=true){
+  const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
+  const prev={};for(const k in fields)prev[k]=t[k]??null;
+  try{await updateDoc(doc(fs,'tasks',id),fields);if(canUndo){undo={id,prev};toast(`${t.code||'Task'} saved`,true)}}
+  catch(e){fail(e)}
+}
+$('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Change undone',false)};
+
+function fillOwners(sel){
+  $('fOwner').innerHTML='<option value="">Unassigned</option>'+members.map(m=>`<option value="${esc(m._id)}"${m._id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
+}
+function openTask(id){
+  if(!fs)return;
+  const t=id?tasks.find(x=>x._id===id):null;if(id&&!t)return;
+  editing=t?t._id:'new';
+  $('dCode').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`:'New task';
+  $('dTitle').textContent=t?t.title:'New task';
+  $('fTitle').value=t?.title||'';$('fDevice').value=t?.device||'';
+  $('fDayE').value=String(t?dayN(t):(fDay==='all'?1:fDay));$('fStatus').value=t?stOf(t):'todo';
+  fillOwners(t&&memberOf(t.owner)?t.owner:(t?'':(fWho!=='all'&&fWho!=='none'?fWho:'')));
+  $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
+  $('dDel').hidden=!t;$('dDel').classList.remove('sure');$('dDel').textContent='Delete task';
+  $('dlg').showModal();
+}
+$('dSave').onclick=async()=>{
+  if(!fs)return;
+  const v={title:$('fTitle').value.trim(),device:$('fDevice').value.trim(),day:Number($('fDayE').value),status:$('fStatus').value,owner:$('fOwner').value||null,details:$('fDetails').value.trim(),depends:$('fDepends').value.trim(),report:$('fReport').value.trim()};
+  if(!v.title){$('fTitle').focus();return}
+  $('dlg').close();
+  if(editing==='new'){
+    const n=tasks.filter(t=>/^N\d+$/.test(t.code||'')).length+1;
+    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now()});toast('Task added',false)}catch(e){fail(e)}
+  }else{
+    const t=tasks.find(x=>x._id===editing);if(!t)return;
+    const ch={};for(const k in v)if((t[k]??(k==='owner'?null:''))!==v[k])ch[k]=v[k];
+    if(Object.keys(ch).length)await patch(t._id,ch);
+  }
+};
+$('dDel').onclick=async()=>{
+  const b=$('dDel');
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Click again to delete';return}
+  const id=editing;$('dlg').close();
+  try{await deleteDoc(doc(fs,'tasks',id));toast('Task deleted',false)}catch(e){fail(e)}
+};
+
+async function seed(btn){
+  if(!fs)return;
+  const label=btn.textContent,add=(tasks.length?SEED.filter(r=>r[0][0]==='R'):SEED).filter(r=>!tasks.some(t=>t._id===r[0]));
+  if(!add.length)return;
+  btn.disabled=true;btn.textContent='Loading…';
+  try{
+    const b=writeBatch(fs);
+    add.forEach(r=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:SEED.indexOf(r)+1}));
+    await b.commit();toast(`${add.length} tasks added`,false);
+  }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
+}
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('#seedBtn');if(s){seed(s);return}
+  const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
+  const p=e.target.closest('[data-who]');if(p){fWho=fWho===p.dataset.who?'all':p.dataset.who;render();return}
+  const r=e.target.closest('[data-rm]');if(r)removeMember(r);
+  const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;render();return}
+  const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
+});
+async function removeMember(btn){
+  if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Remove?';setTimeout(()=>{btn.classList.remove('sure');btn.textContent='×'},4000);return}
+  const id=btn.dataset.rm;if(!fs)return;
+  try{
+    const mine=tasks.filter(t=>t.owner===id);
+    const b=writeBatch(fs);mine.forEach(t=>b.update(doc(fs,'tasks',t._id),{owner:null}));b.delete(doc(fs,'members',id));
+    await b.commit();toast('Team member removed; their tasks are now unassigned',false);
+  }catch(e){fail(e)}
+}
+$('addForm').onsubmit=async e=>{
+  e.preventDefault();const name=$('mName').value.trim().slice(0,40);if(!name)return;
+  if(!fs){toast('Add your Firebase config first (see the setup notes).');return}
+  const used=members.map(m=>m.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[members.length%COLORS.length];
+  $('mName').value='';
+  try{await addDoc(collection(fs,'members'),{name,color,created:Date.now()})}catch(err){$('mName').value=name;fail(err)}
+};
+$('newTask').onclick=()=>{if(!fs){toast('Add your Firebase config first (see the setup notes).');return}openTask(null)};
+$('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+$('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all')planWeek=Number(fDay)>5?2:1;render()};
+$('fWho').onchange=e=>{fWho=e.target.value;render()};
+
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('drag');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
+document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
+
+$('copyPlan').onclick=async()=>{
+  const rows=[['Day','ID','Task','Device','Assigned to','Status']];
+  for(const t of [...tasks].sort(byPlan))rows.push([DAYS[dayN(t)],t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||'Unassigned',ST[STK.indexOf(stOf(t))][1]]);
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Time plan copied. Paste it into Word or Excel.',false)}
+  catch(_){toast('Copy was blocked by the browser. Select the grid and copy it by hand.',false)}
+};
+
+function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';render()}
+window.addEventListener('hashchange',route);
+route();
+
+let auth=null,unsubs=[],timer=null;
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];clearTimeout(timer);tasks=[];members=[];loadedT=false;loadedM=false;failed=false}
+function startData(){
+  setSync('Connecting…');
+  timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('The board data cannot be reached yet. It will appear by itself once the connection is back.')}},10000);
+  const onErr=e=>{clearTimeout(timer);failed=true;setSync('Not connected');setState(e&&e.code==='permission-denied'?'Firebase refused access. Check that BOARD_EMAIL in index.html matches the group account, and that the Firestore rules from the setup notes are published.':'The board could not load. Reload the page to try again.');render()};
+  unsubs.push(onSnapshot(collection(fs,'tasks'),{includeMetadataChanges:true},s=>{
+    tasks=s.docs.map(x=>({...x.data(),_id:x.id}));
+    if(!s.metadata.fromCache)loadedT=true;else if(s.size)loadedT=true;
+    setSync(s.metadata.hasPendingWrites?'Saving…':s.metadata.fromCache?'Offline, will sync':'Synced');
+    if(loadedT&&loadedM)clearTimeout(timer);render();
+  },onErr));
+  unsubs.push(onSnapshot(collection(fs,'members'),s=>{
+    members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
+    loadedM=true;if(loadedT&&loadedM)clearTimeout(timer);render();
+  },onErr));
+}
+function lock(on){
+  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;
+  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('members').innerHTML='';setSync('Locked');setTimeout(()=>$('lPw').focus(),50)}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();if(!auth)return;
+  const pw=$('lPw').value;if(!pw)return;
+  $('lBtn').disabled=true;$('lErr').textContent='';
+  try{await signInWithEmailAndPassword(auth,BOARD_EMAIL,pw);$('lPw').value=''}
+  catch(err){const c=err&&err.code||'';$('lErr').textContent=c==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':c==='auth/network-request-failed'?'No connection. Check the internet and try again.':(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')?'Wrong password.':'Could not log in. Try again.'}
+  finally{$('lBtn').disabled=false}
+};
+$('logout').onclick=async()=>{if(auth){try{await signOut(auth)}catch(_){}}};
+function start(){
+  if(String(firebaseConfig.apiKey).startsWith('PASTE')||String(BOARD_EMAIL).startsWith('PASTE')){
+    setSync('Not connected');
+    setState('<b>Almost there.</b> Open <code>index.html</code>, find <code>STEP 1</code> and <code>STEP 2</code> near the top of the script, and paste your <code>firebaseConfig</code> and the group account\'s email. Then upload the file to GitHub again.',true);
+    return;
+  }
+  try{const app=initializeApp(firebaseConfig);fs=getFirestore(app);auth=getAuth(app);$('lUser').value=BOARD_EMAIL}catch(e){setSync('Not connected');setState('The Firebase config could not be read. Copy it again from the Firebase console.');return}
+  setSync('Connecting…');
+  onAuthStateChanged(auth,u=>{
+    stopData();
+    if(u){lock(false);render();startData()}else{lock(true)}
+  });
+}
+start();
+</script>
+</body>
+</html>
