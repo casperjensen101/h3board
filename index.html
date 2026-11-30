@@ -163,7 +163,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .chip.done{color:var(--mute);text-decoration:line-through}
 .chip b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
-.load{border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:4px 0 16px;background:var(--card)}
+.load{border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:4px 0 28px;background:var(--card)}
 .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
 .lhead h3{font-size:18px}
 .lhead .note{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
@@ -196,9 +196,6 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .kc{width:0;height:12px;border-left:2px dashed var(--mute);border-radius:0;margin-right:7px}
 .lleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12px;color:var(--mute)}
 @media(max-width:600px){.wrow{grid-template-columns:minmax(0,1fr) auto}.lbar{grid-column:1/-1;grid-row:2}.lhead .note{margin-left:0;width:100%}}
-.adv{margin:4px 0 28px}
-.adv summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
-.adv p{margin:0 0 10px}
 .planfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:28px}
 dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(620px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(10,13,24,.5)}
@@ -467,11 +464,6 @@ dialog.drawer[open]{display:flex}
       <div id="loadRows"></div>
       <p class="lleg"><span><i class="k kd"></i>Færdig</span><span><i class="k kr"></i>Mangler</span><span><i class="k ks"></i>Fælles opgaver</span><span><i class="k kc"></i>Arbejdstid</span></p>
     </section>
-    <details class="adv" id="advBox">
-      <summary>Flere indstillinger</summary>
-      <p class="note">Kopiér den valgte dags arbejdstid til alle 10 dage. Det overskriver de andre dages tider.</p>
-      <button class="btn warn" id="hAll" type="button">Brug denne dags arbejdstid på alle dage</button>
-    </details>
   </div>
 </main>
 
@@ -849,7 +841,7 @@ $('loadBox').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');
 function renderPlan(){
   const hourMode=planMode==='hour';
   $('pmDay').setAttribute('aria-selected',!hourMode);$('pmHour').setAttribute('aria-selected',hourMode);
-  $('pDays').hidden=hourMode;$('pHours').hidden=!hourMode;$('wkTabs').hidden=hourMode;$('wkNote').hidden=hourMode;$('advBox').hidden=!hourMode;
+  $('pDays').hidden=hourMode;$('pHours').hidden=!hourMode;$('wkTabs').hidden=hourMode;$('wkNote').hidden=hourMode;
   $('planHint').textContent='Klik på en dag for at se den i timer.';$('planHint').parentElement.hidden=hourMode;
   hourMode?renderPlanHours():renderPlanDays();
   renderLoad();
@@ -884,12 +876,6 @@ function setHEdit(on){hEditing=on;hEditDay=planDay;$('hShow').hidden=on;$('hEdit
 $('hToggle').onclick=()=>{if(!hEditing&&!canEdit())return;setHEdit(!hEditing)};
 $('hStart').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hEnd').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
-$('hAll').onclick=async()=>{
-  const b=$('hAll'),H=hrsOf(planDay);
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=`Klik igen: ${hm(H.s)}–${hm(H.e)} på alle 10 dage`;setTimeout(()=>{b.classList.remove('sure');b.textContent='Brug denne dags arbejdstid på alle dage'},5000);return}
-  b.classList.remove('sure');b.textContent='Brug denne dags arbejdstid på alle dage';
-  await saveHours([1,2,3,4,5,6,7,8,9,10],H.s,H.e);toast(`${hm(H.s)}–${hm(H.e)} bruges nu på alle dage`,false);
-};
 document.addEventListener('pointerdown',e=>{
   if(offline)return;
   const bar=e.target.closest('.gbar');if(!bar||e.button!==0)return;
