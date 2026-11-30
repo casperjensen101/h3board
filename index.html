@@ -163,6 +163,39 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .chip.done{color:var(--mute);text-decoration:line-through}
 .chip b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.load{border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:4px 0 16px;background:var(--card)}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.lhead h3{font-size:18px}
+.lhead .note{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;padding:0 12px;min-height:34px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--zone);color:var(--cobi);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--cobi);outline-offset:-2px}
+.wrow{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:6px 14px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:9px 4px;text-align:left;cursor:pointer;font:inherit}
+.wrow:first-child{border-top:0}
+.wrow:hover{background:var(--zone)}
+.wrow.on{background:var(--zone);box-shadow:inset 3px 0 0 var(--cobi)}
+.wrow:focus-visible{outline:2px solid var(--cobi);outline-offset:-2px}
+.lname{display:flex;align-items:center;gap:8px;min-width:0;font-weight:600;font-size:14px}
+.lname span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbar{position:relative;height:14px;border-radius:7px;background:var(--zone);overflow:visible}
+.lbar .seg2{position:absolute;top:0;bottom:0;display:flex;border-radius:7px;overflow:hidden;left:0}
+.lbar .seg2 i{display:block;height:100%}
+.lbar .cap{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--mute)}
+.lnum{font-size:13px;font-variant-numeric:tabular-nums;text-align:right;line-height:1.35}
+.lnum b{font-size:14px}
+.lnum small{display:block;color:var(--mute);font-size:12px}
+.lnum small.hi{color:#b8640a;font-weight:600}
+.lnum small.lw{color:var(--cobi);font-weight:600}
+.lnum small.ov{color:#d1495b;font-weight:600}
+.wrow.un .lname{color:var(--mute)}
+.k{display:inline-block;width:12px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.kd{background:#566078}.kr{background:color-mix(in srgb,#566078 35%,var(--card))}
+.ks{background:repeating-linear-gradient(135deg,var(--mute) 0 2px,transparent 2px 5px);opacity:.6}
+.kc{width:0;height:12px;border-left:2px dashed var(--mute);border-radius:0;margin-right:7px}
+.lleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12px;color:var(--mute)}
+@media(max-width:600px){.wrow{grid-template-columns:minmax(0,1fr) auto}.lbar{grid-column:1/-1;grid-row:2}.lhead .note{margin-left:0;width:100%}}
 .adv{margin:4px 0 28px}
 .adv summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
 .adv p{margin:0 0 10px}
@@ -413,6 +446,17 @@ dialog.drawer[open]{display:flex}
     <div class="planfoot">
       <span class="note" id="planHint"></span>
     </div>
+    <section class="load" id="loadBox" aria-labelledby="loadTtl">
+      <div class="lhead">
+        <h3 id="loadTtl">Arbejdsfordeling</h3>
+        <div class="seg" role="group" aria-label="Periode">
+          <button type="button" data-ls="1">Uge 1</button><button type="button" data-ls="2">Uge 2</button><button type="button" data-ls="all">Begge</button>
+        </div>
+        <span class="note" id="loadNote"></span>
+      </div>
+      <div id="loadRows"></div>
+      <p class="lleg"><span><i class="k kd"></i>Færdig</span><span><i class="k kr"></i>Mangler</span><span><i class="k ks"></i>Fælles opgaver</span><span><i class="k kc"></i>Arbejdstid</span></p>
+    </section>
     <details class="adv" id="advBox">
       <summary>Flere indstillinger</summary>
       <p class="note">Kopiér den valgte dags arbejdstid til alle 10 dage. Det overskriver de andre dages tider.</p>
@@ -741,17 +785,52 @@ function renderPlanDays(){
   }
   $('planDays').innerHTML=h;
 }
+let loadWk=null;
+function renderLoad(){
+  const box=$('loadBox');
+  if(!members.length){box.hidden=true;return}
+  box.hidden=false;
+  const wk=loadWk||String(planWeek);
+  box.querySelectorAll('[data-ls]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ls===wk));
+  const days=wk==='all'?[1,2,3,4,5,6,7,8,9,10]:wk==='2'?[6,7,8,9,10]:[1,2,3,4,5];
+  const inScope=t=>{const d=dayN(t);return days.includes(d)||(wk==='all'&&!d)};
+  const scoped=tasks.filter(inScope);
+  const cap=days.reduce((a,d)=>{const H=hrsOf(d);return a+Math.max(0,H.e-H.s)},0);
+  const sum=l=>l.reduce((a,t)=>a+durOf(t),0);
+  const shared=scoped.filter(t=>t.owner==='*'),sh=sum(shared);
+  const loose=scoped.filter(t=>!ownerOK(t.owner));
+  const rows=members.map(m=>{const own=scoped.filter(t=>t.owner===m._id),dn=own.filter(t=>stOf(t)==='done');return {m,own,tot:sum(own),done:sum(dn),nDone:dn.length}});
+  const avg=rows.reduce((a,r)=>a+r.tot,0)/rows.length;
+  const scale=Math.max(cap,...rows.map(r=>r.tot+sh),sum(loose),1);
+  const W=v=>`${v/scale*100}%`;
+  const tol=Math.max(60,avg*.2);
+  const dev=r=>{
+    if(r.tot+sh>cap)return `<small class="ov">${fmtH(r.tot+sh-cap)} over arbejdstiden</small>`;
+    if(rows.length<2)return `<small>${r.nDone}/${r.own.length} færdige</small>`;
+    const d=r.tot-avg;
+    if(Math.abs(d)<=tol)return `<small>Tæt på snittet</small>`;
+    return d>0?`<small class="hi">${fmtH(d)} over snittet</small>`:`<small class="lw">${fmtH(-d)} under snittet</small>`;
+  };
+  const bar=(c,done,rest,shr)=>`<span class="lbar"><span class="seg2" style="width:${W(done+rest+shr)}"><i style="width:${(done/(done+rest+shr||1))*100}%;background:${c}"></i><i style="width:${(rest/(done+rest+shr||1))*100}%;background:color-mix(in srgb,${c} 35%,var(--card))"></i><i style="width:${(shr/(done+rest+shr||1))*100}%;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mute) 55%,transparent) 0 2px,transparent 2px 5px)"></i></span><i class="cap" style="left:calc(${W(cap)} - 1px)" title="Arbejdstid ${fmtH(cap)}"></i></span>`;
+  let h=rows.map(r=>{const c=colOf(r.m),n=r.own.length;return `<button class="wrow${fWho===r.m._id?' on':''}" type="button" data-who="${esc(r.m._id)}" aria-pressed="${fWho===r.m._id}" title="Vis kun ${esc(r.m.name)}s opgaver"><span class="lname">${avatar(r.m)}<span>${esc(r.m.name)}</span></span>${bar(c,r.done,r.tot-r.done,sh)}<span class="lnum"><b>${fmtH(r.tot)}</b> · ${n} opg.${dev(r)}</span></button>`}).join('');
+  if(loose.length){const lt=sum(loose);h+=`<button class="wrow un${fWho==='none'?' on':''}" type="button" data-who="none" aria-pressed="${fWho==='none'}" title="Vis opgaver uden ansvarlig"><span class="lname"><span class="av" style="background:#8a93a8">?</span><span>Ikke tildelt</span></span>${bar('#8a93a8',0,lt,0)}<span class="lnum"><b>${fmtH(lt)}</b> · ${loose.length} opg.<small>Mangler en ansvarlig</small></span></button>`}
+  $('loadRows').innerHTML=h;
+  const spread=rows.length>1?Math.max(...rows.map(r=>r.tot))-Math.min(...rows.map(r=>r.tot)):0;
+  $('loadNote').textContent=[`Snit ${fmtH(avg)} pr. person`,rows.length>1?`forskel ${fmtH(spread)}`:'',sh?`+ ${fmtH(sh)} fælles`:'',`arbejdstid ${fmtH(cap)}`].filter(Boolean).join(' · ');
+}
+$('loadBox').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!b)return;loadWk=b.dataset.ls===String(planWeek)?null:b.dataset.ls;renderLoad()});
 function renderPlan(){
   const hourMode=planMode==='hour';
   $('pmDay').setAttribute('aria-selected',!hourMode);$('pmHour').setAttribute('aria-selected',hourMode);
   $('pDays').hidden=hourMode;$('pHours').hidden=!hourMode;$('wkTabs').hidden=hourMode;$('wkNote').hidden=hourMode;$('advBox').hidden=!hourMode;
   $('planHint').textContent='Klik på en dag for at se den i timer.';$('planHint').parentElement.hidden=hourMode;
   hourMode?renderPlanHours():renderPlanDays();
+  renderLoad();
 }
 function setPlanMode(m){planMode=m==='hour'?'hour':'day';try{localStorage.setItem('h3board-planmode',planMode)}catch(_){}render()}
 function timeOpts(from,to,step,sel){let o='';for(let m=from;m<=to;m+=step)o+=`<option value="${m}"${m===sel?' selected':''}>${hm(m)}</option>`;return o}
 $('dSel').innerHTML=`<optgroup label="Uge 1 · Byg">${[1,2,3,4,5].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup><optgroup label="Uge 2 · Rapport">${[6,7,8,9,10].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup>`;
-const goDay=d=>{planDay=Math.min(10,Math.max(1,d));planWeek=planDay>5?2:1;render()};
+const goDay=d=>{planDay=Math.min(10,Math.max(1,d));planWeek=planDay>5?2:1;loadWk=null;render()};
 $('dSel').onchange=()=>goDay(Number($('dSel').value)||1);
 $('dPrev').onclick=()=>goDay(planDay-1);
 $('dNext').onclick=()=>goDay(planDay+1);
@@ -980,7 +1059,7 @@ document.addEventListener('click',e=>{
   const br=e.target.closest('.gbar');if(br){if(!justDragged)openTask(br.dataset.bar);return}
   const pd=e.target.closest('[data-pday]');if(pd){planDay=Number(pd.dataset.pday)||1;planWeek=planDay>5?2:1;render();return}
   const pm=e.target.closest('.pm');if(pm){setPlanMode(pm.dataset.pm);return}
-  const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;render();return}
+  const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;loadWk=null;render();return}
   const dj=e.target.closest('[data-jump]');if(dj){planDay=Number(dj.dataset.jump)||1;planWeek=planDay>5?2:1;setPlanMode('hour');return}
   const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
   const p=e.target.closest('[data-who]');if(p){const w=p.dataset.who;fWho=w==='all'||fWho===w?'all':w;render();return}
@@ -1113,7 +1192,7 @@ function startData(){
 function lock(on){
   if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
   document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();$('logBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
-  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
+  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
   e.preventDefault();if(!auth)return;
