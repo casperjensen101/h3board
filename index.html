@@ -256,7 +256,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .seen small{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .seen small.on{color:var(--done);font-weight:600}
 .avw{position:relative;display:inline-flex;flex:none}
-.avw.idle .av{filter:grayscale(.85);opacity:.55}
+.avw.idle .av{filter:grayscale(1);opacity:.7}
 .ondot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--done);border:2px solid var(--card)}
 .cmenu{position:fixed;z-index:250;min-width:220px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(13,18,32,.24);display:flex;flex-direction:column}
 .cmenu[hidden]{display:none}
@@ -649,7 +649,6 @@ function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localS
 // Last logged in: each device stamps its chosen member when the board opens, and every 2 min while it is open
 let lastTouch=0;
 const ONLINE_MS=3*60000;
-const isIdle=m=>{const v=Number(m&&m.lastSeen)||0;return !v||Date.now()-v>5*3600000};
 const isOn=m=>m&&Number(m.lastSeen)>0&&Date.now()-Number(m.lastSeen)<ONLINE_MS;
 function seenTxt(m){const v=Number(m&&m.lastSeen)||0;return !v?'Ikke logget ind endnu':isOn(m)?'Online nu':'Sidst logget ind '+whenTxt(v)}
 function touchSeen(force){
@@ -778,7 +777,7 @@ function renderTeam(){
   const shared=tasks.filter(t=>t.owner==='*'),loose=tasks.filter(t=>!ownerOK(t.owner));
   const chip=(who,av,name,list,title,rm)=>`<span class="mem${fWho===who?' on':''}"><button class="pick" type="button" data-who="${esc(who)}" aria-pressed="${fWho===who}" title="${fWho===who?'Klik igen for at vise alle opgaver':esc(title)}">${av}<span>${esc(name)}</span><small>${cnt(list)}</small></button>${rm?`<button class="x" type="button" data-rm="${esc(who)}" aria-label="Fjern ${esc(name)}">×</button>`:''}</span>`;
   let h=chip('*',AV_ALL,'Alle',shared,'Vis kun fælles opgaver',false);
-  h+=members.map(m=>chip(m._id,`<span class="avw${isIdle(m)?' idle':''}">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
+  h+=members.map(m=>chip(m._id,`<span class="avw${isOn(m)?'':' idle'}">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
   if(!members.length)h+='<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
   if(loose.length||fWho==='none')h+=chip('none','<span class="av" style="background:#8a93a8">?</span>','Ikke tildelt',loose,'Vis opgaver uden ansvarlig',false);
   if(fWho!=='all')h+='<button class="clr" type="button" data-who="all">Vis alle opgaver</button>';
