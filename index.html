@@ -176,6 +176,12 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .nt b{font-weight:600}
 .nt small{display:block;color:var(--mute);font-size:13px}
 @keyframes ntin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.exb{padding:16px 20px 8px;display:grid;gap:14px}
+.exb fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0;display:grid;gap:4px}
+.exb legend{font-size:13px;font-weight:600;color:var(--mute);padding:0 4px}
+.exb label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.exb input[type=radio],.exb input[type=checkbox]{width:20px;height:20px;accent-color:var(--cob)}
+.exb .note{margin:0}
 .wl{display:flex;flex-wrap:wrap;gap:8px;padding:4px 20px 16px}
 .wl button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:5px 14px 5px 5px;min-height:44px;cursor:pointer;font-weight:600}
 .wl button:hover,.wl button[aria-pressed=true]{border-color:var(--cobi);outline:2px solid var(--cobi);outline-offset:-1px}
@@ -308,13 +314,12 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <div class="dhead">
       <h3 id="pdTitle">Dag 1</h3>
       <label class="hours">Arbejdstid <select id="hStart" aria-label="Arbejdstid fra"></select> – <select id="hEnd" aria-label="Arbejdstid til"></select></label>
-      <button class="btn" id="autoPlan" type="button">Planlæg automatisk</button>
     </div>
     <div class="tray" id="tray"></div>
     <div class="scroll"><div class="gantt" id="plan"></div></div>
     </div>
     <div class="planfoot">
-      <button class="btn ghost" id="copyPlan" type="button">Kopiér tidsplanen som tabel</button>
+      <button class="btn ghost" id="expBtn" type="button">Eksportér til protokol</button>
       <span class="note" id="planHint"></span>
     </div>
     <details class="adv" id="advBox">
@@ -353,6 +358,22 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   <div class="dh"><div><small>Gruppe 4 projektboard</small><h2 id="whoT">Hvem er du?</h2></div><button class="x" type="button" id="whoX" aria-label="Luk">×</button></div>
   <p class="whop">Vælg dit navn, så de andre kan se, hvem der har lavet en ændring. Valget gemmes kun på denne enhed og kan ændres i toppen af siden.</p>
   <div class="wl" id="whoList"></div>
+</dialog>
+<dialog id="expDlg" aria-labelledby="expT">
+  <form method="dialog">
+    <div class="dh"><div><small>Protokol (dagbog)</small><h2 id="expT">Eksportér til protokol</h2></div><button class="x" value="cancel" aria-label="Luk">×</button></div>
+    <div class="exb">
+      <fieldset><legend>Hvad skal med?</legend>
+        <label><input type="radio" name="expScope" value="day" checked> <span id="expDayLbl">Den valgte dag</span></label>
+        <label><input type="radio" name="expScope" value="w1"> Uge 1 · Byg (dag 1–5)</label>
+        <label><input type="radio" name="expScope" value="w2"> Uge 2 · Rapport (dag 6–10)</label>
+        <label><input type="radio" name="expScope" value="all"> Alle 10 dage</label>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="expBlank" checked> Tilføj tomme afsnit til succeser og problemer</label>
+      <p class="note">Hver dag får en overskrift, arbejdstiden, en tabel over opgaverne og hvem der lavede hvad, i Times New Roman 12. Kopiér og indsæt med Ctrl + V i Word eller Google Docs, eller hent en Word-fil.</p>
+    </div>
+    <div class="df"><span class="sp"></span><button class="btn ghost" type="button" id="expDl">Hent Word-fil</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
+  </form>
 </dialog>
 <div class="notes" id="notes" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Fortryd</button></div>
@@ -626,7 +647,7 @@ function renderPlan(){
   const hourMode=planMode==='hour';
   $('pmDay').setAttribute('aria-selected',!hourMode);$('pmHour').setAttribute('aria-selected',hourMode);
   $('pDays').hidden=hourMode;$('pHours').hidden=!hourMode;$('wkTabs').hidden=hourMode;$('wkNote').hidden=hourMode;$('advBox').hidden=!hourMode;
-  $('planHint').textContent=hourMode?'Træk en opgave for at flytte den, eller træk i højre kant for at ændre varigheden. Tabellen kan indsættes i Word eller Excel til rapportens tidsplan.':'Klik på en dag for at se den i timer. Tabellen kan indsættes i Word eller Excel til rapportens tidsplan.';
+  $('planHint').textContent=hourMode?'Træk en opgave for at flytte den, eller træk i højre kant for at ændre varigheden.':'Klik på en dag for at se den i timer.';
   hourMode?renderPlanHours():renderPlanDays();
 }
 function setPlanMode(m){planMode=m==='hour'?'hour':'day';try{localStorage.setItem('h3board-planmode',planMode)}catch(_){}render()}
@@ -655,27 +676,6 @@ $('hAll').onclick=async()=>{
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=`Klik igen: ${hm(H.s)}–${hm(H.e)} på alle 10 dage`;setTimeout(()=>{b.classList.remove('sure');b.textContent='Brug denne dags arbejdstid på alle dage'},5000);return}
   b.classList.remove('sure');b.textContent='Brug denne dags arbejdstid på alle dage';
   await saveHours([1,2,3,4,5,6,7,8,9,10],H.s,H.e);toast(`${hm(H.s)}–${hm(H.e)} bruges nu på alle dage`,false);
-};
-$('autoPlan').onclick=async()=>{
-  if(!fs)return;
-  const d=planDay,H=hrsOf(d);
-  const dayTasks=tasks.filter(t=>dayN(t)===d&&visible(t,true)).sort(byPlan);
-  const placed=t=>{const s=startOf(t);return s!=null&&s>=H.s&&s<H.e};
-  const keyOf=t=>ownerOK(t.owner)?t.owner:'_',iv=t=>[startOf(t),startOf(t)+durOf(t)];
-  const groups={},busyBy={};
-  dayTasks.forEach(t=>{const k=keyOf(t);(groups[k]=groups[k]||[]).push(t);if(placed(t))(busyBy[k]=busyBy[k]||[]).push(iv(t))});
-  const b=writeBatch(fs);let n=0,left=0;
-  for(const k of Object.keys(groups).sort((x,y)=>(y==='*')-(x==='*'))){
-    const busy=k==='*'?Object.entries(busyBy).filter(([x])=>x!=='_').flatMap(([,v])=>v):k==='_'?[...(busyBy._||[])]:[...(busyBy[k]||[]),...(busyBy['*']||[])];
-    for(const t of groups[k].filter(t=>!placed(t))){
-      const dur=Math.min(durOf(t),H.e-H.s);let at=null;
-      for(let s=H.s;s+dur<=H.e;s+=15){if(!busy.some(([a,e])=>s<e&&s+dur>a)){at=s;break}}
-      if(at==null){left++;continue}
-      busy.push([at,at+dur]);(busyBy[k]=busyBy[k]||[]).push([at,at+dur]);b.update(doc(fs,'tasks',t._id),{start:at,dur,...stamp()});n++;
-    }
-  }
-  if(!n){toast(left?'Der er ikke plads til flere opgaver inden for arbejdstiden.':'Alle dagens opgaver har allerede et tidspunkt.',false);return}
-  try{await b.commit();toast(`${n} opgaver fik et tidspunkt${left?`, ${left} var der ikke plads til`:''}. Træk i dem for at justere.`,false)}catch(e){fail(e)}
 };
 document.addEventListener('pointerdown',e=>{
   const bar=e.target.closest('.gbar');if(!bar||e.button!==0)return;
@@ -864,11 +864,60 @@ document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c
 document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
 
-$('copyPlan').onclick=async()=>{
-  const rows=[['Dag','Start','Slut','ID','Opgave','Enhed','Ansvarlig','Status']];
-  for(const t of [...tasks].sort(byPlan)){const s=startOf(t);rows.push([DAYS[dayN(t)],s!=null?hm(s):'',s!=null?hm(s+durOf(t)):'',t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||(t.owner==='*'?'Alle':'Ikke tildelt'),ST[STK.indexOf(stOf(t))][1]])}
-  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Tidsplanen er kopieret. Indsæt den i Word eller Excel.',false)}
-  catch(_){toast('Browseren blokerede kopieringen. Markér skemaet, og kopiér det manuelt.',false)}
+function expDays(scope){return scope==='w1'?[1,2,3,4,5]:scope==='w2'?[6,7,8,9,10]:scope==='all'?[1,2,3,4,5,6,7,8,9,10]:[planDay]}
+const ownerName=t=>memberOf(t.owner)?.name||(t.owner==='*'?'Alle':'Ikke tildelt');
+const stName=t=>ST[STK.indexOf(stOf(t))][1];
+function buildLog(days,blank){
+  const F="font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5";
+  const td="border:1px solid #000;padding:4px 6px;vertical-align:top;"+F;
+  const th=td+";font-weight:bold;background:#e8e8e8";
+  let html=`<div style="${F}">`,txt='';
+  if(days.length>1){html+=`<h1 style="font-family:'Times New Roman',Times,serif;font-size:16pt">Protokol (dagbog) – Gruppe 4</h1>`;txt+='Protokol (dagbog) – Gruppe 4\n\n'}
+  for(const d of days){
+    const H=hrsOf(d),list=tasks.filter(t=>dayN(t)===d).sort(byPlan),done=list.filter(t=>stOf(t)==='done').length;
+    html+=`<h2 style="font-family:'Times New Roman',Times,serif;font-size:14pt;margin:18pt 0 6pt">${esc(DAYS[d])}</h2>`;
+    html+=`<p style="${F};margin:0 0 6pt">Arbejdstid ${hm(H.s)}–${hm(H.e)} · ${done} af ${list.length} opgaver færdige</p>`;
+    txt+=`${DAYS[d]}\nArbejdstid ${hm(H.s)}–${hm(H.e)} · ${done} af ${list.length} opgaver færdige\n\n`;
+    if(list.length){
+      html+=`<table style="border-collapse:collapse;width:100%;margin:0 0 8pt" border="1" cellpadding="4"><thead><tr><th style="${th}">Tid</th><th style="${th}">Opgave</th><th style="${th}">Enhed</th><th style="${th}">Ansvarlig</th><th style="${th}">Status</th></tr></thead><tbody>`;
+      txt+='Tid\tOpgave\tEnhed\tAnsvarlig\tStatus\n';
+      for(const t of list){const s=startOf(t),tid=s!=null?`${hm(s)}–${hm(s+durOf(t))}`:'–';
+        html+=`<tr><td style="${td};white-space:nowrap">${tid}</td><td style="${td}">${esc(t.title||t.code||'')}</td><td style="${td}">${esc(t.device||'')}</td><td style="${td}">${esc(ownerName(t))}</td><td style="${td}">${esc(stName(t))}</td></tr>`;
+        txt+=[tid,t.title||t.code||'',t.device||'',ownerName(t),stName(t)].map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')+'\n'}
+      html+='</tbody></table>';txt+='\n';
+      const by={};list.forEach(t=>{const k=ownerName(t);(by[k]=by[k]||[]).push(t)});
+      html+=`<p style="${F};margin:6pt 0 2pt"><b>Hvem arbejdede med hvad</b></p><ul style="${F};margin:0 0 6pt">`;txt+='Hvem arbejdede med hvad\n';
+      for(const k of Object.keys(by)){const items=by[k].map(t=>`${t.title||t.code} (${stName(t).toLowerCase()})`).join('; ');html+=`<li><b>${esc(k)}:</b> ${esc(items)}</li>`;txt+=`- ${k}: ${items}\n`}
+      html+='</ul>';txt+='\n';
+    }else{html+=`<p style="${F}"><i>Ingen opgaver planlagt.</i></p>`;txt+='Ingen opgaver planlagt.\n\n'}
+    if(blank){for(const h of ['Succeser','Problemer og løsninger']){html+=`<p style="${F};margin:6pt 0 2pt"><b>${h}</b></p><p style="${F};margin:0 0 6pt">&nbsp;</p>`;txt+=`${h}\n\n`}}
+  }
+  html+='</div>';
+  return {html,txt};
+}
+function expChoice(){const v=(document.querySelector('input[name=expScope]:checked')||{}).value||'day';return {days:expDays(v),blank:$('expBlank').checked,scope:v}}
+$('expBtn').onclick=()=>{
+  $('expDayLbl').textContent=`Den valgte dag (${DAYS[planDay]})`;
+  const want=planMode==='hour'?'day':(planWeek===2?'w2':'w1');
+  document.querySelectorAll('input[name=expScope]').forEach(r=>r.checked=r.value===want);
+  $('expDlg').showModal();
+};
+$('expCopy').onclick=async()=>{
+  const {days,blank}=expChoice(),{html,txt}=buildLog(days,blank);
+  let ok=false;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);ok=true}}catch(_){}
+  if(!ok){try{const box=document.createElement('div');box.contentEditable='true';box.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';box.innerHTML=html;document.body.appendChild(box);const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');sel.removeAllRanges();box.remove()}catch(_){}}
+  if(!ok){try{await navigator.clipboard.writeText(txt);ok=true}catch(_){}}
+  $('expDlg').close();
+  toast(ok?`Kopieret (${days.length===1?DAYS[days[0]]:days.length+' dage'}). Indsæt med Ctrl + V i Word eller Google Docs.`:'Browseren blokerede kopieringen. Prøv Hent Word-fil i stedet.',false);
+};
+$('expDl').onclick=()=>{
+  const {days,blank,scope}=expChoice(),{html}=buildLog(days,blank);
+  const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Protokol</title><style>@page{margin:2cm 2cm 2cm 2.5cm}body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5}</style></head><body>${html}</body></html>`;
+  const name=scope==='day'?`protokol-dag-${days[0]}.doc`:scope==='all'?'protokol-alle-dage.doc':`protokol-uge-${scope==='w2'?2:1}.doc`;
+  const url=URL.createObjectURL(new Blob(['﻿',doc],{type:'application/msword'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  $('expDlg').close();toast(`${name} er hentet. Åbn den i Word, eller upload den til Google Docs.`,false);
 };
 
 function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';render()}
