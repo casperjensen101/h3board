@@ -237,7 +237,6 @@ const firebaseConfig = {
   appId: "1:140033861890:web:45dbd5c0b1d3d18ca8fa1b"
 };
 
-
 // =====================================================================
 //  STEP 2: the email of the group account you created in
 //  Firebase > Authentication > Users. The password is NOT stored here:
@@ -248,82 +247,39 @@ const BOARD_EMAIL = "gruppe4@example.com";
 
 // Starter tasks: [code, day, device, task, details, depends on, report section]
 const SEED = [
-["P01",1,"Whole group","Plan the project and split the tasks","Make the tidsplan (a schedule in table form for the report) and put an owner on every task in this kanban.","","5 Tidsplan"],
-["P02",1,"Whole group","Make the IP plan and print it","Every subnet, device IP, gateway and DNS. Print it and hang it by the group's equipment.","","6 Topologi"],
-["P03",1,"Whole group","Draw the topology diagram and print it","The whole network with IP addresses and hostnames. Print it and hang it by the group's equipment.","Whole group: IP plan","6 Topologi"],
-["P04",1,"Whole group","Start the protokol (dagbog)","Write each day's work, successes and problems, and who worked on what. Goes in the report as bilag.","","18 Protokol"],
-["T44",1,"Gruppe4.1 (R1)","Configure the edge router","Hostname, user admin / Password, interfaces, default route to the ISP, routes to the internal networks, NAT overload, port forward to Webserver4.","","11 Routere/Switch"],
-["T45",1,"Gruppe4.2 (R2)","Configure router-on-a-stick","Subinterfaces for VLAN 2 (native), 10, 20, 30, 40, 99. ip helper-address to DC2. Default route to R1.","Whole group: IP plan","11 Routere/Switch"],
-["T46",1,"Gruppe4.3 (R3)","Configure the guest router","DHCP pool for the guest PC, ACL that blocks VLAN 10/20/30/99 but allows the webserver and internet. Default route to R1.","Whole group: IP plan","11 Routere/Switch"],
-["T47",1,"Switch A","Configure Switch A","Hostname, admin / Password, VTP server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks with native VLAN 2, management IP in VLAN 99.","Whole group: IP plan","11 Routere/Switch"],
-["T48",1,"Switch B","Configure Switch B","VTP client, trunk to Switch A, access port in VLAN 40 for Webserver4, management IP.","Whole group: IP plan","11 Routere/Switch"],
-["T49",1,"Switch C","Configure Switch C","VTP client, trunk to Switch A, management IP.","Switch A: configured","11 Routere/Switch"],
-["T01",2,"DC1","Install Windows Server with 2 NTFS partitions","Server 2016/2019/2022. C: system, D: data. Hostname DC1, Danish keyboard, static IP from the IP plan, admin password P@ssw0rd.","","12 Installation"],
-["T02",2,"DC1","Install AD DS and create the domain","New forest gruppe4.datamek.dk, DC1 is the first DC.","DC1: Windows Server installed","12 Installation"],
-["T03",2,"DC1","Set up AD-integrated DNS","Forward zone gruppe4.datamek.dk, reverse lookup zone for your subnets, forwarder to external DNS. Test both ways with nslookup.","DC1: domain created","12 Installation"],
-["T19",2,"DC2","Install Windows Server with 2 NTFS partitions","Hostname DC2, Danish keyboard, static IP, admin password P@ssw0rd.","","12 Installation"],
-["T20",2,"DC2","Join the domain and promote to second DC","AD-integrated DNS on DC2 too, same forwarder. Each DC uses the other as preferred DNS.","DC1: domain created; DC2: Windows Server installed","12 Installation"],
-["T29",2,"Webserver4","Install Linux","Distro of your choice. Hostname Webserver4, Danish keyboard, static IP in VLAN 40, DNS = the DCs. Connect to Switch B.","","12 Installation"],
-["T30",2,"Webserver4","Install and test the web server","Apache or Nginx with a test page. Open the firewall for HTTP/HTTPS.","Webserver4: Linux installed","12 Installation"],
-["T31",2,"Webserver4","Add DNS records for Webserver4","A and PTR record on the DCs.","DC1: DNS; Webserver4: Linux installed","12 Installation"],
-["T33",2,"Klient10","Install Windows 10/11","Danish keyboard, IP from DHCP. Placed in VLAN 10.","","13 Klientmaskine"],
-["T34",2,"Klient20","Install Windows 10/11","Danish keyboard, IP from DHCP. Placed in VLAN 20.","","13 Klientmaskine"],
-["T38",2,"Gæste PC","Install Windows (not in the domain)","Danish keyboard. IP and DNS from DHCP, never static. Must not join the domain.","","13 Klientmaskine"],
-["T42",2,"Netværksprinter","Set the printer to DHCP and note its MAC","Gets its IP from the DHCP reservation on DC2.","","12 Installation"],
-["T43",2,"NAS (Backupenhed)","Set the NAS to DHCP and create a backup share","Note the MAC for the reservation. Share and account for the server backups. Place in VLAN 30.","","12 Installation"],
-["T04",3,"DC1","Build the OU structure","Mirror the org plan: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation). Own OUs for computers and groups. Draw it for the report.","DC1: domain created","10 OU struktur"],
-["T05",3,"DC1","Create IGDLA groups","Global groups per department/role (chefs, værkførere, elever/lærlinge, IT, board, personaleforening). Domain local groups per folder right. Global groups go into domain local groups.","DC1: OU structure","15 Dokumentation"],
-["T06",3,"DC1","Create all users","All employees from the virksomhedsmodel. Login = initials, password P@ssw0rd. Set home folder (H:) and roaming profile path. Make the user table (name, department, ID, password) and print it.","DC1: OU structure; DC1: IGDLA groups; DC2: folder structure","14 Ny medarbejder"],
-["T07",3,"DC1","Delegate password reset to Gunnar Jensen","Superbruger in Produktion can reset passwords for the department's staff, but not for Line Kold (produktionschef). Delegation of Control on the right OU. Document the solution.","DC1: users created","15 Dokumentation"],
-["T08",3,"DC1","Set up the personaleforening groups","Pick 10 members (can read) and a board of at least 5 of them (can write).","DC1: IGDLA groups; DC1: users created","15 Dokumentation"],
-["T21",3,"DC2","Install and authorize DHCP with scopes","Scopes for the client VLANs from the IP plan, with router, DNS and domain options. R2 needs ip helper-address pointing at DC2.","DC2: promoted to DC","12 Installation"],
-["T22",3,"DC2","DHCP reservations for printer and NAS","Reserve by MAC address, as the assignment demands.","DC2: DHCP; Printer: on DHCP; NAS: on DHCP","12 Installation"],
-["T23",3,"DC2","File server: create the folder structure on D:","Brugere (hidden), department folders, Manualer, Programmer (with subfolders for programs and antivirus), AdminOpgaver, Personalesager (hidden), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiles, wallpapers, software. Draw it for the report.","DC2: Windows Server installed","8 Mappestruktur"],
-["T24",3,"DC2","Set share and NTFS rights through the groups","Follow the Betingelser list (e.g. IT read/write/modify on Manualer and Programmer, lærling read only; Produktion read on Manualer). Make the drive table: drive, folder, group, rights.","DC1: IGDLA groups; DC2: folder structure","9 Drev struktur"],
-["T25",3,"DC2","FSRM quota of 500 MB on home folders","Hard quota on each user's home folder.","DC2: folder structure","12 Installation"],
-["T35",3,"Klient10 + Klient20","Join both clients to the domain","Move the computer objects to the right OU. Describe the steps for the report.","DC2: DHCP; Klient10 + Klient20: Windows installed","13 Klientmaskine"],
-["T36",3,"Klient10 + Klient20","Install antivirus on both clients","Required on both clients.","Klient10 + Klient20: Windows installed","13 Klientmaskine"],
-["T09",4,"DC1 (GPO)","GPO: wallpaper per department","One wallpaper per department, image files stored on the file server.","DC1: OU structure; DC2: folder structure","12 Installation"],
-["T10",4,"DC1 (GPO)","GPO: remove Run for everyone except IT","Filter or deny the GPO for the IT group.","DC1: IGDLA groups","12 Installation"],
-["T11",4,"DC1 (GPO)","GPO: block CMD and PowerShell except IT","Same filtering as T10.","DC1: IGDLA groups","12 Installation"],
-["T12",4,"DC1 (GPO)","GPO: intranet as locked browser start page","Intranet is the start page and users cannot choose another.","DC2: intranet (IIS)","12 Installation"],
-["T13",4,"DC1 (GPO)","GPO: map network drives","H: home, J: department, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, plus free letters for AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening. Target by group.","DC2: folder structure; DC2: share and NTFS rights","9 Drev struktur"],
-["T14",4,"DC1 (GPO)","GPO: limit roaming profiles to 200 MB","Limit profile size policy for all users.","DC1: users created","12 Installation"],
-["T15",4,"DC1 (GPO)","GPO: deploy the printer to all users","Everyone gets the printer through the print server.","DC2: print server","12 Installation"],
-["T16",4,"DC1 (GPO)","GPO: deploy software from the file server","A small program of your choice (MSI), installed from a share on DC2.","DC2: deployment package","12 Installation"],
-["T17",4,"DC1 (GPO)","GPO: allow remote administration of servers","Enable RDP/WinRM and firewall rules so servers can be managed from the clients (e.g. RSAT on an IT client).","DC1: Windows Server installed; DC2: Windows Server installed","12 Installation"],
-["T26",4,"DC2","Install the print server and share the printer","Driver, share and permissions so all users can print.","DC2: DHCP reservations","12 Installation"],
-["T27",4,"DC2","Install IIS and the intranet page","The intranet page is kept up to date by the informationsmedarbejder (Ulla Hansen), so give her write access to the site content. Add a DNS name for the site.","DC2: promoted to DC","12 Installation"],
-["T28",4,"DC2","Put the deployment package on a share","The MSI for T16, with read for domain computers.","DC2: folder structure","12 Installation"],
-["T18",5,"DC1 + DC2","Set up backup to the NAS","Back up the most important data to the NAS box (Windows Server Backup or third-party). Describe the backup routines and justify your choice.","NAS: backup share","15 Dokumentation"],
-["T32",5,"Webserver4","Test access from the external net","Must be reachable from outside through the port forward on Gruppe4.1.","Webserver4: web server running; R1: configured","12 Installation"],
-["T37",5,"Klient10 + Klient20","Test users and GPOs on the clients","Log in as users from different departments on both clients: roaming profile follows, drives map, wallpaper, Run/CMD blocked for non-IT, intranet start page, printer, deployed software. gpresult /r.","DC1: all GPOs; Klient10 + Klient20: joined to domain","15 Dokumentation"],
-["T39",5,"Gæste PC","Test guest access","Internet works and the webserver (VLAN 40) opens. VLAN 10, 20, 30 and 99 must be blocked.","Webserver4: web server running; Gæste PC: Windows installed; R3: configured","15 Dokumentation"],
-["T40",5,"All devices","Check every keyboard is set to Danish","Assignment rule for all keyboards in the network.","","15 Dokumentation"],
-["T41",5,"All Windows machines","Install Office 2010 where needed","Available in the equipment list; not a stated requirement, so only if the group wants it.","",""],
-["T50",5,"All routers + switches","Save configs and collect outputs for bilag","copy run start, show run, show ip int brief, show vlan, ping/traceroute tests. Configs and key outputs go in as bilag.","All routers and switches: configured","11 Routere/Switch"],
-["R01",6,"Report","Set up the report template","Header with education and school period; footer with page number and page count. Margins left 2.5, right 2; line spacing 1.5; Times New Roman 12. Under every main heading: who implemented, wrote and tested that part.","","1 Rapportens layout"],
-["R02",6,"Report","Front page and table of contents","Front page without header/footer: title, date, class, education, school period, group number, members' names with signatures, photo of the group. Table of contents generated automatically, at least 2 levels.","Report: template","2 Forside · 3 Indhold"],
-["R03",6,"Report","Write the forord and the tidsplan","Forord: a short description of the project for an overview. Tidsplan in table form (use Copy time plan on this board).","Report: template","4 Forord · 5 Tidsplan"],
-["R04",6,"Report","Topology drawing of the finished network","The finished network with IP numbers, client and server types and hostnames.","Whole group: IP plan","6 Topologi"],
-["R05",6,"Report","Drawing of the company's organisation","The org plan from the assignment, extended with who works in each department.","","7 Virksomhedens organisation"],
-["R06",7,"Report","Drawing of the folder structure","The folder structure used on the file server.","DC2: folder structure","8 Mappestruktur"],
-["R07",7,"Report","Table of drives, folders and rights","Every drive letter with its folder and the rights per group.","DC2: share and NTFS rights","9 Drev struktur"],
-["R08",7,"Report","Drawing of the OU structure","The OU structure used in AD.","DC1: OU structure","10 OU struktur"],
-["R09",7,"Report","Router and switch section","Router configs with a comment on each line; the VLAN part of the switch configs. Commands to save and show the config, show interface state and test routing, plus other relevant ones. Key outputs and full configs go in as bilag.","All routers + switches: configs saved","11 Routere/Switch"],
-["R10",8,"Report","Installation: Windows Server and AD/DNS","Description of the Windows Server installation and of the AD/DNS installation, in structured form.","DC1: domain created; DC1: DNS","12 Installation"],
-["R11",8,"Report","Servers: DC1 and DC2","For each server: name and full description; short installation and configuration incl. group policies; test description (tools to check the server).","DC1: all GPOs; DC2: all roles","12 Installation"],
-["R12",8,"Report","Servers: Webserver4 (Linux)","Name and description, installation and configuration, and how it is tested from the external net and the guest PC.","Webserver4: tested from outside","12 Installation"],
-["R13",9,"Report","Klientmaskine: joining the domain","Describe how the Windows client becomes part of the domain.","Klient10 + Klient20: joined to domain","13 Klientmaskine"],
-["R14",9,"Report","Routine for hiring a new employee","In bullet points, with an example of creating a new employee.","DC1: users created","14 Ny medarbejder"],
-["R15",9,"Report","Other documentation the assignment asks for","Backup routines and why the group chose its routine, the intranet solution, Gunnar Jensen's password reset, the personaleforening, the user table and the group policies. Heading fits each topic.","","15 Dokumentation"],
-["R16",9,"Report","Write the conclusion","Problems in the setup and ideas to solve them; how the concept could be improved.","","16 Konklusion"],
-["R17",10,"Report","Literature list","Materials used to solve the project.","","17 Litteraturliste"],
-["R18",10,"Report","Finish the protokol (dagbog) as bilag","Each day's work, successes and problems, and which tasks each member worked on.","Whole group: protokol started","18 Protokol"],
-["R19",10,"Report","Proofread the whole report","Sections in exactly the required order. No \"man\", \"vi\" or \"jeg\". At most 80 pages plus bilag. Changes from default settings documented.","Report: all sections written","Hele rapporten"],
-["R20",10,"Each member","Write your own afslutning","Personal evaluation and ideas to improve the project. Each member writes their own and hands it to the teacher.","","Afslutning"],
-["R21",10,"Whole group","Hand in the report","Deadline Sun 13/12 at 11:00. Check that bilag (configs, outputs, protokol) are attached.","Report: proofread","Projektaflevering"]
+["B01",1,"Whole group","Plan the project and start the protokol","• Make the tidsplan (a schedule in table form for the report) and give every task on this board an owner.\n• Start the protokol (dagbog): each day's work, successes, problems and who did what. Goes in the report as bilag.","","5 Tidsplan · 18 Protokol"],
+["B02",1,"Whole group","IP plan and topology diagram","• IP plan: every subnet, device IP, gateway and DNS.\n• Topology diagram of the whole network with IP addresses and hostnames.\n• Print both and hang them by the group's equipment.","","6 Topologi"],
+["B03",1,"Gruppe4.1 + 4.2 + 4.3","Configure the three routers","• All: hostname Gruppe4.nr, user admin / Password.\n• Gruppe4.1 (R1): interfaces, default route to the ISP, routes to the internal networks, NAT overload, port forward to Webserver4.\n• Gruppe4.2 (R2): router-on-a-stick subinterfaces for VLAN 2 (native), 10, 20, 30, 40, 99; ip helper-address to DC2; default route to R1.\n• Gruppe4.3 (R3): DHCP pool for the guest PC; ACL that blocks VLAN 10/20/30/99 but allows the webserver and internet; default route to R1.\n• Save with copy run start.","Whole group: IP plan","11 Routere/Switch"],
+["B04",1,"Switch A + B + C","Configure the three switches","• All: hostname, user admin / Password, management IP in VLAN 99.\n• Switch A: VTP server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks with native VLAN 2.\n• Switch B and C: VTP clients with trunks to Switch A. Switch B: access port in VLAN 40 for Webserver4.\n• Save with copy run start.","Whole group: IP plan","11 Routere/Switch"],
+["B05",2,"DC1","Install DC1: Windows Server, AD and DNS","• Windows Server with 2 NTFS partitions (C: system, D: data), Danish keyboard, static IP, admin password P@ssw0rd.\n• AD DS: new forest gruppe4.datamek.dk.\n• AD-integrated DNS: forward zone, reverse zone, forwarder to external DNS. Test both ways with nslookup.","Routers + switches: configured","12 Installation"],
+["B06",2,"DC2","Install DC2 and make it the second DC","• Windows Server with 2 NTFS partitions, Danish keyboard, static IP, admin password P@ssw0rd.\n• Join the domain and promote to DC with AD-integrated DNS and the same forwarder.\n• Each DC uses the other as preferred DNS.","DC1: domain and DNS","12 Installation"],
+["B07",2,"Webserver4","Install Webserver4 (Linux) and the web server","• Linux of your choice, hostname Webserver4, Danish keyboard, static IP in VLAN 40, DNS = the DCs, connected to Switch B.\n• Apache or Nginx with a test page; open the firewall for HTTP/HTTPS.\n• A and PTR records for Webserver4 on the DCs.","Switches: configured; DC1: DNS","12 Installation"],
+["B08",2,"Klient10 + Klient20 + Gæste PC","Install the three client PCs","• Klient10 (VLAN 10) and Klient20 (VLAN 20): Windows 10/11, Danish keyboard, IP from DHCP.\n• Gæste PC: Windows, Danish keyboard, IP and DNS from DHCP (never static), not in the domain.","Switches: configured","13 Klientmaskine"],
+["B09",2,"Netværksprinter + NAS","Put the printer and NAS on the network","• Both on DHCP in VLAN 30; note their MAC addresses for the reservations.\n• NAS: create a share and an account for the server backups.","Switches: configured","12 Installation"],
+["B10",3,"DC1","Build OUs, IGDLA groups and users","• OU structure mirroring the org plan: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation); own OUs for computers and groups.\n• IGDLA: global groups per department/role, domain local groups per folder right, global groups inside the domain local groups.\n• All employees: login = initials, password P@ssw0rd, home folder H:, roaming profile path.\n• Make the user table (name, department, ID, password) and print it.\n• Draw the OU structure for the report.","DC1: domain; DC2: folder structure (for home folders)","10 OU struktur · 14 Ny medarbejder"],
+["B11",3,"DC1","Password delegation and personaleforening","• Gunnar Jensen (superbruger) can reset passwords for the Produktion staff, but not for Line Kold (produktionschef): Delegation of Control on the right OU. Document the solution.\n• Personaleforening: 10 members can read, a board of at least 5 of them can write.","DC1: users and groups","15 Dokumentation"],
+["B12",3,"DC2","DHCP: scopes and reservations","• Install and authorize DHCP; scopes for the client VLANs with router, DNS and domain options (R2's ip helper-address points here).\n• Reservations by MAC for the printer and NAS.","DC2: promoted to DC; Printer + NAS: on DHCP","12 Installation"],
+["B13",3,"DC2","File server: folders, rights and quotas","• Folder structure on D:: Brugere (hidden), department folders, Manualer, Programmer (with subfolders incl. antivirus), AdminOpgaver, Personalesager (hidden), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiles, wallpapers, software.\n• Share and NTFS rights through the domain local groups, following the Betingelser list.\n• 500 MB FSRM quota on home folders.\n• Draw the folder structure and make the table of drives, folders and rights.","DC1: IGDLA groups","8 Mappestruktur · 9 Drev struktur"],
+["B14",3,"Klient10 + Klient20","Join the clients to the domain and install antivirus","• Join both to gruppe4.datamek.dk and move them to the right OU. Note the steps for the report.\n• Install antivirus on both.","DC2: DHCP; clients: installed","13 Klientmaskine"],
+["B15",4,"DC2","Print server, intranet and software share","• Print server: driver, shared printer, rights for all users.\n• IIS intranet page; Ulla Hansen (informationsmedarbejder) can edit its content; DNS name for the site.\n• Share with an MSI of your choice for software deployment.","DC2: DHCP reservations; file server","12 Installation"],
+["B16",4,"DC1 (GPO)","GPOs: lock down the users","• Remove Run for everyone except IT.\n• Block CMD and PowerShell for everyone except IT.\n• Intranet as fixed browser start page that users cannot change.","DC1: groups; DC2: intranet","12 Installation"],
+["B17",4,"DC1 (GPO)","GPOs: wallpapers, drives and profiles","• Own wallpaper per department, stored on the file server.\n• Map drives by group: H: home, J: department, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, free letters for AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening.\n• Limit roaming profiles to 200 MB.","DC2: file server","9 Drev struktur · 12 Installation"],
+["B18",4,"DC1 (GPO)","GPOs: printer, software and remote admin","• Deploy the printer to all users.\n• Deploy the MSI from the file server.\n• Allow remote administration of the servers from the clients (RDP/WinRM, firewall rules, RSAT).","DC2: print server and software share","12 Installation"],
+["B19",5,"DC1 + DC2 + NAS","Set up backup to the NAS","• Back up the most important data to the NAS (Windows Server Backup or third-party).\n• Describe the backup routines and justify the group's choice in the report.","NAS: backup share","15 Dokumentation"],
+["B20",5,"All devices","Test everything","• Webserver4 reachable from the external net through the port forward.\n• Log in as users from different departments on both clients: roaming profile, drives, wallpaper, Run/CMD blocked for non-IT, intranet start page, printer, deployed software (gpresult /r).\n• Guest PC: internet and webserver work, VLAN 10/20/30/99 blocked.\n• Every keyboard is set to Danish.","All build tasks","15 Dokumentation"],
+["B21",5,"Routers + switches","Collect configs and outputs for bilag","• show run, show ip int brief, show vlan, ping/traceroute tests.\n• Save the full configs and key outputs for the report's bilag.","Test everything","11 Routere/Switch"],
+["R01",6,"Report","Template, front page and contents","• Header: education and school period. Footer: page number and page count. Margins left 2.5, right 2; line spacing 1.5; Times New Roman 12.\n• Under every main heading: who implemented, wrote and tested that part.\n• Front page (no header/footer): title, date, class, education, school period, group number, names with signatures, group photo.\n• Table of contents generated automatically, at least 2 levels.","","1 Layout · 2 Forside · 3 Indhold"],
+["R02",6,"Report","Forord, tidsplan and drawings","• Forord: a short description of the project for an overview.\n• Tidsplan in table form (use Copy time plan on this board).\n• Topology drawing with IP numbers, client and server types, and hostnames.\n• Organisation plan extended with who works in each department.","","4 Forord · 5 Tidsplan · 6 Topologi · 7 Organisation"],
+["R03",7,"Report","Folder, drive and OU sections","• Drawing of the folder structure.\n• Table of drives with their folders and rights.\n• Drawing of the OU structure.","File server and OUs: done","8 Mappestruktur · 9 Drev struktur · 10 OU struktur"],
+["R04",7,"Report","Router and switch section","• Router configs with a comment on each line; the VLAN part of the switch configs.\n• Commands to save and show the config, show interface state, test routing, and other relevant ones.\n• Key outputs and full configs as bilag.","Configs and outputs collected","11 Routere/Switch"],
+["R05",8,"Report","Installation and server sections","• Windows Server and AD/DNS installation, in structured form.\n• For DC1, DC2 and Webserver4: name and full description, installation and configuration incl. group policies, and a test description (tools to check each server).","","12 Installation"],
+["R06",9,"Report","Client, new employee and other documentation","• How the Windows client becomes part of the domain.\n• Routine for hiring a new employee, in bullet points with an example.\n• Other documentation the assignment asks for: backup routines and the group's choice, intranet, Gunnar Jensen's password reset, personaleforening, user table, group policies.","","13 Klientmaskine · 14 Ny medarbejder · 15 Dokumentation"],
+["R07",9,"Report","Conclusion and literature list","• Conclusion: problems in the setup, ideas to solve them, and how the concept could be improved.\n• Literature list: the materials used to solve the project.","","16 Konklusion · 17 Litteraturliste"],
+["R08",10,"Report","Finish protokol, proofread and hand in","• Protokol (dagbog) finished and attached as bilag.\n• Sections in exactly the required order; no \"man\", \"vi\" or \"jeg\"; at most 80 pages plus bilag; changes from default settings documented.\n• Hand in by Sun 13/12 at 11:00 with all bilag attached.","All report sections","18 Protokol · Projektaflevering"],
+["R09",10,"Each member","Write your own afslutning","Personal evaluation and ideas to improve the project. Each member writes their own and hands it to the teacher.","","Afslutning"]
 ];
+// IDs of the earlier 75-task plan, replaced by the plan above
+const OLD_IDS = new Set([...['P01','P02','P03','P04'],...Array.from({length:50},(_,i)=>'T'+String(i+1).padStart(2,'0')),...Array.from({length:21},(_,i)=>'R'+String(i+1).padStart(2,'0'))]);
 
 const DAYS=['No day','Day 1 · Mon 30/11','Day 2 · Tue 1/12','Day 3 · Wed 2/12','Day 4 · Thu 3/12','Day 5 · Fri 4/12','Day 6 · Mon 7/12','Day 7 · Tue 8/12','Day 8 · Wed 9/12','Day 9 · Thu 10/12','Day 10 · Fri 11/12'];
 const MAXDAY=DAYS.length-1;
@@ -407,9 +363,11 @@ function setState(msg,html){const s=$('state');s.hidden=false;if(html)s.innerHTM
 function render(){
   renderTop();renderTeam();
   const ready=loadedT&&loadedM&&!failed;
-  const rSeed=SEED.filter(r=>r[0][0]==='R'),missingR=rSeed.filter(r=>!tasks.some(t=>t._id===r[0]));
-  if(ready&&!tasks.length){setState(`<p style="margin:0 0 12px">The board is empty. Load the ${SEED.length} starter tasks from the svendeprøve plan (build week and report week), or add your own with New task.</p><button class="btn" type="button" id="seedBtn">Load the ${SEED.length} starter tasks</button>`,true)}
-  else if(ready&&missingR.length===rSeed.length){setState(`<p style="margin:0 0 12px">New: a report-writing week, Mon 7/12 – Fri 11/12, with ${rSeed.length} tasks that follow the report's required order.</p><button class="btn" type="button" id="seedBtn">Add the ${rSeed.length} report-week tasks</button>`,true)}
+  const old=tasks.filter(t=>OLD_IDS.has(t._id)&&/^[TP]\d\d$/.test(t._id)).length?tasks.filter(t=>OLD_IDS.has(t._id)):[];
+  const touched=old.filter(t=>(t.owner&&memberOf(t.owner))||stOf(t)!=='todo').length;
+  const nB=SEED.filter(r=>r[0][0]==='B').length,nR=SEED.length-nB;
+  if(ready&&!tasks.length){setState(`<p style="margin:0 0 12px">The board is empty. Load the ${SEED.length} starter tasks (${nB} for the build week, ${nR} for the report week), or add your own with New task.</p><button class="btn" type="button" id="seedBtn">Load the ${SEED.length} starter tasks</button>`,true)}
+  else if(ready&&old.length){setState(`<p style="margin:0 0 12px"><b>Simpler plan available.</b> The ${old.length} detailed starter tasks can be replaced by ${SEED.length} combined ones: one task per server or job per day, with every requirement kept as a checklist in the task's details. Team members and tasks you added yourself are kept.${touched?` <b>${touched} of the old tasks are assigned or started; that progress will not carry over.</b>`:''}</p><button class="btn" type="button" id="migrateBtn">Switch to the ${SEED.length}-task plan</button>`,true)}
   else if(ready)$('state').hidden=true;
   $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';
   $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
@@ -475,19 +433,28 @@ $('dDel').onclick=async()=>{
 };
 
 async function seed(btn){
-  if(!fs)return;
-  const label=btn.textContent,add=(tasks.length?SEED.filter(r=>r[0][0]==='R'):SEED).filter(r=>!tasks.some(t=>t._id===r[0]));
-  if(!add.length)return;
-  btn.disabled=true;btn.textContent='Loading…';
+  if(!fs||tasks.length)return;
+  const label=btn.textContent;btn.disabled=true;btn.textContent='Loading…';
   try{
     const b=writeBatch(fs);
-    add.forEach(r=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:SEED.indexOf(r)+1}));
-    await b.commit();toast(`${add.length} tasks added`,false);
+    SEED.forEach((r,i)=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:i+1}));
+    await b.commit();toast(`${SEED.length} tasks loaded`,false);
   }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
 }
-
+async function migrate(btn){
+  if(!fs)return;
+  if(!btn.classList.contains('sure')){btn.classList.add('sure','warn');btn.textContent='Click again to replace the old tasks';return}
+  const old=tasks.filter(t=>OLD_IDS.has(t._id));
+  btn.disabled=true;btn.textContent='Switching…';
+  try{
+    const del=writeBatch(fs);old.forEach(t=>del.delete(doc(fs,'tasks',t._id)));await del.commit();
+    const add=writeBatch(fs);SEED.forEach((r,i)=>add.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:i+1}));await add.commit();
+    toast(`Switched to the ${SEED.length}-task plan`,false);
+  }catch(e){btn.disabled=false;btn.classList.remove('sure');btn.textContent=`Switch to the ${SEED.length}-task plan`;fail(e)}
+}
 document.addEventListener('click',e=>{
   const s=e.target.closest('#seedBtn');if(s){seed(s);return}
+  const mg=e.target.closest('#migrateBtn');if(mg){migrate(mg);return}
   const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
   const p=e.target.closest('[data-who]');if(p){fWho=fWho===p.dataset.who?'all':p.dataset.who;render();return}
   const r=e.target.closest('[data-rm]');if(r)removeMember(r);
