@@ -216,6 +216,12 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .nt .av{width:28px;height:28px;font-size:11px}
 .nt b{font-weight:600}
 .nt small{display:block;color:var(--mute);font-size:13px}
+.nt.bkn{cursor:default}
+.nt.bkn:hover{border-color:var(--line)}
+.bki{display:inline-grid;place-items:center;background:var(--cob);color:#fff;flex:none}
+.bkt{min-width:0}
+.bka{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bka .btn{height:34px;min-height:34px;padding:0 12px;font-size:14px}
 @keyframes ntin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .exb{padding:16px 20px 8px;display:grid;gap:14px}
 .exb fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0;display:grid;gap:4px}
@@ -928,6 +934,7 @@ function render(){
   if(drag){pendingRender=true;return}
   renderTop();renderTeam();
   const ready=loadedT&&loadedM&&!failed;
+  if(ready)maybeBackupHint();
   const old=tasks.filter(t=>OLD_IDS.has(t._id)&&/^[TP]\d\d$/.test(t._id)).length?tasks.filter(t=>OLD_IDS.has(t._id)):[];
   const touched=old.filter(t=>(t.owner&&memberOf(t.owner))||stOf(t)!=='todo').length;
   const nB=SEED.filter(r=>r[0][0]==='B').length,nR=SEED.length-nB;
@@ -1282,6 +1289,24 @@ function downloadBackup(prefix){
   return data;
 }
 function bkLastTxt(){let v=0;try{v=Number(localStorage.getItem('h3board-lastbackup'))||0}catch(_){}$('bkLast').textContent=v?`Sidst hentet på denne enhed: ${whenFull(v)}`:'Ingen backup hentet på denne enhed endnu'}
+// Backup reminder after login (once per tab, skipped if this device already took one today)
+let bkHintDone=false;
+function maybeBackupHint(){
+  if(bkHintDone)return;bkHintDone=true;
+  try{if(sessionStorage.getItem('h3board-bkhint'))return;sessionStorage.setItem('h3board-bkhint','1')}catch(_){}
+  setTimeout(showBackupHint,1500);
+}
+function showBackupHint(){
+  if(!fs||!tasks.length)return;
+  let v=0;try{v=Number(localStorage.getItem('h3board-lastbackup'))||0}catch(_){}
+  if(v&&new Date(v).toDateString()===new Date().toDateString())return;
+  const box=$('notes'),el=document.createElement('div');el.className='nt bkn';el.setAttribute('role','status');
+  el.innerHTML=`<span class="av bki" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bkt"><b>Godt tidspunkt til en backup</b><small>${v?'Sidste backup på denne enhed: '+esc(whenFull(v)):'Du har ikke hentet en backup på denne enhed endnu.'}</small><span class="bka"><button class="btn" type="button" data-bk="dl">Hent backup</button><button class="btn ghost" type="button" data-bk="x">Ikke nu</button></span></span>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;
+    if(b.dataset.bk==='dl'){if(!loadedT||!loadedM){toast('Vent til boardet er indlæst.',false);return}const d=downloadBackup();toast(`Backup hentet: ${d.tasks.length} opgaver, ${d.members.length} i teamet`,false)}
+    el.remove()});
+  box.appendChild(el);setTimeout(()=>el.remove(),20000);
+}
 let bkPending=null,bkSure=false;
 function bkReset(){bkPending=null;bkSure=false;$('bkFile').value='';$('bkInfo').hidden=true;$('bkInfo').className='bkinfo';$('bkRestore').disabled=true;$('bkRestore').textContent='Gendan';$('bkCancel').hidden=true}
 function openBackup(){bkReset();bkLastTxt();$('bkDlg').showModal()}
