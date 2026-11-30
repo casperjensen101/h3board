@@ -184,6 +184,25 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;height:32px}
 .sync{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:rgba(255,255,255,.18)}
 .state code{background:var(--zone);padding:1px 5px;border-radius:4px}
+.top{align-items:stretch}
+.ttl{flex:1 1 420px}
+.side{flex:0 0 340px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.side .prog{flex:none;min-width:0}
+.acct{display:flex;align-items:center;justify-content:flex-end;gap:10px;position:relative}
+.amenu{position:absolute;top:calc(100% + 8px);right:0;min-width:210px;display:flex;flex-direction:column;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(13,18,32,.24);z-index:70}
+.amenu button{border:0;background:none;color:inherit;text-align:left;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
+.amenu button:hover,.amenu button:focus-visible{background:var(--zone);outline:none}
+.amenu .lo{color:#d1495b;font-weight:600}
+.meb[aria-expanded=true]{background:rgba(255,255,255,.22)}
+.meb{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 16px 5px 5px;border-radius:28px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-align:left;max-width:240px}
+.meb:hover{background:rgba(255,255,255,.2)}
+.meb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.meb .av{width:38px;height:38px;font-size:16px;font-weight:700;box-shadow:0 0 0 2px #fff}
+.meb .av.q{background:rgba(255,255,255,.25)}
+.meb .mt{min-width:0;line-height:1.2}
+.meb small{display:block;font-size:13px;opacity:.85;white-space:nowrap}
+.meb b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.side{display:contents}.acct{order:-1;width:100%;margin-bottom:-6px}.side .prog{flex:0 1 360px;min-width:240px}}
 .out{border:1px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;cursor:pointer;margin-left:6px}
 .locked .team,.locked .bar{display:none}
 .login{max-width:440px;margin:40px 0 60px}
@@ -203,15 +222,24 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 </head>
 <body>
 <header class="top g">
-  <div>
+  <div class="ttl">
     <h1>Gruppe 4 projektboard</h1>
     <p>Svendeprøve H3 · byggeuge man 30/11 – fre 4/12 · rapportuge man 7/12 – fre 11/12 · aflevering 13/12 kl. 11:00</p>
-    <p><span class="sync" id="sync">Forbinder…</span> <button class="out" id="whoBtn" type="button" hidden>Hvem er du?</button> <button class="out" id="logout" type="button" hidden>Log ud</button></p>
+    <p><span class="sync" id="sync">Forbinder…</span></p>
   </div>
-  <div class="prog" aria-live="polite">
-    <b id="pDone">0</b> <span id="pOf">af 0 opgaver færdige</span>
-    <div class="stack4" id="pBar"></div>
-    <div class="legend" id="pLeg"></div>
+  <div class="side">
+    <div class="acct">
+      <button class="meb" id="whoBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="amenu"><span class="av q">?</span><span class="mt"><small>Ikke valgt</small><b>Vælg dit navn</b></span></button>
+      <div class="amenu" id="amenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="mSwitch">Skift bruger</button>
+        <button type="button" role="menuitem" class="lo" id="logout">Log ud</button>
+      </div>
+    </div>
+    <div class="prog" aria-live="polite">
+      <b id="pDone">0</b> <span id="pOf">af 0 opgaver færdige</span>
+      <div class="stack4" id="pBar"></div>
+      <div class="legend" id="pLeg"></div>
+    </div>
   </div>
 </header>
 
@@ -396,7 +424,7 @@ let me=(()=>{try{return localStorage.getItem('h3board-me')||''}catch(_){return '
 const ownDeletes=new Set();
 const stamp=()=>({by:me||null,at:Date.now()});
 function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localStorage.removeItem('h3board-me')}catch(_){}updateWho()}
-function updateWho(){const m=memberOf(me);$('whoBtn').textContent=m?`Du er ${m.name}`:'Hvem er du?'}
+function updateWho(){const m=memberOf(me),first=m?String(m.name).trim().charAt(0).toUpperCase()||'?':'?';$('whoBtn').innerHTML=`${m?`<span class="av" style="background:${colOf(m)}">${esc(first)}</span>`:'<span class="av q">?</span>'}<span class="mt"><small>${m?'Logget ind som':'Ikke valgt'}</small><b>${m?esc(m.name):'Vælg dit navn'}</b></span>`;$('mSwitch').textContent=m?'Skift bruger':'Vælg dit navn'}
 function openWho(){
   $('whoList').innerHTML=members.map(m=>`<button type="button" data-me="${esc(m._id)}" aria-pressed="${m._id===me}">${avatar(m)}${esc(m.name)}</button>`).join('')||'<p class="note">Tilføj først gruppens medlemmer i Team-rækken.</p>';
   if(!$('whoDlg').open)$('whoDlg').showModal();
@@ -833,7 +861,11 @@ function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';r
 window.addEventListener('hashchange',route);
 route();
 
-$('whoBtn').onclick=openWho;
+function setMenu(open){$('amenu').hidden=!open;$('whoBtn').setAttribute('aria-expanded',open);if(open)setTimeout(()=>$('mSwitch').focus(),0)}
+$('whoBtn').onclick=e=>{e.stopPropagation();setMenu($('amenu').hidden)};
+$('mSwitch').onclick=()=>{setMenu(false);openWho()};
+document.addEventListener('click',e=>{if(!$('amenu').hidden&&!e.target.closest('.acct'))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amenu').hidden){setMenu(false);$('whoBtn').focus()}});
 $('whoX').onclick=()=>$('whoDlg').close();
 $('whoList').onclick=e=>{const b=e.target.closest('[data-me]');if(!b)return;setMe(b.dataset.me);$('whoDlg').close();toast(`Hej ${memberOf(me)?.name||''}. Dine ændringer vises nu med dit navn.`,false)};
 let auth=null,unsubs=[],timer=null;
@@ -857,7 +889,7 @@ function startData(){
   },onErr));
 }
 function lock(on){
-  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){$('notes').innerHTML='';if($('whoDlg').open)$('whoDlg').close()}
+  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('whoDlg').open)$('whoDlg').close()}
   if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
@@ -868,7 +900,7 @@ $('login').onsubmit=async e=>{
   catch(err){const c=err&&err.code||'';$('lErr').textContent=c==='auth/too-many-requests'?'For mange forsøg. Vent et minut, og prøv igen.':c==='auth/network-request-failed'?'Ingen forbindelse. Tjek internettet, og prøv igen.':(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')?'Forkert password.':'Kunne ikke logge ind. Prøv igen.'}
   finally{$('lBtn').disabled=false}
 };
-$('logout').onclick=async()=>{if(auth){try{await signOut(auth)}catch(_){}}};
+$('logout').onclick=async()=>{setMenu(false);if(auth){try{await signOut(auth)}catch(_){}}};
 function start(){
   if(String(firebaseConfig.apiKey).startsWith('PASTE')||String(BOARD_EMAIL).startsWith('PASTE')){
     setSync('Ikke forbundet');
