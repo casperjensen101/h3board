@@ -1317,17 +1317,24 @@ function downloadBackup(prefix){
   return data;
 }
 function bkLastTxt(){let v=0;try{v=Number(localStorage.getItem('h3board-lastbackup'))||0}catch(_){}$('bkLast').textContent=v?`Sidst hentet på denne enhed: ${whenFull(v)}`:'Ingen backup hentet på denne enhed endnu'}
-// Backup reminder after login (once per tab, skipped if this device already took one today)
-let bkHintDone=false;
+// Backup reminder: at most every 2 hours per device, and not within 2 hours of a backup
+const BK_EVERY=2*3600000;
+let bkHintStarted=false;
+const lsNum=k=>{try{return Number(localStorage.getItem(k))||0}catch(_){return 0}};
 function maybeBackupHint(){
-  if(bkHintDone)return;bkHintDone=true;
-  try{if(sessionStorage.getItem('h3board-bkhint'))return;sessionStorage.setItem('h3board-bkhint','1')}catch(_){}
-  setTimeout(showBackupHint,1500);
+  if(bkHintStarted)return;bkHintStarted=true;
+  setTimeout(checkBackupHint,1500);
+  setInterval(checkBackupHint,60000);
+}
+function checkBackupHint(){
+  if(!fs||!loadedT||!loadedM||!tasks.length||document.visibilityState!=='visible'||document.querySelector('.bkn'))return;
+  const now=Date.now();
+  if(now-lsNum('h3board-lastbackup')<BK_EVERY||now-lsNum('h3board-bkhint-at')<BK_EVERY)return;
+  try{localStorage.setItem('h3board-bkhint-at',String(now))}catch(_){}
+  showBackupHint();
 }
 function showBackupHint(){
-  if(!fs||!tasks.length)return;
-  let v=0;try{v=Number(localStorage.getItem('h3board-lastbackup'))||0}catch(_){}
-  if(v&&new Date(v).toDateString()===new Date().toDateString())return;
+  const v=lsNum('h3board-lastbackup');
   const box=$('notes'),el=document.createElement('div');el.className='nt bkn';el.setAttribute('role','status');
   el.innerHTML=`<span class="av bki" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bkt"><b>Godt tidspunkt til en backup</b><small>${v?'Sidste backup på denne enhed: '+esc(whenFull(v)):'Du har ikke hentet en backup på denne enhed endnu.'}</small><span class="bka"><button class="btn" type="button" data-bk="dl">Hent backup</button><button class="btn ghost" type="button" data-bk="x">Ikke nu</button></span></span>`;
   el.addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;
