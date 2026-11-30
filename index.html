@@ -392,24 +392,26 @@ function openWho(){
   if(!$('whoDlg').open)$('whoDlg').showModal();
 }
 function maybeAskWho(){if(!whoAsked&&members.length&&!memberOf(me)&&!document.querySelector('dialog[open]')){whoAsked=true;openWho()}}
-function notify(by,text,taskId){
+function notify(by,text,taskId,code){
   const box=$('notes'),m=memberOf(by),el=document.createElement('button');
   el.type='button';el.className='nt';
   el.innerHTML=`${m?avatar(m):'<span class="av" style="background:#8a93a8">?</span>'}<span><span class="tx"></span><small></small></span>`;
   const tx=el.querySelector('.tx');
   if(m){const b=document.createElement('b');b.textContent=m.name;tx.append(b,' '+text)}else tx.textContent=by===undefined?text:'Nogen '+text;
-  el.querySelector('small').textContent=taskId?'Klik for at åbne':'Lige nu';
+  el.querySelector('small').textContent=taskId?`${code?code+' · ':''}Klik for at åbne`:code?code:'Lige nu';
   el.onclick=()=>{el.remove();if(taskId&&tasks.some(t=>t._id===taskId))openTask(taskId)};
   box.appendChild(el);while(box.children.length>4)box.firstElementChild.remove();
   setTimeout(()=>el.remove(),7000);
 }
+const shortTitle=t=>{t=String(t||'').trim();return t.length>60?t.slice(0,57).trimEnd()+'…':t};
+const taskName=t=>t&&(t.title||t.code)?`»${shortTitle(t.title||t.code)}«`:'en opgave';
 function describe(p,c){
-  const code=c.code||'en opgave';
-  if(!p)return `tilføjede ${code}: ${c.title||''}`;
-  if(p.status!==c.status){const st=ST.find(x=>x[0]===c.status);return `flyttede ${code} til ${st?st[1]:'en ny status'}`}
-  if((p.owner||null)!==(c.owner||null))return c.owner==='*'?`gav ${code} til Alle`:memberOf(c.owner)?`gav ${code} til ${memberOf(c.owner).name}`:`fjernede den ansvarlige fra ${code}`;
-  if(p.day!==c.day||p.start!==c.start||p.dur!==c.dur){const s=startOf(c),d=dayN(c);return `planlagde ${code}${d?' til '+DAYS[d]:''}${s!=null?' kl. '+hm(s)+'–'+hm(s+durOf(c)):''}`}
-  return `redigerede ${code}`;
+  const nm=taskName(c);
+  if(!p)return `tilføjede ${nm}`;
+  if(p.status!==c.status){const st=ST.find(x=>x[0]===c.status);return `flyttede ${nm} til ${st?st[1]:'en ny status'}`}
+  if((p.owner||null)!==(c.owner||null))return c.owner==='*'?`gav ${nm} til Alle`:memberOf(c.owner)?`gav ${nm} til ${memberOf(c.owner).name}`:`fjernede den ansvarlige fra ${nm}`;
+  if(p.day!==c.day||p.start!==c.start||p.dur!==c.dur){const s=startOf(c),d=dayN(c);return `planlagde ${nm}${d?' til '+DAYS[d]:''}${s!=null?' kl. '+hm(s)+'–'+hm(s+durOf(c)):''}`}
+  return `redigerede ${nm}`;
 }
 let prevTasks=null,prevMembers=null,prevHours=null;
 function onTaskChanges(s){
@@ -418,14 +420,14 @@ function onTaskChanges(s){
     const ev=[];
     for(const ch of s.docChanges()){
       if(ch.doc.metadata&&ch.doc.metadata.hasPendingWrites)continue;
-      if(ch.type==='removed'){if(ownDeletes.delete(ch.doc.id))continue;const p=prevTasks.get(ch.doc.id)||ch.doc.data()||{};ev.push([undefined,`${p.code||'En opgave'} blev slettet`,null]);continue}
+      if(ch.type==='removed'){if(ownDeletes.delete(ch.doc.id))continue;const p=prevTasks.get(ch.doc.id)||ch.doc.data()||{};ev.push([undefined,`${p.title||p.code?taskName(p):'En opgave'} blev slettet`,null,p.code]);continue}
       const d=ch.doc.data();if(d.by&&d.by===me)continue;
       const p=ch.type==='added'?null:prevTasks.get(ch.doc.id);
       if(p&&JSON.stringify({...p,by:0,at:0})===JSON.stringify({...d,by:0,at:0}))continue;
-      ev.push([d.by,describe(p,d),ch.doc.id]);
+      ev.push([d.by,describe(p,d),ch.doc.id,d.code]);
     }
     if(ev.length>3){const by={};ev.forEach(([b])=>{by[b??'']=(by[b??'']||0)+1});Object.entries(by).forEach(([b,n])=>notify(b||null,`ændrede ${n} opgaver`,null))}
-    else ev.forEach(([b,t,id])=>notify(b,t,id));
+    else ev.forEach(([b,t,id,code])=>notify(b,t,id,code));
   }
   prevTasks=next;
 }
