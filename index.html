@@ -239,6 +239,17 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .team .add{order:3}
 }
 /* compact light header: overrides the earlier blue header */
+.cloud{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--c);--c:var(--test);cursor:default}
+.cloud[data-s=ok]{--c:var(--done)}
+.cloud[data-s=bad]{--c:#d1495b;border-color:color-mix(in srgb,#d1495b 45%,var(--line))}
+.cloud[data-s=off]{--c:var(--todo)}
+.cloud svg{overflow:visible}
+.cloud .cl{fill:color-mix(in srgb,var(--c) 18%,transparent);stroke:var(--c);stroke-width:1.6;stroke-linejoin:round}
+.cloud .ok,.cloud .bad{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:none}
+.cloud .wait{fill:var(--c);display:none}
+.cloud[data-s=ok] .ok,.cloud[data-s=bad] .bad,.cloud[data-s=off] .bad,.cloud[data-s=wait] .wait{display:inline}
+@media(prefers-reduced-motion:no-preference){.cloud[data-s=wait] .wait circle{animation:cdot 1.2s ease-in-out infinite}.cloud[data-s=wait] .wait circle:nth-child(2){animation-delay:.2s}.cloud[data-s=wait] .wait circle:nth-child(3){animation-delay:.4s}}
+@keyframes cdot{0%,100%{opacity:.25}50%{opacity:1}}
 @media(max-width:1100px){.lg{display:none}.bar input{width:180px}}
 @media(max-width:600px){.bar input{width:100%}}
 .top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding-top:18px;padding-bottom:18px;align-items:center;gap:8px 28px;flex-wrap:nowrap}
@@ -274,10 +285,11 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .top h1{font-size:21px}
 .ttl p:first-of-type{display:block;margin-top:2px}
 .ttl p+p{margin-left:0}
-.ttl p:last-of-type{display:none}
-.meb small{display:none}
-.meb{min-height:40px;padding-right:12px;max-width:140px}
-.top h1{font-size:20px;white-space:normal;overflow:visible}
+.acct{order:-1;width:100%;justify-content:flex-end}
+.ttl{flex:1 1 100%}
+.meb{min-height:40px;padding-right:12px;max-width:220px}
+.cloud{width:40px;height:40px}
+.top h1{font-size:21px;white-space:normal;overflow:visible}
 .meb .av{width:28px;height:28px;font-size:13px}
 .legend{gap:2px 10px}
 }
@@ -288,11 +300,11 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   <div class="ttl">
     <h1>Gruppe 4 projektboard</h1>
     <p>Svendeprøve H3 · 30/11–11/12 · aflevering 13/12 kl. 11:00</p>
-    <p><span class="sync" id="sync">Forbinder…</span></p>
   </div>
   <div class="side">
     <div class="acct">
-      <button class="meb" id="whoBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="amenu"><span class="av q">?</span><span class="mt"><small>Ikke valgt</small><b>Vælg dit navn</b></span></button>
+      <span class="cloud" id="sync" role="img" aria-label="Synkronisering: Forbinder…" title="Forbinder…" data-s="wait"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="cl" d="M7.2 18.5h9.9a4.1 4.1 0 0 0 .6-8.15A5.9 5.9 0 0 0 6.4 9.2a4.7 4.7 0 0 0 .8 9.3z"/><path class="ok" d="M9.4 13.9l1.9 1.9 3.6-3.9"/><path class="bad" d="M10.2 11.9l3.6 3.6M13.8 11.9l-3.6 3.6"/><g class="wait"><circle cx="9.3" cy="14.2" r=".9"/><circle cx="12" cy="14.2" r=".9"/><circle cx="14.7" cy="14.2" r=".9"/></g></svg></span>
+    <button class="meb" id="whoBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="amenu"><span class="av q">?</span><span class="mt"><small>Ikke valgt</small><b>Vælg dit navn</b></span></button>
       <div class="amenu" id="amenu" role="menu" hidden>
         <button type="button" role="menuitem" id="mSwitch">Skift bruger</button>
         <button type="button" role="menuitem" class="lo" id="logout">Log ud</button>
@@ -793,7 +805,12 @@ function fail(e){
   else if(c==='resource-exhausted')toast('Dagens gratis Firebase-grænse er brugt op. Prøv igen i morgen.');
   else toast('Kunne ikke gemme. Tjek forbindelsen, og prøv igen.');
 }
-function setSync(t){$('sync').textContent=t}
+window.addEventListener('offline',()=>{if(fs&&!document.body.classList.contains('locked'))setSync('Offline')});
+window.addEventListener('online',()=>{if(fs&&!document.body.classList.contains('locked'))setSync('Forbinder…')});
+function setSync(t){
+  const el=$('sync'),st=t==='Synkroniseret'?'ok':t==='Låst'?'off':/Offline|Ikke forbundet/.test(t)?'bad':'wait';
+  el.dataset.s=st;el.title=t;el.setAttribute('aria-label','Synkronisering: '+t);
+}
 
 async function patch(id,fields,canUndo=true){
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
