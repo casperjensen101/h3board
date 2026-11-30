@@ -117,6 +117,12 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .dbtn[aria-pressed=true] small{color:#fff;opacity:.88}
 .dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
 .dhead h3{font-size:clamp(20px,2.4vw,26px);margin-right:auto}
+.dnav{display:flex;align-items:center;gap:8px;margin-right:auto;flex-wrap:wrap;min-width:0}
+.dnav .nav{width:44px;height:44px;padding:0;font-size:24px;line-height:1;display:inline-grid;place-items:center}
+.dnav .nav:disabled{opacity:.35;cursor:default}
+#dSel{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 18px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em;padding:0 10px;cursor:pointer;max-width:100%}
+#dSum{margin-left:6px;white-space:nowrap}
+@media(max-width:600px){.dnav{width:100%}#dSel{flex:1 1 0}#dSum{width:100%;margin-left:0}}
 .hours{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .hours .hbtn{height:36px;padding:0 12px;font-size:14px}
 .hours b{font-variant-numeric:tabular-nums}
@@ -369,9 +375,13 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     </div>
     <div id="pDays"><div class="scroll"><div class="plan" id="planDays"></div></div></div>
     <div id="pHours">
-    <div class="dpick" id="dpick"></div>
     <div class="dhead">
-      <h3 id="pdTitle">Dag 1</h3>
+      <div class="dnav">
+        <button class="btn ghost nav" type="button" id="dPrev" aria-label="Forrige dag">‹</button>
+        <select id="dSel" aria-label="Vælg dag"></select>
+        <button class="btn ghost nav" type="button" id="dNext" aria-label="Næste dag">›</button>
+        <span class="note" id="dSum"></span>
+      </div>
       <div class="hours" id="hoursBox">
         <span id="hShow">Arbejdstid <b id="hView">09:00–15:00</b></span>
         <span id="hEdit" hidden>Arbejdstid <select id="hStart" aria-label="Arbejdstid fra"></select> – <select id="hEnd" aria-label="Arbejdstid til"></select></span>
@@ -654,9 +664,10 @@ function renderBoard(){
 
 function renderPlanHours(){
   const d=planDay,H=hrsOf(d),span=H.e-H.s,pct=m=>(m-H.s)/span*100;
-  const grp=(label,ds)=>`<div class="dgrp" role="group" aria-label="${label}"><span>${label}</span>${ds.map(x=>{const all=tasks.filter(t=>dayN(t)===x),dn=all.filter(t=>stOf(t)==='done').length,h=hrsOf(x),p=DAYS[x].split(' · ');return `<button class="dbtn" type="button" data-pday="${x}" aria-pressed="${x===d}"><b>${p[0]}</b><small>${p[1]} · ${hShort(h.s)}–${hShort(h.e)} · ${dn}/${all.length}</small></button>`}).join('')}</div>`;
-  $('dpick').innerHTML=grp('Uge 1 · Byg',[1,2,3,4,5])+grp('Uge 2 · Rapport',[6,7,8,9,10]);
-  $('pdTitle').textContent=DAYS[d];
+  {const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;
+   if(document.activeElement!==$('dSel'))$('dSel').value=String(d);
+   $('dPrev').disabled=d<=1;$('dNext').disabled=d>=10;
+   $('dSum').textContent=all.length?`${dn} af ${all.length} færdige`:'Ingen opgaver';}
   $('hView').textContent=`${hm(H.s)}–${hm(H.e)}`;
   if(hEditing&&hEditDay!==d)setHEdit(false);
   if(document.activeElement!==$('hStart'))$('hStart').value=String(H.s);
@@ -716,6 +727,11 @@ function renderPlan(){
 }
 function setPlanMode(m){planMode=m==='hour'?'hour':'day';try{localStorage.setItem('h3board-planmode',planMode)}catch(_){}render()}
 function timeOpts(from,to,step,sel){let o='';for(let m=from;m<=to;m+=step)o+=`<option value="${m}"${m===sel?' selected':''}>${hm(m)}</option>`;return o}
+$('dSel').innerHTML=`<optgroup label="Uge 1 · Byg">${[1,2,3,4,5].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup><optgroup label="Uge 2 · Rapport">${[6,7,8,9,10].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup>`;
+const goDay=d=>{planDay=Math.min(10,Math.max(1,d));planWeek=planDay>5?2:1;render()};
+$('dSel').onchange=()=>goDay(Number($('dSel').value)||1);
+$('dPrev').onclick=()=>goDay(planDay-1);
+$('dNext').onclick=()=>goDay(planDay+1);
 $('hStart').innerHTML=timeOpts(300,1290,30,DEF_HOURS.s);
 $('hEnd').innerHTML=timeOpts(330,1320,30,DEF_HOURS.e);
 const DURS=[15,30,45,60,90,120,150,180,240,300,360,420,480];
