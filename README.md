@@ -1,5 +1,7 @@
 # H3Board
 
+<img width="1228" height="776" alt="image" src="https://github.com/user-attachments/assets/bd2c80df-3e05-4670-b6d2-e67170b6d60d" />
+
 A shared kanban board and time plan for our final apprenticeship exam, with live sync between everyone.
 
 **Live:** https://casperjensen101.github.io/h3board/ (password protected)
