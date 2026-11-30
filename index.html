@@ -159,8 +159,19 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .db textarea{min-height:110px;resize:vertical;line-height:1.45}
 .df{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 18px}
 .df .sp{flex:1}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:15px;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px)}
-.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.notes{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:60;width:min(340px,calc(100vw - 32px));pointer-events:none}
+.nt{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(13,18,32,.16);font-size:14px;line-height:1.4;cursor:pointer;animation:ntin .2s ease-out}
+.nt:hover{border-color:var(--cobi)}
+.nt .av{width:28px;height:28px;font-size:11px}
+.nt b{font-weight:600}
+.nt small{display:block;color:var(--mute);font-size:13px}
+@keyframes ntin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wl{display:flex;flex-wrap:wrap;gap:8px;padding:4px 20px 16px}
+.wl button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:5px 14px 5px 5px;min-height:44px;cursor:pointer;font-weight:600}
+.wl button:hover,.wl button[aria-pressed=true]{border-color:var(--cobi);outline:2px solid var(--cobi);outline-offset:-1px}
+.whop{margin:0;padding:16px 20px 8px;color:var(--mute);font-size:15px}
+.toast{position:fixed;left:16px;bottom:16px;transform:translate(0,40px);opacity:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:15px;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(0,0);opacity:1;pointer-events:auto}
 .toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;height:32px}
 .sync{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:rgba(255,255,255,.18)}
 .state code{background:var(--zone);padding:1px 5px;border-radius:4px}
@@ -177,7 +188,8 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 [hidden]{display:none!important}
 @media(max-width:900px){.scroll.snap{scroll-snap-type:x mandatory}.cols{grid-template-columns:repeat(4,minmax(78vw,1fr))}}
 @media(max-width:600px){.dpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.dgrp{flex-wrap:nowrap;flex:none}.dbtn{flex:none;scroll-snap-align:start}.dhead h3{width:100%}.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.nt{animation:none}}
+@media(max-width:600px){.notes{bottom:76px;right:12px;width:calc(100vw - 24px)}}
 </style>
 </head>
 <body>
@@ -185,7 +197,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   <div>
     <h1>Gruppe 4 projektboard</h1>
     <p>Svendeprøve H3 · byggeuge man 30/11 – fre 4/12 · rapportuge man 7/12 – fre 11/12 · aflevering 13/12 kl. 11:00</p>
-    <p><span class="sync" id="sync">Forbinder…</span> <button class="out" id="logout" type="button" hidden>Log ud</button></p>
+    <p><span class="sync" id="sync">Forbinder…</span> <button class="out" id="whoBtn" type="button" hidden>Hvem er du?</button> <button class="out" id="logout" type="button" hidden>Log ud</button></p>
   </div>
   <div class="prog" aria-live="polite">
     <b id="pDone">0</b> <span id="pOf">af 0 opgaver færdige</span>
@@ -289,6 +301,12 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   </form>
 </dialog>
 
+<dialog id="whoDlg" aria-labelledby="whoT">
+  <div class="dh"><div><small>Gruppe 4 projektboard</small><h2 id="whoT">Hvem er du?</h2></div><button class="x" type="button" id="whoX" aria-label="Luk">×</button></div>
+  <p class="whop">Vælg dit navn, så de andre kan se, hvem der har lavet en ændring. Valget gemmes kun på denne enhed og kan ændres i toppen af siden.</p>
+  <div class="wl" id="whoList"></div>
+</dialog>
+<div class="notes" id="notes" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Fortryd</button></div>
 
 <script type="module">
@@ -364,6 +382,74 @@ let hours={},drag=null,pendingRender=false,justDragged=false,planWeek=planDay>5?
 let planMode=(()=>{try{return localStorage.getItem('h3board-planmode')==='hour'?'hour':'day'}catch(_){return 'day'}})();
 const ownerOK=o=>o==='*'||!!memberOf(o);
 const AV_ALL='<span class="av" style="background:#0b2a8f">A</span>';
+let me=(()=>{try{return localStorage.getItem('h3board-me')||''}catch(_){return ''}})(),whoAsked=false;
+const ownDeletes=new Set();
+const stamp=()=>({by:me||null,at:Date.now()});
+function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localStorage.removeItem('h3board-me')}catch(_){}updateWho()}
+function updateWho(){const m=memberOf(me);$('whoBtn').textContent=m?`Du er ${m.name}`:'Hvem er du?'}
+function openWho(){
+  $('whoList').innerHTML=members.map(m=>`<button type="button" data-me="${esc(m._id)}" aria-pressed="${m._id===me}">${avatar(m)}${esc(m.name)}</button>`).join('')||'<p class="note">Tilføj først gruppens medlemmer i Team-rækken.</p>';
+  if(!$('whoDlg').open)$('whoDlg').showModal();
+}
+function maybeAskWho(){if(!whoAsked&&members.length&&!memberOf(me)&&!document.querySelector('dialog[open]')){whoAsked=true;openWho()}}
+function notify(by,text,taskId){
+  const box=$('notes'),m=memberOf(by),el=document.createElement('button');
+  el.type='button';el.className='nt';
+  el.innerHTML=`${m?avatar(m):'<span class="av" style="background:#8a93a8">?</span>'}<span><span class="tx"></span><small></small></span>`;
+  const tx=el.querySelector('.tx');
+  if(m){const b=document.createElement('b');b.textContent=m.name;tx.append(b,' '+text)}else tx.textContent=by===undefined?text:'Nogen '+text;
+  el.querySelector('small').textContent=taskId?'Klik for at åbne':'Lige nu';
+  el.onclick=()=>{el.remove();if(taskId&&tasks.some(t=>t._id===taskId))openTask(taskId)};
+  box.appendChild(el);while(box.children.length>4)box.firstElementChild.remove();
+  setTimeout(()=>el.remove(),7000);
+}
+function describe(p,c){
+  const code=c.code||'en opgave';
+  if(!p)return `tilføjede ${code}: ${c.title||''}`;
+  if(p.status!==c.status){const st=ST.find(x=>x[0]===c.status);return `flyttede ${code} til ${st?st[1]:'en ny status'}`}
+  if((p.owner||null)!==(c.owner||null))return c.owner==='*'?`gav ${code} til Alle`:memberOf(c.owner)?`gav ${code} til ${memberOf(c.owner).name}`:`fjernede den ansvarlige fra ${code}`;
+  if(p.day!==c.day||p.start!==c.start||p.dur!==c.dur){const s=startOf(c),d=dayN(c);return `planlagde ${code}${d?' til '+DAYS[d]:''}${s!=null?' kl. '+hm(s)+'–'+hm(s+durOf(c)):''}`}
+  return `redigerede ${code}`;
+}
+let prevTasks=null,prevMembers=null,prevHours=null;
+function onTaskChanges(s){
+  const next=new Map(s.docs.map(x=>[x.id,{...x.data()}]));
+  if(prevTasks&&typeof s.docChanges==='function'){
+    const ev=[];
+    for(const ch of s.docChanges()){
+      if(ch.doc.metadata&&ch.doc.metadata.hasPendingWrites)continue;
+      if(ch.type==='removed'){if(ownDeletes.delete(ch.doc.id))continue;const p=prevTasks.get(ch.doc.id)||ch.doc.data()||{};ev.push([undefined,`${p.code||'En opgave'} blev slettet`,null]);continue}
+      const d=ch.doc.data();if(d.by&&d.by===me)continue;
+      const p=ch.type==='added'?null:prevTasks.get(ch.doc.id);
+      if(p&&JSON.stringify({...p,by:0,at:0})===JSON.stringify({...d,by:0,at:0}))continue;
+      ev.push([d.by,describe(p,d),ch.doc.id]);
+    }
+    if(ev.length>3){const by={};ev.forEach(([b])=>{by[b??'']=(by[b??'']||0)+1});Object.entries(by).forEach(([b,n])=>notify(b||null,`ændrede ${n} opgaver`,null))}
+    else ev.forEach(([b,t,id])=>notify(b,t,id));
+  }
+  prevTasks=next;
+}
+function onMemberChanges(s){
+  const next=new Map(s.docs.map(x=>[x.id,{...x.data()}]));
+  if(prevMembers&&typeof s.docChanges==='function'){
+    for(const ch of s.docChanges()){
+      if(ch.doc.metadata&&ch.doc.metadata.hasPendingWrites)continue;
+      const d=ch.doc.data()||prevMembers.get(ch.doc.id)||{};
+      if(ch.type==='added'&&!(d.by&&d.by===me))notify(d.by,`tilføjede ${d.name||'et medlem'} til gruppen`,null);
+      if(ch.type==='removed'&&!ownDeletes.delete('m:'+ch.doc.id))notify(undefined,`${d.name||'Et medlem'} blev fjernet fra gruppen`,null);
+    }
+  }
+  prevMembers=next;
+}
+function onHoursChange(data,pending){
+  const days=(data&&data.days)||{};
+  if(prevHours&&data&&!pending&&!(data.by&&data.by===me)){
+    const changed=Object.keys(days).filter(k=>JSON.stringify(days[k])!==JSON.stringify(prevHours[k]));
+    if(changed.length>=5)notify(data.by,`ændrede arbejdstiden på ${changed.length} dage`,null);
+    else changed.forEach(k=>{const h=days[k];notify(data.by,`satte arbejdstiden for ${DAYS[Number(k)]} til ${hm(h.s)}–${hm(h.e)}`,null)});
+  }
+  prevHours=JSON.parse(JSON.stringify(days));
+}
 const DEF_HOURS={s:540,e:900};
 const hrsOf=d=>{const h=hours[String(d)],s=Number(h?.s),e=Number(h?.e);return h&&s>=0&&e>s&&e<=1440?{s,e}:DEF_HOURS};
 const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
@@ -505,7 +591,7 @@ async function saveHours(days,s,e){
   if(!fs)return;
   if(!(e>s)){toast('Sluttiden skal være efter starttiden.');render();return}
   const upd={};days.forEach(d=>upd[String(d)]={s,e});
-  try{await setDoc(doc(fs,'settings','hours'),{days:upd},{merge:true})}catch(err){fail(err)}
+  try{await setDoc(doc(fs,'settings','hours'),{days:upd,by:me||null,at:Date.now()},{merge:true})}catch(err){fail(err)}
 }
 $('hStart').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hEnd').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
@@ -530,7 +616,7 @@ $('autoPlan').onclick=async()=>{
       const dur=Math.min(durOf(t),H.e-H.s);let at=null;
       for(let s=H.s;s+dur<=H.e;s+=15){if(!busy.some(([a,e])=>s<e&&s+dur>a)){at=s;break}}
       if(at==null){left++;continue}
-      busy.push([at,at+dur]);(busyBy[k]=busyBy[k]||[]).push([at,at+dur]);b.update(doc(fs,'tasks',t._id),{start:at,dur});n++;
+      busy.push([at,at+dur]);(busyBy[k]=busyBy[k]||[]).push([at,at+dur]);b.update(doc(fs,'tasks',t._id),{start:at,dur,...stamp()});n++;
     }
   }
   if(!n){toast(left?'Der er ikke plads til flere opgaver inden for arbejdstiden.':'Alle dagens opgaver har allerede et tidspunkt.',false);return}
@@ -601,7 +687,7 @@ function setSync(t){$('sync').textContent=t}
 async function patch(id,fields,canUndo=true){
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
   const prev={};for(const k in fields)prev[k]=t[k]??null;
-  try{await updateDoc(doc(fs,'tasks',id),fields);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
+  try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
 }
 $('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Ændring fortrudt',false)};
@@ -630,7 +716,7 @@ $('dSave').onclick=async()=>{
   $('dlg').close();
   if(editing==='new'){
     const n=tasks.filter(t=>/^N\d+$/.test(t.code||'')).length+1;
-    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now()});toast('Opgave tilføjet',false)}catch(e){fail(e)}
+    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now(),...stamp()});toast('Opgave tilføjet',false)}catch(e){fail(e)}
   }else{
     const t=tasks.find(x=>x._id===editing);if(!t)return;
     const cur={...t,owner:ownerOK(t.owner)?t.owner:null,start:startOf(t),dur:durOf(t)},nz=x=>x==null?'':x;
@@ -642,7 +728,7 @@ $('dDel').onclick=async()=>{
   const b=$('dDel');
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at slette';return}
   const id=editing;$('dlg').close();
-  try{await deleteDoc(doc(fs,'tasks',id));toast('Opgave slettet',false)}catch(e){fail(e)}
+  try{ownDeletes.add(id);await deleteDoc(doc(fs,'tasks',id));toast('Opgave slettet',false)}catch(e){fail(e)}
 };
 
 async function seed(btn){
@@ -650,7 +736,7 @@ async function seed(btn){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Indlæser…';
   try{
     const b=writeBatch(fs);
-    SEED.forEach((r,i)=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1}));
+    SEED.forEach((r,i)=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1,...stamp()}));
     await b.commit();toast(`${SEED.length} opgaver indlæst`,false);
   }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
 }
@@ -661,7 +747,7 @@ async function translateTasks(btn){
   for(const t of tasks){
     const en=SEED_EN[t._id],d=da[t._id];if(!en||!d)continue;
     const ch={};for(const k in en)if((t[k]??'')===en[k]&&d[k]!==en[k])ch[k]=d[k];
-    if(Object.keys(ch).length){b.update(doc(fs,'tasks',t._id),ch);n++}
+    if(Object.keys(ch).length){b.update(doc(fs,'tasks',t._id),{...ch,...stamp()});n++}
   }
   if(!n)return;
   btn.disabled=true;btn.textContent='Oversætter…';
@@ -674,8 +760,8 @@ async function migrate(btn){
   const old=tasks.filter(t=>OLD_IDS.has(t._id));
   btn.disabled=true;btn.textContent='Skifter…';
   try{
-    const del=writeBatch(fs);old.forEach(t=>del.delete(doc(fs,'tasks',t._id)));await del.commit();
-    const add=writeBatch(fs);SEED.forEach((r,i)=>add.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1}));await add.commit();
+    const del=writeBatch(fs);old.forEach(t=>{ownDeletes.add(t._id);del.delete(doc(fs,'tasks',t._id))});await del.commit();
+    const add=writeBatch(fs);SEED.forEach((r,i)=>add.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1,...stamp()}));await add.commit();
     toast(`Skiftet til planen med ${SEED.length} opgaver`,false);
   }catch(e){btn.disabled=false;btn.classList.remove('sure');btn.textContent=`Skift til planen med ${SEED.length} opgaver`;fail(e)}
 }
@@ -698,7 +784,7 @@ async function removeMember(btn){
   const id=btn.dataset.rm;if(!fs)return;
   try{
     const mine=tasks.filter(t=>t.owner===id);
-    const b=writeBatch(fs);mine.forEach(t=>b.update(doc(fs,'tasks',t._id),{owner:null}));b.delete(doc(fs,'members',id));
+    const b=writeBatch(fs);mine.forEach(t=>b.update(doc(fs,'tasks',t._id),{owner:null,...stamp()}));ownDeletes.add('m:'+id);b.delete(doc(fs,'members',id));if(id===me)setMe('');
     await b.commit();toast('Gruppemedlem fjernet; deres opgaver er nu ikke tildelt',false);
   }catch(e){fail(e)}
 }
@@ -707,7 +793,7 @@ $('addForm').onsubmit=async e=>{
   if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}
   const used=members.map(m=>m.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[members.length%COLORS.length];
   $('mName').value='';
-  try{await addDoc(collection(fs,'members'),{name,color,created:Date.now()})}catch(err){$('mName').value=name;fail(err)}
+  try{await addDoc(collection(fs,'members'),{name,color,created:Date.now(),by:me||null})}catch(err){$('mName').value=name;fail(err)}
 };
 $('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
@@ -731,26 +817,31 @@ function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';r
 window.addEventListener('hashchange',route);
 route();
 
+$('whoBtn').onclick=openWho;
+$('whoX').onclick=()=>$('whoDlg').close();
+$('whoList').onclick=e=>{const b=e.target.closest('[data-me]');if(!b)return;setMe(b.dataset.me);$('whoDlg').close();toast(`Hej ${memberOf(me)?.name||''}. Dine ændringer vises nu med dit navn.`,false)};
 let auth=null,unsubs=[],timer=null;
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
 function startData(){
   setSync('Forbinder…');
   timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('Boardets data kan ikke nås endnu. De dukker op af sig selv, når forbindelsen er tilbage.')}},10000);
   const onErr=e=>{clearTimeout(timer);failed=true;setSync('Ikke forbundet');setState(e&&e.code==='permission-denied'?'Firebase nægtede adgang. Tjek, at BOARD_EMAIL i index.html passer med gruppens konto, og at Firestore-reglerne fra opsætningsnoterne er publiceret.':'Boardet kunne ikke indlæses. Genindlæs siden for at prøve igen.');render()};
   unsubs.push(onSnapshot(collection(fs,'tasks'),{includeMetadataChanges:true},s=>{
     tasks=s.docs.map(x=>({...x.data(),_id:x.id}));
+    onTaskChanges(s);
     if(!s.metadata.fromCache)loadedT=true;else if(s.size)loadedT=true;
     setSync(s.metadata.hasPendingWrites?'Gemmer…':s.metadata.fromCache?'Offline, synkroniserer senere':'Synkroniseret');
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
-  unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{hours=(s.exists()&&s.data().days)||{};render()},()=>{}));
+  unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{const d=s.exists()?s.data():null;onHoursChange(d,s.metadata&&s.metadata.hasPendingWrites);hours=(d&&d.days)||{};render()},()=>{}));
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
     members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
-    loadedM=true;if(loadedT&&loadedM)clearTimeout(timer);render();
+    onMemberChanges(s);updateWho();
+    loadedM=true;setTimeout(maybeAskWho,300);if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
 }
 function lock(on){
-  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;
+  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){$('notes').innerHTML='';if($('whoDlg').open)$('whoDlg').close()}
   if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
