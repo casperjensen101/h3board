@@ -776,7 +776,7 @@ function renderTeam(){
   const shared=tasks.filter(t=>t.owner==='*'),loose=tasks.filter(t=>!ownerOK(t.owner));
   const chip=(who,av,name,list,title,rm)=>`<span class="mem${fWho===who?' on':''}"><button class="pick" type="button" data-who="${esc(who)}" aria-pressed="${fWho===who}" title="${fWho===who?'Klik igen for at vise alle opgaver':esc(title)}">${av}<span>${esc(name)}</span><small>${cnt(list)}</small></button>${rm?`<button class="x" type="button" data-rm="${esc(who)}" aria-label="Fjern ${esc(name)}">×</button>`:''}</span>`;
   let h=chip('*',AV_ALL,'Alle',shared,'Vis kun fælles opgaver',false);
-  h+=members.map(m=>chip(m._id,`<span class="avw">${avatar(m)}${isOn(m)&&m._id!==me?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
+  h+=members.map(m=>chip(m._id,`<span class="avw">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
   if(!members.length)h+='<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
   if(loose.length||fWho==='none')h+=chip('none','<span class="av" style="background:#8a93a8">?</span>','Ikke tildelt',loose,'Vis opgaver uden ansvarlig',false);
   if(fWho!=='all')h+='<button class="clr" type="button" data-who="all">Vis alle opgaver</button>';
