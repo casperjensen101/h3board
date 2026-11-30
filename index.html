@@ -245,6 +245,9 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .team .add{order:3}
 }
 /* compact light header: overrides the earlier blue header */
+.offb{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,#d1495b 12%,var(--bg));border:1px solid color-mix(in srgb,#d1495b 40%,var(--line));color:var(--ink);font-size:15px}
+.offline .card,.offline .gbar{cursor:default}
+.offline #newTask,.offline #teamEdit,.offline #hToggle,.offline #dSave{opacity:.45;cursor:not-allowed}
 .cloud{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--c);--c:var(--test);cursor:default}
 .cloud[data-s=ok]{--c:var(--done)}
 .cloud[data-s=bad]{--c:#d1495b;border-color:color-mix(in srgb,#d1495b 45%,var(--line))}
@@ -351,6 +354,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 </div>
 
 <main class="g">
+  <div class="offb" id="offBanner" role="alert" hidden><b>Ingen forbindelse.</b> Du kan se boardet, men ændringer er slået fra, indtil forbindelsen er tilbage.</div>
   <form class="login" id="login" hidden autocomplete="on">
     <h2>Indtast gruppens password</h2>
     <p class="note">Boardet er låst, så kun Gruppe 4 kan se og ændre det. Du forbliver logget ind på denne enhed.</p>
@@ -744,6 +748,7 @@ function fillStart(day,sel){
 }
 $('fDayE').onchange=()=>{const v=$('fStart').value;fillStart(Number($('fDayE').value),v===''?null:Number(v))};
 async function saveHours(days,s,e){
+  if(!canEdit()){render();return}
   if(!fs)return;
   if(!(e>s)){toast('Sluttiden skal være efter starttiden.');render();return}
   const upd={};days.forEach(d=>upd[String(d)]={s,e});
@@ -751,7 +756,7 @@ async function saveHours(days,s,e){
 }
 let hEditing=false,hEditDay=0;
 function setHEdit(on){hEditing=on;hEditDay=planDay;$('hShow').hidden=on;$('hEdit').hidden=!on;$('hToggle').textContent=on?'Færdig':'Rediger';$('hToggle').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('hStart').focus(),0)}
-$('hToggle').onclick=()=>setHEdit(!hEditing);
+$('hToggle').onclick=()=>{if(!hEditing&&!canEdit())return;setHEdit(!hEditing)};
 $('hStart').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hEnd').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hAll').onclick=async()=>{
@@ -761,6 +766,7 @@ $('hAll').onclick=async()=>{
   await saveHours([1,2,3,4,5,6,7,8,9,10],H.s,H.e);toast(`${hm(H.s)}–${hm(H.e)} bruges nu på alle dage`,false);
 };
 document.addEventListener('pointerdown',e=>{
+  if(offline)return;
   const bar=e.target.closest('.gbar');if(!bar||e.button!==0)return;
   const t=tasks.find(x=>x._id===bar.dataset.bar);if(!t)return;
   const s0=startOf(t),d0=durOf(t);
@@ -821,14 +827,25 @@ function fail(e){
   else if(c==='resource-exhausted')toast('Dagens gratis Firebase-grænse er brugt op. Prøv igen i morgen.');
   else toast('Kunne ikke gemme. Tjek forbindelsen, og prøv igen.');
 }
-window.addEventListener('offline',()=>{if(fs&&!document.body.classList.contains('locked'))setSync('Offline')});
+let offline=false,serverSeen=false,lastFromCache=false,lastPending=false;
+function setOffline(v){
+  if(offline===v)return;offline=v;
+  document.body.classList.toggle('offline',v);$('offBanner').hidden=!v;$('dSave').disabled=v;
+  if(v){if(drag){const g=drag;drag=null;g.bar.classList.remove('drag');render()}if(teamEditing)setTeamEdit(false);if(hEditing)setHEdit(false)}
+  else toast('Forbindelsen er tilbage. Du kan lave ændringer igen.',false);
+}
+function checkOffline(){setOffline(!document.body.classList.contains('locked')&&(!navigator.onLine||(serverSeen&&lastFromCache)))}
+function canEdit(){if(offline){toast('Du er offline. Vent til forbindelsen er tilbage, før du laver ændringer.',false);return false}return true}
+window.addEventListener('offline',()=>{if(fs&&!document.body.classList.contains('locked')){setSync('Offline');checkOffline()}});
 window.addEventListener('online',()=>{if(fs&&!document.body.classList.contains('locked'))setSync('Forbinder…')});
+window.addEventListener('beforeunload',e=>{if(lastPending){e.preventDefault();e.returnValue=''}});
 function setSync(t){
   const el=$('sync'),st=t==='Synkroniseret'?'ok':t==='Låst'?'off':/Offline|Ikke forbundet/.test(t)?'bad':'wait';
   el.dataset.s=st;el.title=t;el.setAttribute('aria-label','Synkronisering: '+t);
 }
 
 async function patch(id,fields,canUndo=true){
+  if(!canEdit())return;
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
   const prev={};for(const k in fields)prev[k]=t[k]??null;
   try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
@@ -854,6 +871,7 @@ function openTask(id){
   $('dlg').showModal();
 }
 $('dSave').onclick=async()=>{
+  if(!canEdit())return;
   if(!fs)return;
   const v={title:$('fTitle').value.trim(),device:$('fDevice').value.trim(),day:Number($('fDayE').value),status:$('fStatus').value,owner:$('fOwner').value||null,details:$('fDetails').value.trim(),depends:$('fDepends').value.trim(),report:$('fReport').value.trim(),start:$('fStart').value===''?null:Number($('fStart').value),dur:Number($('fDur').value)||120};
   if(!v.title){$('fTitle').focus();return}
@@ -869,6 +887,7 @@ $('dSave').onclick=async()=>{
   }
 };
 $('dDel').onclick=async()=>{
+  if(!canEdit())return;
   const b=$('dDel');
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at slette';return}
   const id=editing;$('dlg').close();
@@ -876,6 +895,7 @@ $('dDel').onclick=async()=>{
 };
 
 async function seed(btn){
+  if(!canEdit())return;
   if(!fs||tasks.length)return;
   const label=btn.textContent;btn.disabled=true;btn.textContent='Indlæser…';
   try{
@@ -885,6 +905,7 @@ async function seed(btn){
   }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
 }
 async function translateTasks(btn){
+  if(!canEdit())return;
   if(!fs)return;
   const da=Object.fromEntries(SEED.map(r=>[r[0],{device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6]}]));
   const b=writeBatch(fs);let n=0;
@@ -899,6 +920,7 @@ async function translateTasks(btn){
   catch(e){btn.disabled=false;btn.textContent='Oversæt opgaverne til dansk';fail(e)}
 }
 async function migrate(btn){
+  if(!canEdit())return;
   if(!fs)return;
   if(!btn.classList.contains('sure')){btn.classList.add('sure','warn');btn.textContent='Klik igen for at erstatte de gamle opgaver';return}
   const old=tasks.filter(t=>OLD_IDS.has(t._id));
@@ -924,6 +946,7 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
 });
 async function removeMember(btn){
+  if(!canEdit())return;
   if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Fjern?';setTimeout(()=>{btn.classList.remove('sure');btn.textContent='×'},4000);return}
   const id=btn.dataset.rm;if(!fs)return;
   try{
@@ -933,6 +956,7 @@ async function removeMember(btn){
   }catch(e){fail(e)}
 }
 $('addForm').onsubmit=async e=>{
+  e.preventDefault();if(!canEdit())return;
   e.preventDefault();const name=$('mName').value.trim().slice(0,40);if(!name)return;
   if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}
   const used=members.map(m=>m.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[members.length%COLORS.length];
@@ -941,13 +965,13 @@ $('addForm').onsubmit=async e=>{
 };
 let teamEditing=false;
 function setTeamEdit(on){teamEditing=on;$('teamBox').classList.toggle('editing',on);$('teamEdit').textContent=on?'Færdig':'Rediger team';$('teamEdit').setAttribute('aria-pressed',on);if(on&&members.length)setTimeout(()=>$('mName').focus(),30)}
-$('teamEdit').onclick=()=>setTeamEdit(!teamEditing);
-$('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
+$('teamEdit').onclick=()=>{if(!teamEditing&&!canEdit())return;setTeamEdit(!teamEditing)};
+$('newTask').onclick=()=>{if(!canEdit())return;if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all'){planDay=Number(fDay);planWeek=planDay>5?2:1}render()};
 
 let dragId=null;
-document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;if(offline){e.preventDefault();canEdit();return}dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
 document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('drag');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
 document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
@@ -1030,6 +1054,7 @@ function startData(){
     onTaskChanges(s);
     if(!s.metadata.fromCache)loadedT=true;else if(s.size)loadedT=true;
     setSync(s.metadata.hasPendingWrites?'Gemmer…':s.metadata.fromCache?'Offline, synkroniserer senere':'Synkroniseret');
+    lastFromCache=!!s.metadata.fromCache;lastPending=!!s.metadata.hasPendingWrites;if(!s.metadata.fromCache)serverSeen=true;checkOffline();
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
   unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{const d=s.exists()?s.data():null;onHoursChange(d,s.metadata&&s.metadata.hasPendingWrites);hours=(d&&d.days)||{};render()},()=>{}));
@@ -1040,6 +1065,7 @@ function startData(){
   },onErr));
 }
 function lock(on){
+  if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
   document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('whoDlg').open)$('whoDlg').close()}
   if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
