@@ -247,6 +247,16 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .amenu button{border:0;background:none;color:inherit;text-align:left;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .amenu button:hover,.amenu button:focus-visible{background:var(--zone);outline:none}
 .amenu .lo{color:#d1495b;font-weight:600}
+.seen{padding:6px 8px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.seen h4{margin:2px 4px 6px;font:600 12px Inter,sans-serif;color:var(--mute)}
+.seen ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.seen li{display:flex;align-items:center;gap:9px;padding:0 4px}
+.seen .av{width:26px;height:26px;font-size:10px;flex:none}
+.seen b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.seen small{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.seen small.on{color:var(--done);font-weight:600}
+.avw{position:relative;display:inline-flex;flex:none}
+.ondot{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--done);border:2px solid var(--card)}
 .cmenu{position:fixed;z-index:250;min-width:220px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(13,18,32,.24);display:flex;flex-direction:column}
 .cmenu[hidden]{display:none}
 .cmh{padding:6px 10px 8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);margin-bottom:4px}
@@ -388,6 +398,7 @@ dialog.drawer[open]{display:flex}
       <span class="cloud" id="sync" role="img" aria-label="Synkronisering: Forbinder…" title="Forbinder…" data-s="wait"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="cl" d="M7.2 18.5h9.9a4.1 4.1 0 0 0 .6-8.15A5.9 5.9 0 0 0 6.4 9.2a4.7 4.7 0 0 0 .8 9.3z"/><path class="ok" d="M9.4 13.9l1.9 1.9 3.6-3.9"/><path class="bad" d="M10.2 11.9l3.6 3.6M13.8 11.9l-3.6 3.6"/><g class="wait"><circle cx="9.3" cy="14.2" r=".9"/><circle cx="12" cy="14.2" r=".9"/><circle cx="14.7" cy="14.2" r=".9"/></g></svg></span>
     <button class="meb" id="whoBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="amenu"><span class="av q">?</span><span class="mt"><small>Ikke valgt</small><b>Vælg dit navn</b></span></button>
       <div class="amenu" id="amenu" role="menu" hidden>
+        <div class="seen" id="seenBox"><h4>Sidst logget ind</h4><ul id="seenList"></ul></div>
         <button type="button" role="menuitem" id="mSwitch">Skift bruger</button>
         <button type="button" role="menuitem" id="mBackup">Backup og gendan</button>
         <button type="button" role="menuitem" class="lo" id="logout">Log ud</button>
@@ -633,7 +644,24 @@ const AV_ALL='<span class="av" style="background:#0b2a8f">A</span>';
 let me=(()=>{try{return localStorage.getItem('h3board-me')||''}catch(_){return ''}})(),whoAsked=false;
 const ownDeletes=new Set();
 const stamp=()=>({by:me||null,at:Date.now()});
-function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localStorage.removeItem('h3board-me')}catch(_){}updateWho()}
+function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localStorage.removeItem('h3board-me')}catch(_){}updateWho();touchSeen(true)}
+// Last logged in: each device stamps its chosen member when the board opens, and every 5 min while it is open
+let lastTouch=0;
+const ONLINE_MS=6*60000;
+const isOn=m=>m&&Number(m.lastSeen)>0&&Date.now()-Number(m.lastSeen)<ONLINE_MS;
+function seenTxt(m){const v=Number(m&&m.lastSeen)||0;return !v?'Ikke logget ind endnu':isOn(m)?'Online nu':'Sidst logget ind '+whenTxt(v)}
+function touchSeen(force){
+  if(!fs||!me||!memberOf(me)||offline||!loadedM)return;
+  const now=Date.now();if(!force&&now-lastTouch<5*60000)return;lastTouch=now;
+  updateDoc(doc(fs,'members',me),{lastSeen:now}).catch(()=>{});
+}
+function renderSeen(){
+  const list=[...members].sort((a,b)=>(Number(b.lastSeen)||0)-(Number(a.lastSeen)||0));
+  $('seenBox').hidden=!list.length;
+  $('seenList').innerHTML=list.map(m=>{const v=Number(m.lastSeen)||0,on=isOn(m);return `<li>${avatar(m)}<span><b>${esc(m.name)}${m._id===me?' (dig)':''}</b><small class="${on?'on':''}">${on?'Online nu':v?esc(whenTxt(v)):'Ikke logget ind endnu'}</small></span></li>`}).join('');
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){touchSeen();if(loadedM)renderTeam()}});
+setInterval(()=>{if(document.visibilityState!=='visible')return;touchSeen();if(loadedM){renderTeam();if(!$('amenu').hidden)renderSeen()}},60000);
 function updateWho(){const m=memberOf(me),first=m?String(m.name).trim().charAt(0).toUpperCase()||'?':'?';$('whoBtn').innerHTML=`${m?`<span class="av" style="background:${colOf(m)}">${esc(first)}</span>`:'<span class="av q">?</span>'}<span class="mt"><small>${m?'Logget ind som':'Ikke valgt'}</small><b>${m?esc(m.name):'Vælg dit navn'}</b></span>`;$('mSwitch').textContent=m?'Skift bruger':'Vælg dit navn'}
 function openWho(){
   $('whoList').innerHTML=members.map(m=>`<button type="button" data-me="${esc(m._id)}" aria-pressed="${m._id===me}">${avatar(m)}${esc(m.name)}</button>`).join('')||'<p class="note">Tilføj først gruppens medlemmer i Team-rækken.</p>';
@@ -748,7 +776,7 @@ function renderTeam(){
   const shared=tasks.filter(t=>t.owner==='*'),loose=tasks.filter(t=>!ownerOK(t.owner));
   const chip=(who,av,name,list,title,rm)=>`<span class="mem${fWho===who?' on':''}"><button class="pick" type="button" data-who="${esc(who)}" aria-pressed="${fWho===who}" title="${fWho===who?'Klik igen for at vise alle opgaver':esc(title)}">${av}<span>${esc(name)}</span><small>${cnt(list)}</small></button>${rm?`<button class="x" type="button" data-rm="${esc(who)}" aria-label="Fjern ${esc(name)}">×</button>`:''}</span>`;
   let h=chip('*',AV_ALL,'Alle',shared,'Vis kun fælles opgaver',false);
-  h+=members.map(m=>chip(m._id,avatar(m),m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver`,true)).join('');
+  h+=members.map(m=>chip(m._id,`<span class="avw">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
   if(!members.length)h+='<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
   if(loose.length||fWho==='none')h+=chip('none','<span class="av" style="background:#8a93a8">?</span>','Ikke tildelt',loose,'Vis opgaver uden ansvarlig',false);
   if(fWho!=='all')h+='<button class="clr" type="button" data-who="all">Vis alle opgaver</button>';
@@ -934,7 +962,7 @@ function render(){
   if(drag){pendingRender=true;return}
   renderTop();renderTeam();
   const ready=loadedT&&loadedM&&!failed;
-  if(ready)maybeBackupHint();
+  if(ready){maybeBackupHint();touchSeen()}
   const old=tasks.filter(t=>OLD_IDS.has(t._id)&&/^[TP]\d\d$/.test(t._id)).length?tasks.filter(t=>OLD_IDS.has(t._id)):[];
   const touched=old.filter(t=>(t.owner&&memberOf(t.owner))||stOf(t)!=='todo').length;
   const nB=SEED.filter(r=>r[0][0]==='B').length,nR=SEED.length-nB;
@@ -1253,7 +1281,7 @@ function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';r
 window.addEventListener('hashchange',route);
 route();
 
-function setMenu(open){$('amenu').hidden=!open;$('whoBtn').setAttribute('aria-expanded',open);if(open)setTimeout(()=>$('mSwitch').focus(),0)}
+function setMenu(open){if(open)renderSeen();$('amenu').hidden=!open;$('whoBtn').setAttribute('aria-expanded',open);if(open)setTimeout(()=>$('mSwitch').focus(),0)}
 $('whoBtn').onclick=e=>{e.stopPropagation();setMenu($('amenu').hidden)};
 $('mSwitch').onclick=()=>{setMenu(false);openWho()};
 document.addEventListener('click',e=>{if(!$('amenu').hidden&&!e.target.closest('.acct'))setMenu(false)});
@@ -1265,7 +1293,7 @@ $('logDlg').addEventListener('click',e=>{if(e.target===$('logDlg')){$('logDlg').
 $('whoList').onclick=e=>{const b=e.target.closest('[data-me]');if(!b)return;setMe(b.dataset.me);$('whoDlg').close();toast(`Hej ${memberOf(me)?.name||''}. Dine ændringer vises nu med dit navn.`,false)};
 // ---------- Backup og gendan ----------
 const TASK_F={code:'s',day:'n',device:'s',title:'s',details:'s',depends:'s',report:'s',status:'s',owner:'o',start:'o',dur:'o',created:'n',by:'o',at:'o'};
-const MEM_F={name:'s',color:'s',created:'n',by:'o'};
+const MEM_F={name:'s',color:'s',created:'n',by:'o',lastSeen:'o'};
 const okId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
 function clean(o,F){const r={};for(const k in F){if(!(k in o))continue;const v=o[k],t=F[k];
   if(t==='s'){if(v==null)r[k]='';else r[k]=String(v).slice(0,5000)}
@@ -1374,7 +1402,7 @@ function startData(){
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
     members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
     onMemberChanges(s);updateWho();
-    loadedM=true;setTimeout(maybeAskWho,300);if(loadedT&&loadedM)clearTimeout(timer);render();
+    loadedM=true;setTimeout(maybeAskWho,300);if(loadedT&&loadedM)clearTimeout(timer);render();if(!$('amenu').hidden)renderSeen();
   },onErr));
 }
 function lock(on){
