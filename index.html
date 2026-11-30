@@ -219,6 +219,16 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 @media(max-width:600px){.dpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.dgrp{flex-wrap:nowrap;flex:none}.dbtn{flex:none;scroll-snap-align:start}.dhead h3{width:100%}.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.nt{animation:none}}
 @media(max-width:600px){.notes{bottom:76px;right:12px;width:calc(100vw - 24px)}}
+@media(max-width:600px){
+.team{gap:8px 10px}
+.team h2{order:0}
+.team .tedit{order:1}
+#members{order:2;display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;flex:1 1 100%;margin:0 calc(-1 * max(4vw,16px));padding:4px max(4vw,16px) 8px;scroll-padding-left:max(4vw,16px)}
+#members>*{flex:none;scroll-snap-align:start}
+#members .note{white-space:normal;flex:1 1 auto}
+.clr{white-space:nowrap}
+.team .add{order:3}
+}
 </style>
 </head>
 <body>
