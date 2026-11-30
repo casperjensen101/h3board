@@ -8,10 +8,14 @@ A shared kanban board and time plan for our final apprenticeship exam, with live
 
 ## Features
 - Kanban board and hour or week time plan
+- Right-click a task to edit, move or delete it
+- Confetti when a task is marked done
 - Assign tasks to team members or to everyone
+- Workload overview to keep tasks evenly shared
+- See who is online and when everyone was last logged in
 - Live sync with change pop-ups and a history log
 - Export to Word or Google Docs
-- Backup and restore the whole board as a file
+- Backup and restore the whole board as a file, with a reminder every 2 hours
 
 ## Tech
 A single `index.html` on GitHub Pages, with Firebase Firestore for data and Firebase Authentication for the group login.
