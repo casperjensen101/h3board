@@ -244,6 +244,15 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .amenu button{border:0;background:none;color:inherit;text-align:left;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .amenu button:hover,.amenu button:focus-visible{background:var(--zone);outline:none}
 .amenu .lo{color:#d1495b;font-weight:600}
+.bk section+section{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.bk h3{font-size:16px;margin:0 0 6px}
+.bk .note{margin:0 0 10px}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bkrow .note{margin:0}
+.bkfile{display:block;margin-bottom:10px}
+.bkfile input{font-size:14px;max-width:100%}
+.bkinfo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--zone);font-size:14px;line-height:1.45}
+.bkinfo.err{background:color-mix(in srgb,#d1495b 12%,var(--card));color:#b3263a;font-weight:600}
 .meb[aria-expanded=true]{background:rgba(255,255,255,.22)}
 .meb{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 16px 5px 5px;border-radius:28px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-align:left;max-width:240px}
 .meb:hover{background:rgba(255,255,255,.2)}
@@ -363,6 +372,7 @@ dialog.drawer[open]{display:flex}
     <button class="meb" id="whoBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="amenu"><span class="av q">?</span><span class="mt"><small>Ikke valgt</small><b>Vælg dit navn</b></span></button>
       <div class="amenu" id="amenu" role="menu" hidden>
         <button type="button" role="menuitem" id="mSwitch">Skift bruger</button>
+        <button type="button" role="menuitem" id="mBackup">Backup og gendan</button>
         <button type="button" role="menuitem" class="lo" id="logout">Log ud</button>
       </div>
     </div>
@@ -509,6 +519,23 @@ dialog.drawer[open]{display:flex}
     </div>
     <div class="df"><span class="sp"></span><button class="btn ghost" type="button" id="expDl">Hent Word-fil</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
   </form>
+</dialog>
+<dialog id="bkDlg" aria-labelledby="bkT">
+  <div class="dh"><div><small>Hele boardet</small><h2 id="bkT">Backup og gendan</h2></div><button class="x" type="button" id="bkX" aria-label="Luk">×</button></div>
+  <div class="exb bk">
+    <section>
+      <h3>Hent en backup</h3>
+      <p class="note">Gemmer alle opgaver, teamet og arbejdstiden i én fil på denne enhed. Gem den fx i gruppens fælles mappe.</p>
+      <div class="bkrow"><button class="btn" type="button" id="bkDl">Hent backup</button><span class="note" id="bkLast"></span></div>
+    </section>
+    <section>
+      <h3>Gendan fra en backup</h3>
+      <p class="note">Erstatter alle opgaver, teamet og arbejdstiden med indholdet af filen, for hele gruppen. Historikken beholdes. Før gendannelsen hentes automatisk en backup af boardet, som det er nu.</p>
+      <label class="bkfile"><input type="file" id="bkFile" accept=".json,application/json"></label>
+      <p class="bkinfo" id="bkInfo" hidden></p>
+      <div class="bkrow"><button class="btn warn" type="button" id="bkRestore" disabled>Gendan</button><button class="btn ghost" type="button" id="bkCancel" hidden>Annullér</button></div>
+    </section>
+  </div>
 </dialog>
 <dialog id="logDlg" class="drawer" aria-labelledby="logT">
   <div class="dh"><div><small>Hele gruppen · de seneste 60</small><h2 id="logT">Historik</h2></div><button class="x" type="button" id="logX" aria-label="Luk">×</button></div>
@@ -1167,6 +1194,80 @@ $('logBtn').onclick=openLog;
 $('logX').onclick=()=>$('logDlg').close();
 $('logDlg').addEventListener('click',e=>{if(e.target===$('logDlg')){$('logDlg').close();return}const b=e.target.closest('[data-log]');if(b){$('logDlg').close();openTask(b.dataset.log)}});
 $('whoList').onclick=e=>{const b=e.target.closest('[data-me]');if(!b)return;setMe(b.dataset.me);$('whoDlg').close();toast(`Hej ${memberOf(me)?.name||''}. Dine ændringer vises nu med dit navn.`,false)};
+// ---------- Backup og gendan ----------
+const TASK_F={code:'s',day:'n',device:'s',title:'s',details:'s',depends:'s',report:'s',status:'s',owner:'o',start:'o',dur:'o',created:'n',by:'o',at:'o'};
+const MEM_F={name:'s',color:'s',created:'n',by:'o'};
+const okId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+function clean(o,F){const r={};for(const k in F){if(!(k in o))continue;const v=o[k],t=F[k];
+  if(t==='s'){if(v==null)r[k]='';else r[k]=String(v).slice(0,5000)}
+  else if(t==='n'){const n=Number(v);r[k]=Number.isFinite(n)?n:0}
+  else{r[k]=(v===null||typeof v==='string'||(typeof v==='number'&&Number.isFinite(v)))?(typeof v==='string'?v.slice(0,200):v):null}}
+  return r}
+function snapshotData(){
+  return {app:'h3board',version:1,savedAt:Date.now(),by:memberOf(me)?.name||null,
+    tasks:tasks.map(t=>({id:t._id,...clean(t,TASK_F)})),
+    members:members.map(m=>({id:m._id,...clean(m,MEM_F)})),
+    hours:{days:JSON.parse(JSON.stringify(hours||{}))}};
+}
+const stampName=at=>{const d=new Date(at),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
+const whenFull=at=>{const d=new Date(at),z=n=>String(n).padStart(2,'0');return `${d.getDate()}/${d.getMonth()+1} kl. ${z(d.getHours())}:${z(d.getMinutes())}`};
+function downloadBackup(prefix){
+  const data=snapshotData(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  a.download=`${prefix||'h3board-backup'}-${stampName(data.savedAt)}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  try{localStorage.setItem('h3board-lastbackup',String(data.savedAt))}catch(_){}
+  return data;
+}
+function bkLastTxt(){let v=0;try{v=Number(localStorage.getItem('h3board-lastbackup'))||0}catch(_){}$('bkLast').textContent=v?`Sidst hentet på denne enhed: ${whenFull(v)}`:'Ingen backup hentet på denne enhed endnu'}
+let bkPending=null,bkSure=false;
+function bkReset(){bkPending=null;bkSure=false;$('bkFile').value='';$('bkInfo').hidden=true;$('bkInfo').className='bkinfo';$('bkRestore').disabled=true;$('bkRestore').textContent='Gendan';$('bkCancel').hidden=true}
+function openBackup(){bkReset();bkLastTxt();$('bkDlg').showModal()}
+function parseBackup(text){
+  let d;try{d=JSON.parse(text)}catch(_){throw new Error('Filen er ikke en gyldig backup (kan ikke læses som JSON).')}
+  if(!d||d.app!=='h3board'||!Array.isArray(d.tasks)||!Array.isArray(d.members))throw new Error('Filen er ikke en backup fra dette board.');
+  if(d.tasks.length>500||d.members.length>50)throw new Error('Backuppen er for stor til at være fra dette board.');
+  const T=[],M=[],seen=new Set();
+  for(const t of d.tasks){if(!t||!okId(t.id)||seen.has('t'+t.id))continue;seen.add('t'+t.id);T.push({id:t.id,data:clean(t,TASK_F)})}
+  for(const m of d.members){if(!m||!okId(m.id)||seen.has('m'+m.id))continue;seen.add('m'+m.id);const c=clean(m,MEM_F);if(!c.name)continue;M.push({id:m.id,data:c})}
+  const days={};const hd=d.hours&&d.hours.days;if(hd&&typeof hd==='object')for(const k of Object.keys(hd)){const n=Number(k),v=hd[k];if(n>=1&&n<=10&&v&&Number.isFinite(+v.s)&&Number.isFinite(+v.e)&&+v.s>=0&&+v.e<=1440&&+v.s<+v.e)days[String(n)]={s:Math.round(+v.s),e:Math.round(+v.e)}}
+  return {savedAt:Number(d.savedAt)||0,by:typeof d.by==='string'?d.by.slice(0,60):null,tasks:T,members:M,days};
+}
+$('bkFile').onchange=async()=>{
+  const f=$('bkFile').files[0];bkPending=null;bkSure=false;$('bkRestore').disabled=true;$('bkRestore').textContent='Gendan';$('bkCancel').hidden=true;
+  const info=$('bkInfo');info.hidden=false;info.className='bkinfo';
+  if(!f){info.hidden=true;return}
+  try{
+    if(f.size>3e6)throw new Error('Filen er for stor til at være en backup fra dette board.');
+    const b=parseBackup(await f.text());bkPending=b;
+    const done=b.tasks.filter(t=>t.data.status==='done').length;
+    info.innerHTML=`<b>Backup fra ${b.savedAt?esc(whenFull(b.savedAt)):'ukendt tidspunkt'}</b>${b.by?` · hentet af ${esc(b.by)}`:''}<br>${b.tasks.length} opgaver (${done} færdige) · ${b.members.length} i teamet<br><span class="note">Boardet har nu ${tasks.length} opgaver og ${members.length} i teamet.</span>`;
+    $('bkRestore').disabled=false;
+  }catch(e){info.className='bkinfo err';info.textContent=e.message||'Filen kunne ikke læses.'}
+};
+$('bkRestore').onclick=async()=>{
+  if(!bkPending||!fs)return;
+  if(!canEdit())return;
+  if(!bkSure){bkSure=true;$('bkRestore').textContent='Klik igen for at erstatte boardet';$('bkCancel').hidden=false;return}
+  const b=bkPending,btn=$('bkRestore');btn.disabled=true;btn.textContent='Gendanner…';$('bkCancel').hidden=true;
+  try{
+    downloadBackup('h3board-foer-gendannelse');
+    const ops=[],keepT=new Set(b.tasks.map(t=>t.id)),keepM=new Set(b.members.map(m=>m.id)),st=stamp();
+    tasks.filter(t=>!keepT.has(t._id)).forEach(t=>{ownDeletes.add(t._id);ops.push(x=>x.delete(doc(fs,'tasks',t._id)))});
+    members.filter(m=>!keepM.has(m._id)).forEach(m=>{ownDeletes.add('m:'+m._id);ops.push(x=>x.delete(doc(fs,'members',m._id)))});
+    b.members.forEach(m=>ops.push(x=>x.set(doc(fs,'members',m.id),m.data)));
+    b.tasks.forEach(t=>ops.push(x=>x.set(doc(fs,'tasks',t.id),{...t.data,...st})));
+    ops.push(x=>x.set(doc(fs,'settings','hours'),{days:b.days,...st}));
+    for(let i=0;i<ops.length;i+=400){const w=writeBatch(fs);ops.slice(i,i+400).forEach(f=>f(w));await w.commit()}
+    logEvent(`gendannede boardet fra backuppen ${b.savedAt?'fra '+whenFull(b.savedAt):''} (${b.tasks.length} opgaver, ${b.members.length} i teamet)`.replace('  ',' '));
+    $('bkDlg').close();toast(`Boardet er gendannet: ${b.tasks.length} opgaver, ${b.members.length} i teamet`,false);
+  }catch(e){btn.disabled=false;btn.textContent='Gendan';bkSure=false;fail(e)}
+};
+$('bkCancel').onclick=bkReset;
+$('bkDl').onclick=()=>{if(!loadedT||!loadedM){toast('Vent til boardet er indlæst.',false);return}const d=downloadBackup();bkLastTxt();toast(`Backup hentet: ${d.tasks.length} opgaver, ${d.members.length} i teamet`,false)};
+$('bkX').onclick=()=>$('bkDlg').close();
+$('mBackup').onclick=()=>{setMenu(false);openBackup()};
+
 let auth=null,unsubs=[],timer=null;
 function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];logEntries=[];prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
 function startData(){
