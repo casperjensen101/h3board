@@ -245,6 +245,18 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .team .add{order:3}
 }
 /* compact light header: overrides the earlier blue header */
+.lbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#d1495b;color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+dialog.drawer{margin:0 0 0 auto;width:min(440px,100vw);max-width:100vw;height:100%;max-height:100%;border-radius:0;border-width:0 0 0 1px;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+.loglist{list-style:none;margin:0;padding:6px 0 24px;overflow-y:auto;flex:1}
+.loglist li{border-bottom:1px solid var(--line)}
+.loglist .le{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:12px 20px;color:var(--ink);font-size:14px;line-height:1.4;cursor:pointer}
+.loglist .le:hover{background:var(--zone)}
+.loglist .le[disabled]{cursor:default;background:none}
+.loglist .le .av{width:28px;height:28px;font-size:11px}
+.loglist .le small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.loglist .lday{padding:14px 20px 6px;font-size:13px;font-weight:700;color:var(--mute);border-bottom:0}
+.loglist .lempty{padding:24px 20px;color:var(--mute);border:0}
 .offb{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,#d1495b 12%,var(--bg));border:1px solid color-mix(in srgb,#d1495b 40%,var(--line));color:var(--ink);font-size:15px}
 .offline .card,.offline .gbar{cursor:default}
 .offline #newTask,.offline #teamEdit,.offline #hToggle,.offline #dSave{opacity:.45;cursor:not-allowed}
@@ -349,6 +361,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup>
   </select>
   <span class="sp"></span>
+  <button class="btn ghost" id="logBtn" type="button" aria-label="Historik">Historik<span class="lbadge" id="logBadge" hidden></span></button>
   <button class="btn ghost" id="expBtn" type="button">Eksportér<span class="lg"> til protokol</span></button>
   <button class="btn" id="newTask" type="button">Ny opgave</button>
 </div>
@@ -451,12 +464,16 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <div class="df"><span class="sp"></span><button class="btn ghost" type="button" id="expDl">Hent Word-fil</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
   </form>
 </dialog>
+<dialog id="logDlg" class="drawer" aria-labelledby="logT">
+  <div class="dh"><div><small>Hele gruppen · de seneste 60</small><h2 id="logT">Historik</h2></div><button class="x" type="button" id="logX" aria-label="Luk">×</button></div>
+  <ol class="loglist" id="logList"></ol>
+</dialog>
 <div class="notes" id="notes" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Fortryd</button></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch, setDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // =====================================================================
@@ -752,7 +769,7 @@ async function saveHours(days,s,e){
   if(!fs)return;
   if(!(e>s)){toast('Sluttiden skal være efter starttiden.');render();return}
   const upd={};days.forEach(d=>upd[String(d)]={s,e});
-  try{await setDoc(doc(fs,'settings','hours'),{days:upd,by:me||null,at:Date.now()},{merge:true})}catch(err){fail(err)}
+  try{await setDoc(doc(fs,'settings','hours'),{days:upd,by:me||null,at:Date.now()},{merge:true});logEvent(days.length>=10?`satte arbejdstiden på alle dage til ${hm(s)}–${hm(e)}`:`satte arbejdstiden for ${DAYS[days[0]]} til ${hm(s)}–${hm(e)}`)}catch(err){fail(err)}
 }
 let hEditing=false,hEditDay=0;
 function setHEdit(on){hEditing=on;hEditDay=planDay;$('hShow').hidden=on;$('hEdit').hidden=!on;$('hToggle').textContent=on?'Færdig':'Rediger';$('hToggle').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('hStart').focus(),0)}
@@ -844,11 +861,34 @@ function setSync(t){
   el.dataset.s=st;el.title=t;el.setAttribute('aria-label','Synkronisering: '+t);
 }
 
+let logEntries=[],logTimer=null;
+function logEvent(text,taskId,code){if(!fs)return;addDoc(collection(fs,'log'),{at:Date.now(),by:me||null,text:String(text).slice(0,300),taskId:taskId||null,code:code||null}).catch(()=>{})}
+function logSeen(){try{return Number(localStorage.getItem('h3board-logseen'))||0}catch(_){return 0}}
+function updateLogBadge(){const seen=logSeen(),n=logEntries.filter(e=>Number(e.at)>seen&&!(e.by&&e.by===me)).length;$('logBadge').hidden=!n;$('logBadge').textContent=n>9?'9+':String(n);$('logBtn').setAttribute('aria-label',n?`Historik, ${n} nye`:'Historik')}
+function whenTxt(at){const t=new Date(Number(at)),now=new Date(),diff=(now-t)/60000,hhmm=`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+  if(diff<1)return 'lige nu';if(diff<60)return `for ${Math.floor(diff)} min. siden`;
+  const y=new Date(now);y.setDate(now.getDate()-1);
+  if(t.toDateString()===now.toDateString())return `i dag kl. ${hhmm}`;if(t.toDateString()===y.toDateString())return `i går kl. ${hhmm}`;
+  return `${t.getDate()}/${t.getMonth()+1} kl. ${hhmm}`}
+function dayKey(at){const t=new Date(Number(at)),now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);
+  if(t.toDateString()===now.toDateString())return 'I dag';if(t.toDateString()===y.toDateString())return 'I går';
+  return ['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'][t.getDay()]+` ${t.getDate()}/${t.getMonth()+1}`}
+function renderLog(){
+  if(!logEntries.length){$('logList').innerHTML='<li class="lempty">Ingen ændringer endnu. Alt, hvad gruppen ændrer fra nu af, kommer på listen her.</li>';return}
+  let h='',last='';
+  for(const e of logEntries){
+    const k=dayKey(e.at);if(k!==last){h+=`<li class="lday">${esc(k)}</li>`;last=k}
+    const m=memberOf(e.by),ok=e.taskId&&tasks.some(t=>t._id===e.taskId);
+    h+=`<li><button class="le" type="button" ${ok?`data-log="${esc(e.taskId)}"`:'disabled'}>${m?avatar(m):'<span class="av" style="background:#8a93a8">?</span>'}<span><b>${m?esc(m.name):'Nogen'}</b> ${esc(e.text)}<small>${esc(whenTxt(e.at))}${e.code?' · '+esc(e.code):''}</small></span></button></li>`;
+  }
+  $('logList').innerHTML=h;
+}
+function openLog(){renderLog();if(!$('logDlg').open)$('logDlg').showModal();if(logEntries[0])try{localStorage.setItem('h3board-logseen',String(logEntries[0].at))}catch(_){}updateLogBadge();clearInterval(logTimer);logTimer=setInterval(()=>{if($('logDlg').open)renderLog();else clearInterval(logTimer)},60000)}
 async function patch(id,fields,canUndo=true){
   if(!canEdit())return;
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
   const prev={};for(const k in fields)prev[k]=t[k]??null;
-  try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
+  try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});logEvent((canUndo?'':'fortrød: ')+describe(t,{...t,...fields}),id,t.code);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
 }
 $('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Ændring fortrudt',false)};
@@ -878,7 +918,7 @@ $('dSave').onclick=async()=>{
   $('dlg').close();
   if(editing==='new'){
     const n=tasks.filter(t=>/^N\d+$/.test(t.code||'')).length+1;
-    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now(),...stamp()});toast('Opgave tilføjet',false)}catch(e){fail(e)}
+    try{const code='N'+String(n).padStart(2,'0'),ref=await addDoc(collection(fs,'tasks'),{...v,code,created:Date.now(),...stamp()});logEvent(`tilføjede ${taskName(v)}`,ref&&ref.id,code);toast('Opgave tilføjet',false)}catch(e){fail(e)}
   }else{
     const t=tasks.find(x=>x._id===editing);if(!t)return;
     const cur={...t,owner:ownerOK(t.owner)?t.owner:null,start:startOf(t),dur:durOf(t)},nz=x=>x==null?'':x;
@@ -890,8 +930,8 @@ $('dDel').onclick=async()=>{
   if(!canEdit())return;
   const b=$('dDel');
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at slette';return}
-  const id=editing;$('dlg').close();
-  try{ownDeletes.add(id);await deleteDoc(doc(fs,'tasks',id));toast('Opgave slettet',false)}catch(e){fail(e)}
+  const id=editing,gone=tasks.find(t=>t._id===id);$('dlg').close();
+  try{ownDeletes.add(id);await deleteDoc(doc(fs,'tasks',id));logEvent(`slettede ${taskName(gone)}`,null,gone&&gone.code);toast('Opgave slettet',false)}catch(e){fail(e)}
 };
 
 async function seed(btn){
@@ -901,7 +941,7 @@ async function seed(btn){
   try{
     const b=writeBatch(fs);
     SEED.forEach((r,i)=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1,...stamp()}));
-    await b.commit();toast(`${SEED.length} opgaver indlæst`,false);
+    await b.commit();logEvent(`indlæste ${SEED.length} startopgaver`);toast(`${SEED.length} opgaver indlæst`,false);
   }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
 }
 async function translateTasks(btn){
@@ -916,7 +956,7 @@ async function translateTasks(btn){
   }
   if(!n)return;
   btn.disabled=true;btn.textContent='Oversætter…';
-  try{await b.commit();toast(`${n} opgaver oversat til dansk`,false)}
+  try{await b.commit();logEvent(`oversatte ${n} opgaver til dansk`);toast(`${n} opgaver oversat til dansk`,false)}
   catch(e){btn.disabled=false;btn.textContent='Oversæt opgaverne til dansk';fail(e)}
 }
 async function migrate(btn){
@@ -928,7 +968,7 @@ async function migrate(btn){
   try{
     const del=writeBatch(fs);old.forEach(t=>{ownDeletes.add(t._id);del.delete(doc(fs,'tasks',t._id))});await del.commit();
     const add=writeBatch(fs);SEED.forEach((r,i)=>add.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:SHARED_IDS.includes(r[0])?'*':null,created:i+1,...stamp()}));await add.commit();
-    toast(`Skiftet til planen med ${SEED.length} opgaver`,false);
+    logEvent(`skiftede til planen med ${SEED.length} opgaver`);toast(`Skiftet til planen med ${SEED.length} opgaver`,false);
   }catch(e){btn.disabled=false;btn.classList.remove('sure');btn.textContent=`Skift til planen med ${SEED.length} opgaver`;fail(e)}
 }
 document.addEventListener('click',e=>{
@@ -952,7 +992,7 @@ async function removeMember(btn){
   try{
     const mine=tasks.filter(t=>t.owner===id);
     const b=writeBatch(fs);mine.forEach(t=>b.update(doc(fs,'tasks',t._id),{owner:null,...stamp()}));ownDeletes.add('m:'+id);b.delete(doc(fs,'members',id));if(id===me)setMe('');
-    await b.commit();toast('Gruppemedlem fjernet; deres opgaver er nu ikke tildelt',false);
+    await b.commit();logEvent(`fjernede ${memberOf(id)?.name||'et medlem'} fra gruppen`);toast('Gruppemedlem fjernet; deres opgaver er nu ikke tildelt',false);
   }catch(e){fail(e)}
 }
 $('addForm').onsubmit=async e=>{
@@ -961,7 +1001,7 @@ $('addForm').onsubmit=async e=>{
   if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}
   const used=members.map(m=>m.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[members.length%COLORS.length];
   $('mName').value='';
-  try{await addDoc(collection(fs,'members'),{name,color,created:Date.now(),by:me||null})}catch(err){$('mName').value=name;fail(err)}
+  try{await addDoc(collection(fs,'members'),{name,color,created:Date.now(),by:me||null});logEvent(`tilføjede ${name} til gruppen`)}catch(err){$('mName').value=name;fail(err)}
 };
 let teamEditing=false;
 function setTeamEdit(on){teamEditing=on;$('teamBox').classList.toggle('editing',on);$('teamEdit').textContent=on?'Færdig':'Rediger team';$('teamEdit').setAttribute('aria-pressed',on);if(on&&members.length)setTimeout(()=>$('mName').focus(),30)}
@@ -1042,9 +1082,12 @@ $('mSwitch').onclick=()=>{setMenu(false);openWho()};
 document.addEventListener('click',e=>{if(!$('amenu').hidden&&!e.target.closest('.acct'))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amenu').hidden){setMenu(false);$('whoBtn').focus()}});
 $('whoX').onclick=()=>$('whoDlg').close();
+$('logBtn').onclick=openLog;
+$('logX').onclick=()=>$('logDlg').close();
+$('logDlg').addEventListener('click',e=>{if(e.target===$('logDlg')){$('logDlg').close();return}const b=e.target.closest('[data-log]');if(b){$('logDlg').close();openTask(b.dataset.log)}});
 $('whoList').onclick=e=>{const b=e.target.closest('[data-me]');if(!b)return;setMe(b.dataset.me);$('whoDlg').close();toast(`Hej ${memberOf(me)?.name||''}. Dine ændringer vises nu med dit navn.`,false)};
 let auth=null,unsubs=[],timer=null;
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];logEntries=[];prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
 function startData(){
   setSync('Forbinder…');
   timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('Boardets data kan ikke nås endnu. De dukker op af sig selv, når forbindelsen er tilbage.')}},10000);
@@ -1058,6 +1101,7 @@ function startData(){
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
   unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{const d=s.exists()?s.data():null;onHoursChange(d,s.metadata&&s.metadata.hasPendingWrites);hours=(d&&d.days)||{};render()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(fs,'log'),orderBy('at','desc'),limit(60)),s=>{logEntries=s.docs.map(x=>({...x.data(),_id:x.id}));updateLogBadge();if($('logDlg').open)renderLog()},()=>{}));
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
     members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
     onMemberChanges(s);updateWho();
@@ -1066,7 +1110,7 @@ function startData(){
 }
 function lock(on){
   if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
-  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('whoDlg').open)$('whoDlg').close()}
+  document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();$('logBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
   if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
