@@ -41,6 +41,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .mem .pick{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0 4px 0 0;cursor:pointer;min-height:32px}
 .mem small{color:var(--mute);font-size:13px;white-space:nowrap}
 .team .add,.team .mem .x{display:none}
+.clr{border:0;background:none;color:var(--cobi);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer;min-height:40px;padding:0 6px}
 .team.editing .add{display:flex}
 .team.editing .mem .x{display:inline-block}
 .team .tedit{margin-left:auto;height:36px;padding:0 12px;font-size:14px}
@@ -264,7 +265,6 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <optgroup label="Uge 1 · Byg"><option value="1">Dag 1 · man 30/11</option><option value="2">Dag 2 · tir 1/12</option><option value="3">Dag 3 · ons 2/12</option><option value="4">Dag 4 · tor 3/12</option><option value="5">Dag 5 · fre 4/12</option></optgroup>
     <optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup>
   </select>
-  <select id="fWho" aria-label="Filtrér efter person"></select>
   <span class="sp"></span>
   <button class="btn" id="newTask" type="button">Ny opgave</button>
 </div>
@@ -532,14 +532,18 @@ function renderTop(){
 }
 
 function renderTeam(){
-  $('members').innerHTML=members.map(m=>{
-    const mine=tasks.filter(t=>t.owner===m._id),d=mine.filter(t=>stOf(t)==='done').length;
-    return `<span class="mem${fWho===m._id?' on':''}"><button class="pick" type="button" data-who="${esc(m._id)}" title="Vis kun ${esc(m.name)}s opgaver">${avatar(m)}<span>${esc(m.name)}</span><small>${d}/${mine.length}</small></button><button class="x" type="button" data-rm="${esc(m._id)}" aria-label="Fjern ${esc(m.name)}">×</button></span>`;
-  }).join('')||'<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
+  const valid=['all','*','none',...members.map(m=>m._id)];
+  if(!valid.includes(fWho))fWho='all';
+  const cnt=list=>`${list.filter(t=>stOf(t)==='done').length}/${list.length}`;
+  const shared=tasks.filter(t=>t.owner==='*'),loose=tasks.filter(t=>!ownerOK(t.owner));
+  const chip=(who,av,name,list,title,rm)=>`<span class="mem${fWho===who?' on':''}"><button class="pick" type="button" data-who="${esc(who)}" aria-pressed="${fWho===who}" title="${fWho===who?'Klik igen for at vise alle opgaver':esc(title)}">${av}<span>${esc(name)}</span><small>${cnt(list)}</small></button>${rm?`<button class="x" type="button" data-rm="${esc(who)}" aria-label="Fjern ${esc(name)}">×</button>`:''}</span>`;
+  let h=chip('*',AV_ALL,'Alle',shared,'Vis kun fælles opgaver',false);
+  h+=members.map(m=>chip(m._id,avatar(m),m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver`,true)).join('');
+  if(!members.length)h+='<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
+  if(loose.length||fWho==='none')h+=chip('none','<span class="av" style="background:#8a93a8">?</span>','Ikke tildelt',loose,'Vis opgaver uden ansvarlig',false);
+  if(fWho!=='all')h+='<button class="clr" type="button" data-who="all">Vis alle opgaver</button>';
+  $('members').innerHTML=h;
   if(!members.length&&loadedM&&!teamEditing)setTeamEdit(true);
-  const opts=[['all','Alle opgaver'],['*','Fælles (Alle)'],['none','Ikke tildelt'],...members.map(m=>[m._id,m.name])];
-  if(!opts.some(o=>o[0]===fWho))fWho='all';
-  $('fWho').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}"${v===fWho?' selected':''}>${esc(l)}</option>`).join('');
 }
 
 function cardHTML(t){
@@ -709,6 +713,7 @@ function render(){
   else if(ready)$('state').hidden=true;
   $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';
   $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
+  $('fDay').hidden=view==='plan';
   if(ready){view==='board'?renderBoard():renderPlan()}
 }
 
@@ -816,7 +821,7 @@ document.addEventListener('click',e=>{
   const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;render();return}
   const dj=e.target.closest('[data-jump]');if(dj){planDay=Number(dj.dataset.jump)||1;planWeek=planDay>5?2:1;setPlanMode('hour');return}
   const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
-  const p=e.target.closest('[data-who]');if(p){fWho=fWho===p.dataset.who?'all':p.dataset.who;render();return}
+  const p=e.target.closest('[data-who]');if(p){const w=p.dataset.who;fWho=w==='all'||fWho===w?'all':w;render();return}
   const r=e.target.closest('[data-rm]');if(r)removeMember(r);
   const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
 });
@@ -842,7 +847,6 @@ $('teamEdit').onclick=()=>setTeamEdit(!teamEditing);
 $('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all'){planDay=Number(fDay);planWeek=planDay>5?2:1}render()};
-$('fWho').onchange=e=>{fWho=e.target.value;render()};
 
 let dragId=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
