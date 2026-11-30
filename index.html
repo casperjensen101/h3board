@@ -238,13 +238,55 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .clr{white-space:nowrap}
 .team .add{order:3}
 }
+/* compact light header: overrides the earlier blue header */
+@media(max-width:1100px){.lg{display:none}.bar input{width:180px}}
+@media(max-width:600px){.bar input{width:100%}}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px;align-items:center;gap:8px 28px;flex-wrap:nowrap}
+.ttl{flex:1 1 auto;min-width:0}
+.top h1{font-size:22px;line-height:1.15;font-weight:700;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl p{display:inline;margin:4px 0 0;font-size:13px;color:var(--mute);opacity:1}
+.ttl p+p{margin-left:8px}
+.sync{background:var(--zone);color:var(--mute);font-size:13px;font-weight:600;padding:1px 9px;border-radius:10px}
+.side{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:24px}
+.side .prog{order:0;flex:none;width:320px;min-width:0}
+.acct{order:1}
+.prog b{font-size:18px;line-height:1}
+.prog span{opacity:1;color:var(--mute);font-size:13px}
+.stack4{height:6px;margin-top:6px;background:var(--line)}
+.legend{margin-top:5px;gap:2px 12px;font-size:13px;opacity:1;color:var(--mute)}
+.meb{min-height:42px;padding:4px 14px 4px 4px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:230px}
+.meb:hover,.meb[aria-expanded=true]{background:var(--zone)}
+.meb:focus-visible{outline:2px solid var(--cobi);outline-offset:2px}
+.meb .av{width:32px;height:32px;font-size:14px;box-shadow:none}
+.meb .av.q{background:#8a93a8}
+.meb small{font-size:13px;color:var(--mute);opacity:1}
+.meb b{font-size:14px}
+@media(max-width:900px){
+.top{flex-wrap:wrap;gap:8px 12px}
+.side{display:contents}
+.ttl{order:0;flex:1 1 0}
+.acct{order:1;width:auto;margin:0}
+.side .prog{order:2;flex:1 1 100%;width:auto;min-width:0}
+}
+@media(max-width:600px){
+.top{padding-top:8px;padding-bottom:8px}
+.top h1{font-size:19px}
+.ttl p:first-of-type{display:block;margin-top:2px}
+.ttl p+p{margin-left:0}
+.ttl p:last-of-type{display:none}
+.meb small{display:none}
+.meb{min-height:38px;padding-right:12px;max-width:140px}
+.top h1{font-size:18px}
+.meb .av{width:28px;height:28px;font-size:13px}
+.legend{gap:2px 10px}
+}
 </style>
 </head>
 <body>
 <header class="top g">
   <div class="ttl">
     <h1>Gruppe 4 projektboard</h1>
-    <p>Svendeprøve H3 · byggeuge man 30/11 – fre 4/12 · rapportuge man 7/12 – fre 11/12 · aflevering 13/12 kl. 11:00</p>
+    <p>Svendeprøve H3 · 30/11–11/12 · aflevering 13/12 kl. 11:00</p>
     <p><span class="sync" id="sync">Forbinder…</span></p>
   </div>
   <div class="side">
@@ -285,7 +327,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup>
   </select>
   <span class="sp"></span>
-  <button class="btn ghost" id="expBtn" type="button">Eksportér til protokol</button>
+  <button class="btn ghost" id="expBtn" type="button">Eksportér<span class="lg"> til protokol</span></button>
   <button class="btn" id="newTask" type="button">Ny opgave</button>
 </div>
 
@@ -564,7 +606,7 @@ function renderTop(){
   const n=tasks.length,c={};STK.forEach(k=>c[k]=tasks.filter(t=>stOf(t)===k).length);
   $('pDone').textContent=c.done;
   $('pOf').textContent=`af ${n} opgave${n===1?'':'r'} færdig${n===1?'':'e'}`;
-  const HC={todo:'rgba(255,255,255,.5)',doing:'#a9bcff',test:'#f0b13a',done:'#3cc27a'};
+  const HC={todo:'var(--todo)',doing:'var(--doing)',test:'var(--test)',done:'var(--done)'};
   $('pBar').innerHTML=n?ST.map(([k])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':HC[k]}"></i>`).join(''):'';
   $('pLeg').innerHTML=ST.map(([k,l])=>`<em style="--c:${HC[k]}">${l} ${c[k]}</em>`).join('');
 }
