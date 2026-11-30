@@ -118,6 +118,9 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
 .dhead h3{font-size:clamp(20px,2.4vw,26px);margin-right:auto}
 .hours{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.hours .hbtn{height:36px;padding:0 12px;font-size:14px}
+.hours b{font-variant-numeric:tabular-nums}
+#hEdit{display:inline-flex;align-items:center;gap:6px}
 .hours select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card);font-size:16px;font-variant-numeric:tabular-nums}
 .tray{background:var(--zone);border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .tray h4{margin:0 0 8px;font:600 14px Inter,sans-serif}
@@ -152,7 +155,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
 .chip.done{color:var(--mute);text-decoration:line-through}
 .chip b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
-.adv{margin:-12px 0 28px}
+.adv{margin:4px 0 28px}
 .adv summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
 .adv p{margin:0 0 10px}
 .planfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:28px}
@@ -282,6 +285,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup>
   </select>
   <span class="sp"></span>
+  <button class="btn ghost" id="expBtn" type="button">Eksportér til protokol</button>
   <button class="btn" id="newTask" type="button">Ny opgave</button>
 </div>
 
@@ -313,13 +317,16 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
     <div class="dpick" id="dpick"></div>
     <div class="dhead">
       <h3 id="pdTitle">Dag 1</h3>
-      <label class="hours">Arbejdstid <select id="hStart" aria-label="Arbejdstid fra"></select> – <select id="hEnd" aria-label="Arbejdstid til"></select></label>
+      <div class="hours" id="hoursBox">
+        <span id="hShow">Arbejdstid <b id="hView">09:00–15:00</b></span>
+        <span id="hEdit" hidden>Arbejdstid <select id="hStart" aria-label="Arbejdstid fra"></select> – <select id="hEnd" aria-label="Arbejdstid til"></select></span>
+        <button class="btn ghost hbtn" type="button" id="hToggle" aria-expanded="false">Rediger</button>
+      </div>
     </div>
     <div class="tray" id="tray"></div>
     <div class="scroll"><div class="gantt" id="plan"></div></div>
     </div>
     <div class="planfoot">
-      <button class="btn ghost" id="expBtn" type="button">Eksportér til protokol</button>
       <span class="note" id="planHint"></span>
     </div>
     <details class="adv" id="advBox">
@@ -595,6 +602,8 @@ function renderPlanHours(){
   const grp=(label,ds)=>`<div class="dgrp" role="group" aria-label="${label}"><span>${label}</span>${ds.map(x=>{const all=tasks.filter(t=>dayN(t)===x),dn=all.filter(t=>stOf(t)==='done').length,h=hrsOf(x),p=DAYS[x].split(' · ');return `<button class="dbtn" type="button" data-pday="${x}" aria-pressed="${x===d}"><b>${p[0]}</b><small>${p[1]} · ${hShort(h.s)}–${hShort(h.e)} · ${dn}/${all.length}</small></button>`}).join('')}</div>`;
   $('dpick').innerHTML=grp('Uge 1 · Byg',[1,2,3,4,5])+grp('Uge 2 · Rapport',[6,7,8,9,10]);
   $('pdTitle').textContent=DAYS[d];
+  $('hView').textContent=`${hm(H.s)}–${hm(H.e)}`;
+  if(hEditing&&hEditDay!==d)setHEdit(false);
   if(document.activeElement!==$('hStart'))$('hStart').value=String(H.s);
   if(document.activeElement!==$('hEnd'))$('hEnd').value=String(H.e);
   const dayTasks=tasks.filter(t=>dayN(t)===d&&visible(t,true)).sort(byPlan);
@@ -647,7 +656,7 @@ function renderPlan(){
   const hourMode=planMode==='hour';
   $('pmDay').setAttribute('aria-selected',!hourMode);$('pmHour').setAttribute('aria-selected',hourMode);
   $('pDays').hidden=hourMode;$('pHours').hidden=!hourMode;$('wkTabs').hidden=hourMode;$('wkNote').hidden=hourMode;$('advBox').hidden=!hourMode;
-  $('planHint').textContent=hourMode?'Træk en opgave for at flytte den, eller træk i højre kant for at ændre varigheden.':'Klik på en dag for at se den i timer.';
+  $('planHint').textContent='Klik på en dag for at se den i timer.';$('planHint').parentElement.hidden=hourMode;
   hourMode?renderPlanHours():renderPlanDays();
 }
 function setPlanMode(m){planMode=m==='hour'?'hour':'day';try{localStorage.setItem('h3board-planmode',planMode)}catch(_){}render()}
@@ -669,6 +678,9 @@ async function saveHours(days,s,e){
   const upd={};days.forEach(d=>upd[String(d)]={s,e});
   try{await setDoc(doc(fs,'settings','hours'),{days:upd,by:me||null,at:Date.now()},{merge:true})}catch(err){fail(err)}
 }
+let hEditing=false,hEditDay=0;
+function setHEdit(on){hEditing=on;hEditDay=planDay;$('hShow').hidden=on;$('hEdit').hidden=!on;$('hToggle').textContent=on?'Færdig':'Rediger';$('hToggle').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('hStart').focus(),0)}
+$('hToggle').onclick=()=>setHEdit(!hEditing);
 $('hStart').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hEnd').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
 $('hAll').onclick=async()=>{
