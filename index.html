@@ -241,6 +241,19 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .amenu button{border:0;background:none;color:inherit;text-align:left;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .amenu button:hover,.amenu button:focus-visible{background:var(--zone);outline:none}
 .amenu .lo{color:#d1495b;font-weight:600}
+.cmenu{position:fixed;z-index:250;min-width:220px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(13,18,32,.24);display:flex;flex-direction:column}
+.cmenu[hidden]{display:none}
+.cmh{padding:6px 10px 8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);margin-bottom:4px}
+.cmh b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cmenu button{display:flex;align-items:center;gap:9px;border:0;background:none;color:inherit;text-align:left;font:500 14px Inter,sans-serif;min-height:38px;padding:0 10px;border-radius:8px;cursor:pointer}
+.cmenu button:hover:not([disabled]),.cmenu button:focus-visible{background:var(--zone);outline:none}
+.cmenu button[disabled]{cursor:default;color:var(--mute)}
+.cmenu .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.cmenu .cur{margin-left:auto;font-size:12px;font-weight:500}
+.cml{font-size:12px;font-weight:600;color:var(--mute);padding:4px 10px 2px}
+.cmsep{height:1px;background:var(--line);margin:4px 2px}
+.cmenu .cdel{color:#d1495b;font-weight:600}
+.cmenu .cdel.sure{background:color-mix(in srgb,#d1495b 12%,var(--card))}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300}
 .bk section+section{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .bk h3{font-size:16px;margin:0 0 6px}
@@ -534,6 +547,7 @@ dialog.drawer[open]{display:flex}
   <div class="dh"><div><small>Hele gruppen · de seneste 60</small><h2 id="logT">Historik</h2></div><button class="x" type="button" id="logX" aria-label="Luk">×</button></div>
   <ol class="loglist" id="logList"></ol>
 </dialog>
+<div class="cmenu" id="cmenu" role="menu" aria-label="Opgave" hidden></div>
 <div class="notes" id="notes" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Fortryd</button></div>
 
@@ -1041,6 +1055,47 @@ $('dSave').onclick=async()=>{
     if(Object.keys(ch).length)await patch(t._id,ch);
   }
 };
+// Right-click menu on a task: edit, move, delete
+let cmId=null,cmFrom=null,cmAt=0;
+function closeCm(back){const m=$('cmenu');if(m.hidden)return;m.hidden=true;cmId=null;if(back&&cmFrom&&document.contains(cmFrom))cmFrom.focus();cmFrom=null}
+function openCm(id,x,y,from){
+  const t=tasks.find(v=>v._id===id);if(!t)return;
+  cmId=id;cmFrom=from||null;const st=stOf(t),m=$('cmenu');
+  m.innerHTML=`<div class="cmh"><b>${esc(t.code||'')}</b> ${esc(t.title||'')}</div><button type="button" role="menuitem" data-cm="edit">Rediger</button><div class="cmsep"></div><div class="cml">Flyt til</div>${ST.map(([k,l,c])=>`<button type="button" role="menuitemradio" aria-checked="${k===st}" data-cm="st" data-st="${k}" style="--c:${c}"${k===st?' disabled':''}><i class="dot"></i>${esc(l)}${k===st?'<span class="cur">Nu</span>':''}</button>`).join('')}<div class="cmsep"></div><button type="button" role="menuitem" class="cdel" data-cm="del">Slet opgave</button>`;
+  m.style.left='0px';m.style.top='0px';m.hidden=false;cmAt=Date.now();
+  const r=m.getBoundingClientRect();
+  m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  const f=m.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true});
+}
+document.addEventListener('contextmenu',e=>{
+  const el=e.target.closest('.card[data-id],.gbar[data-bar],.chip[data-id]');
+  if(!el||el.closest('dialog')){closeCm();return}
+  e.preventDefault();
+  let x=e.clientX,y=e.clientY;if(!x&&!y){const r=el.getBoundingClientRect();x=r.left+12;y=r.top+Math.min(r.height,40)}
+  openCm(el.dataset.id||el.dataset.bar,x,y,el);
+});
+$('cmenu').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cm]');if(!b||b.disabled)return;
+  const id=cmId,t=tasks.find(v=>v._id===id);if(!t){closeCm();return}
+  const a=b.dataset.cm;
+  if(a==='edit'){closeCm();openTask(id);return}
+  if(a==='st'){closeCm();await patch(id,{status:b.dataset.st});return}
+  if(a==='del'){
+    if(!canEdit()){closeCm();return}
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at slette';return}
+    closeCm();
+    try{ownDeletes.add(id);await deleteDoc(doc(fs,'tasks',id));logEvent(`slettede ${taskName(t)}`,null,t.code);toast('Opgave slettet',false)}catch(err){fail(err)}
+  }
+});
+document.addEventListener('pointerdown',e=>{if(!$('cmenu').hidden&&!e.target.closest('#cmenu'))closeCm()},true);
+document.addEventListener('keydown',e=>{
+  if($('cmenu').hidden)return;
+  if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();closeCm(true);return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const bs=[...$('cmenu').querySelectorAll('button:not([disabled])')],i=bs.indexOf(document.activeElement);bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
+},true);
+addEventListener('scroll',e=>{if(Date.now()-cmAt<400)return;if(!e.target.closest||!e.target.closest('#cmenu'))closeCm()},true);
+addEventListener('resize',()=>closeCm());addEventListener('blur',()=>closeCm());
+
 $('dDel').onclick=async()=>{
   if(!canEdit())return;
   const b=$('dDel');
