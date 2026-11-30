@@ -40,6 +40,15 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .mem.on{outline:2px solid var(--cobi);outline-offset:1px}
 .mem .pick{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0 4px 0 0;cursor:pointer;min-height:32px}
 .mem small{color:var(--mute);font-size:13px;white-space:nowrap}
+.team .add,.team .mem .x{display:none}
+.team.editing .add{display:flex}
+.team.editing .mem .x{display:inline-block}
+.team .tedit{margin-left:auto;height:36px;padding:0 12px;font-size:14px}
+.ddel summary{cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center;padding:0 4px}
+.ddel summary::-webkit-details-marker{display:none}
+.ddel summary::after{content:" ▾";font-size:12px}
+.ddel[open]{display:flex;align-items:center;gap:8px}
+.ddel[open] summary::after{content:" ▴"}
 .mem .x{border:0;background:none;color:var(--mute);cursor:pointer;width:30px;height:30px;border-radius:50%;font-size:15px}
 .mem .x:hover{background:var(--zone);color:var(--ink)}
 .mem .x.sure{width:auto;padding:0 10px;border-radius:14px;background:#d1495b;color:#fff;font-size:13px}
@@ -206,13 +215,14 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   </div>
 </header>
 
-<section class="team g" aria-label="Team">
+<section class="team g" aria-label="Team" id="teamBox">
   <h2>Team</h2>
   <div id="members" style="display:contents"></div>
   <form class="add" id="addForm">
     <input id="mName" maxlength="40" placeholder="Tilføj et gruppemedlem" aria-label="Navn på nyt gruppemedlem" autocomplete="off">
     <button class="btn" type="submit">Tilføj</button>
   </form>
+  <button class="btn ghost tedit" type="button" id="teamEdit" aria-pressed="false">Rediger team</button>
 </section>
 
 <div class="bar g">
@@ -293,7 +303,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
       <label>Rapportafsnit<input id="fReport" maxlength="60"></label>
     </div>
     <div class="df">
-      <button class="btn warn" type="button" id="dDel">Slet opgave</button>
+      <details class="ddel" id="dDelBox"><summary>Flere handlinger</summary><button class="btn warn" type="button" id="dDel">Slet opgave</button></details>
       <span class="sp"></span>
       <button class="btn ghost" value="cancel">Annuller</button>
       <button class="btn" type="button" id="dSave">Gem</button>
@@ -498,6 +508,7 @@ function renderTeam(){
     const mine=tasks.filter(t=>t.owner===m._id),d=mine.filter(t=>stOf(t)==='done').length;
     return `<span class="mem${fWho===m._id?' on':''}"><button class="pick" type="button" data-who="${esc(m._id)}" title="Vis kun ${esc(m.name)}s opgaver">${avatar(m)}<span>${esc(m.name)}</span><small>${d}/${mine.length}</small></button><button class="x" type="button" data-rm="${esc(m._id)}" aria-label="Fjern ${esc(m.name)}">×</button></span>`;
   }).join('')||'<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
+  if(!members.length&&loadedM&&!teamEditing)setTeamEdit(true);
   const opts=[['all','Alle opgaver'],['*','Fælles (Alle)'],['none','Ikke tildelt'],...members.map(m=>[m._id,m.name])];
   if(!opts.some(o=>o[0]===fWho))fWho='all';
   $('fWho').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}"${v===fWho?' selected':''}>${esc(l)}</option>`).join('');
@@ -708,7 +719,7 @@ function openTask(id){
   fillStart(Number($('fDayE').value),t?startOf(t):null);fillDur(t?durOf(t):120);
   fillOwners(t?(ownerOK(t.owner)?t.owner:''):(fWho!=='all'&&fWho!=='none'?fWho:''));
   $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
-  $('dDel').hidden=!t;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
+  $('dDelBox').hidden=!t;$('dDelBox').open=false;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
   $('dlg').showModal();
 }
 $('dSave').onclick=async()=>{
@@ -797,6 +808,9 @@ $('addForm').onsubmit=async e=>{
   $('mName').value='';
   try{await addDoc(collection(fs,'members'),{name,color,created:Date.now(),by:me||null})}catch(err){$('mName').value=name;fail(err)}
 };
+let teamEditing=false;
+function setTeamEdit(on){teamEditing=on;$('teamBox').classList.toggle('editing',on);$('teamEdit').textContent=on?'Færdig':'Rediger team';$('teamEdit').setAttribute('aria-pressed',on);if(on&&members.length)setTimeout(()=>$('mName').focus(),30)}
+$('teamEdit').onclick=()=>setTeamEdit(!teamEditing);
 $('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all'){planDay=Number(fDay);planWeek=planDay>5?2:1}render()};
