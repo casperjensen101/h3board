@@ -79,16 +79,46 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .own .av{width:22px;height:22px;font-size:10px}
 .own.none::before{content:"";width:20px;height:20px;border-radius:50%;border:1.5px dashed var(--todo)}
 .empty{color:var(--mute);font-size:14px;padding:18px 4px}
-.plan{display:grid;grid-template-columns:170px repeat(5,minmax(150px,1fr));min-width:960px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
-.plan>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px}
-.plan .hd{background:var(--zone)}
-.plan .hd h3{font-size:16px}
-.plan .hd small{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.mini{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
-.mini i{display:block;height:100%;background:var(--done)}
-.lane{display:flex;align-items:flex-start;gap:8px;background:var(--zone)}
-.lane b{display:block;font-size:15px;line-height:1.3}
-.lane small{color:var(--mute);font-size:13px}
+.dpick{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:14px}
+.dgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dgrp>span{font-size:13px;font-weight:600;color:var(--mute);margin-right:2px;white-space:nowrap}
+.dbtn{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:4px 10px;cursor:pointer;text-align:left;line-height:1.25}
+.dbtn b{display:block;font-size:14px}
+.dbtn small{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbtn:hover{border-color:var(--cobi)}
+.dbtn[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.dbtn[aria-pressed=true] small{color:#fff;opacity:.88}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.dhead h3{font-size:clamp(20px,2.4vw,26px);margin-right:auto}
+.hours{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.hours select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--card);font-size:16px;font-variant-numeric:tabular-nums}
+.tray{background:var(--zone);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.tray h4{margin:0 0 8px;font:600 14px Inter,sans-serif}
+.tray p{margin:0;font-size:14px;color:var(--mute)}
+.tray .chips{display:flex;flex-wrap:wrap;gap:6px}
+.tray .chip{width:auto;max-width:100%;margin:0}
+.gantt{min-width:760px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.grow{display:grid;grid-template-columns:170px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.grow:last-child{border-bottom:0}
+.gl{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--zone);border-right:1px solid var(--line)}
+.gl b{display:block;font-size:15px;line-height:1.25}
+.gl small{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gl small.over{color:#d1495b;font-weight:600}
+.track{position:relative}
+.ghead .track{height:36px}
+.ghead .gl{background:var(--zone)}
+.hl{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.tick{position:absolute;top:9px;font-size:13px;color:var(--mute);transform:translateX(5px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gbar{position:absolute;height:38px;border-radius:7px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));padding:2px 14px 2px 8px;font-size:13px;line-height:1.3;text-align:left;overflow:hidden;cursor:grab;touch-action:none;color:var(--ink);z-index:1}
+.gbar:hover{z-index:2;box-shadow:0 0 0 1px var(--c)}
+.gbar .bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .bt b{font-variant-numeric:tabular-nums}
+.gbar .bm{display:block;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gbar.done{opacity:.62}
+.gbar.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:3}
+.gbar .rs{position:absolute;top:0;right:0;width:12px;height:100%;cursor:ew-resize}
+.gbar .rs::after{content:"";position:absolute;right:4px;top:30%;height:40%;border-right:2px solid var(--c);opacity:.7}
+.gbar:focus-visible{outline:2px solid var(--cobi);outline-offset:2px}
 .chip{display:flex;gap:7px;align-items:baseline;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:13px;line-height:1.3;cursor:pointer}
 .chip:hover{border-color:var(--cobi)}
 .chip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);transform:translateY(-1px)}
@@ -125,7 +155,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .state{margin:24px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(max-width:900px){.scroll.snap{scroll-snap-type:x mandatory}.cols{grid-template-columns:repeat(4,minmax(78vw,1fr))}}
-@media(max-width:600px){.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
+@media(max-width:600px){.dpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.dgrp{flex-wrap:nowrap;flex:none}.dbtn{flex:none;scroll-snap-align:start}.dhead h3{width:100%}.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -180,17 +210,18 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   <div class="state" id="state">Indlæser boardet…</div>
   <div id="vBoard" class="scroll snap" hidden><div class="cols" id="cols"></div></div>
   <div id="vPlan" hidden>
-    <div class="wk">
-      <div class="tabs" role="tablist" aria-label="Uge">
-        <button class="tab wkb" type="button" role="tab" data-wk="1" id="wk1">Uge 1 · Byg</button>
-        <button class="tab wkb" type="button" role="tab" data-wk="2" id="wk2">Uge 2 · Rapport</button>
-      </div>
-      <span class="note" id="wkNote"></span>
+    <div class="dpick" id="dpick"></div>
+    <div class="dhead">
+      <h3 id="pdTitle">Dag 1</h3>
+      <label class="hours">Arbejdstid <select id="hStart" aria-label="Arbejdstid fra"></select> – <select id="hEnd" aria-label="Arbejdstid til"></select></label>
+      <button class="btn ghost" id="hAll" type="button">Brug på alle dage</button>
+      <button class="btn" id="autoPlan" type="button">Planlæg automatisk</button>
     </div>
-    <div class="scroll"><div class="plan" id="plan"></div></div>
+    <div class="tray" id="tray"></div>
+    <div class="scroll"><div class="gantt" id="plan"></div></div>
     <div class="planfoot">
       <button class="btn ghost" id="copyPlan" type="button">Kopiér tidsplanen som tabel</button>
-      <span class="note">Kan indsættes i Word eller Excel til rapportens tidsplan.</span>
+      <span class="note">Træk en opgave for at flytte den, eller træk i højre kant for at ændre varigheden. Tabellen kan indsættes i Word eller Excel til rapportens tidsplan.</span>
     </div>
   </div>
 </main>
@@ -203,6 +234,8 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
       <label>Enhed<input id="fDevice" maxlength="60"></label>
       <label>Dag<select id="fDayE"><option value="0">Ingen dag</option><optgroup label="Uge 1 · Byg"><option value="1">Dag 1 · man 30/11</option><option value="2">Dag 2 · tir 1/12</option><option value="3">Dag 3 · ons 2/12</option><option value="4">Dag 4 · tor 3/12</option><option value="5">Dag 5 · fre 4/12</option></optgroup><optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup></select></label>
       <label>Status<select id="fStatus"><option value="todo">Skal laves</option><option value="doing">I gang</option><option value="test">Test</option><option value="done">Færdig</option></select></label>
+      <label>Start<select id="fStart"></select></label>
+      <label>Varighed<select id="fDur"></select></label>
       <label>Ansvarlig<select id="fOwner"></select></label>
       <label class="w">Detaljer<textarea id="fDetails" maxlength="2000"></textarea></label>
       <label>Afhænger af<input id="fDepends" maxlength="200"></label>
@@ -221,7 +254,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // =====================================================================
@@ -285,7 +318,17 @@ const OLD_IDS = new Set([...['P01','P02','P03','P04'],...Array.from({length:50},
 
 const DAYS=['Ingen dag','Dag 1 · man 30/11','Dag 2 · tir 1/12','Dag 3 · ons 2/12','Dag 4 · tor 3/12','Dag 5 · fre 4/12','Dag 6 · man 7/12','Dag 7 · tir 8/12','Dag 8 · ons 9/12','Dag 9 · tor 10/12','Dag 10 · fre 11/12'];
 const MAXDAY=DAYS.length-1;
-let planWeek=new Date()>=new Date(2026,11,6)?2:1;
+const DATES=['','2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11'];
+let planDay=(()=>{const t=new Date(),iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,i=DATES.indexOf(iso);return i>0?i:1})();
+let hours={},drag=null,pendingRender=false,justDragged=false;
+const DEF_HOURS={s:540,e:900};
+const hrsOf=d=>{const h=hours[String(d)],s=Number(h?.s),e=Number(h?.e);return h&&s>=0&&e>s&&e<=1440?{s,e}:DEF_HOURS};
+const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const hShort=m=>m%60?hm(m):String(m/60).padStart(2,'0');
+const startOf=t=>{if(t.start===null||t.start===undefined||t.start==='')return null;const n=Number(t.start);return n>=0&&n<1440?Math.round(n):null};
+const durOf=t=>{const n=Number(t.dur);return n>=15&&n<=720?Math.round(n):120};
+const fmtDur=m=>{const h=Math.floor(m/60),r=m%60;return h&&r?`${h} t ${r} min`:h?`${h} t`:`${r} min`};
+const fmtH=m=>{const v=Math.round(m/60*10)/10;return String(v).replace('.',',')+' t'};
 const ST=[['todo','Skal laves','var(--todo)'],['doing','I gang','var(--doing)'],['test','Test','var(--test)'],['done','Færdig','var(--done)']];
 const STK=ST.map(s=>s[0]);
 const COLORS=['#1240e0','#d1495b','#178a4c','#c77d00','#7b3fe4','#0f8b8d','#c2410c','#be185d'];
@@ -298,13 +341,13 @@ const stOf=t=>STK.includes(t.status)?t.status:'todo';
 const colOf=m=>/^#[0-9a-f]{6}$/i.test(m?.color||'')?m.color:'#566078';
 const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const memberOf=id=>members.find(m=>m._id===id)||null;
-const byPlan=(a,b)=>(dayN(a)||9)-(dayN(b)||9)||String(a.code||'').localeCompare(String(b.code||''),undefined,{numeric:true});
+const byPlan=(a,b)=>(dayN(a)||99)-(dayN(b)||99)||(startOf(a)??9999)-(startOf(b)??9999)||String(a.code||'').localeCompare(String(b.code||''),undefined,{numeric:true});
 const avatar=m=>`<span class="av" style="background:${colOf(m)}">${esc(initials(m.name))}</span>`;
 
-function visible(t){
+function visible(t,ignoreDay){
   if(fWho==='none'&&t.owner&&memberOf(t.owner))return false;
   if(fWho!=='all'&&fWho!=='none'&&t.owner!==fWho)return false;
-  if(fDay!=='all'&&dayN(t)!==Number(fDay))return false;
+  if(!ignoreDay&&fDay!=='all'&&dayN(t)!==Number(fDay))return false;
   if(q){const s=(t.code+' '+t.title+' '+t.device+' '+t.details).toLowerCase();if(!s.includes(q))return false}
   return true;
 }
@@ -313,8 +356,9 @@ function renderTop(){
   const n=tasks.length,c={};STK.forEach(k=>c[k]=tasks.filter(t=>stOf(t)===k).length);
   $('pDone').textContent=c.done;
   $('pOf').textContent=`af ${n} opgave${n===1?'':'r'} færdig${n===1?'':'e'}`;
-  $('pBar').innerHTML=n?ST.map(([k,,col])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':col}"></i>`).join(''):'';
-  $('pLeg').innerHTML=ST.map(([k,l,col])=>`<em style="--c:${k==='todo'?'rgba(255,255,255,.5)':col}">${l} ${c[k]}</em>`).join('');
+  const HC={todo:'rgba(255,255,255,.5)',doing:'#a9bcff',test:'#f0b13a',done:'#3cc27a'};
+  $('pBar').innerHTML=n?ST.map(([k])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':HC[k]}"></i>`).join(''):'';
+  $('pLeg').innerHTML=ST.map(([k,l])=>`<em style="--c:${HC[k]}">${l} ${c[k]}</em>`).join('');
 }
 
 function renderTeam(){
@@ -329,7 +373,7 @@ function renderTeam(){
 
 function cardHTML(t){
   const m=memberOf(t.owner),d=dayN(t);
-  return `<button class="card" type="button" draggable="true" data-id="${esc(t._id)}"><span class="meta"><span>${esc(t.code)} · ${esc(t.device)}</span><span class="day d${d}">${d?'Dag '+d:'Ingen dag'}</span></span><span class="tt">${esc(t.title)}</span>${m?`<span class="own">${avatar(m)}${esc(m.name)}</span>`:'<span class="own none">Ikke tildelt</span>'}</button>`;
+  return `<button class="card" type="button" draggable="true" data-id="${esc(t._id)}"><span class="meta"><span>${esc(t.code)} · ${esc(t.device)}</span><span class="day d${d}">${d?'Dag '+d+(startOf(t)!=null?' · '+hm(startOf(t)):''):'Ingen dag'}</span></span><span class="tt">${esc(t.title)}</span>${m?`<span class="own">${avatar(m)}${esc(m.name)}</span>`:'<span class="own none">Ikke tildelt</span>'}</button>`;
 }
 
 function renderBoard(){
@@ -341,28 +385,108 @@ function renderBoard(){
 }
 
 function renderPlan(){
+  const d=planDay,H=hrsOf(d),span=H.e-H.s,pct=m=>(m-H.s)/span*100;
+  const grp=(label,ds)=>`<div class="dgrp" role="group" aria-label="${label}"><span>${label}</span>${ds.map(x=>{const all=tasks.filter(t=>dayN(t)===x),dn=all.filter(t=>stOf(t)==='done').length,h=hrsOf(x),p=DAYS[x].split(' · ');return `<button class="dbtn" type="button" data-pday="${x}" aria-pressed="${x===d}"><b>${p[0]}</b><small>${p[1]} · ${hShort(h.s)}–${hShort(h.e)} · ${dn}/${all.length}</small></button>`}).join('')}</div>`;
+  $('dpick').innerHTML=grp('Uge 1 · Byg',[1,2,3,4,5])+grp('Uge 2 · Rapport',[6,7,8,9,10]);
+  $('pdTitle').textContent=DAYS[d];
+  if(document.activeElement!==$('hStart'))$('hStart').value=String(H.s);
+  if(document.activeElement!==$('hEnd'))$('hEnd').value=String(H.e);
+  const dayTasks=tasks.filter(t=>dayN(t)===d&&visible(t,true)).sort(byPlan);
+  const inDay=t=>{const s=startOf(t);return s!=null&&s<H.e&&s+durOf(t)>H.s};
+  const loose=dayTasks.filter(t=>!inDay(t));
+  const stc=t=>ST[STK.indexOf(stOf(t))][2];
+  $('tray').innerHTML=loose.length?`<h4>Uden tidspunkt (${loose.length})</h4><div class="chips">${loose.map(t=>{const m=memberOf(t.owner),s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${stc(t)}"><b>${esc(t.code)}</b><span>${esc(t.title)}${m?' · '+esc(m.name):''}${s!=null?' · '+hm(s)+' er uden for arbejdstiden':''}</span></button>`}).join('')}</div>`:`<p>${dayTasks.length?'Alle dagens opgaver har et tidspunkt.':'Ingen opgaver på denne dag.'}</p>`;
+  const first=Math.ceil(H.s/60)*60,ticks=[];for(let m=first;m<=H.e;m+=60)ticks.push(m);
+  const lines=ticks.map(m=>`<i class="hl" style="left:${pct(m)}%"></i>`).join('');
+  let h=`<div class="grow ghead"><div class="gl"><b>Hvem</b></div><div class="track">${lines}${ticks.filter(m=>m<H.e).map(m=>`<span class="tick" style="left:${pct(m)}%">${hm(m)}</span>`).join('')}</div></div>`;
   let lanes=[...members.map(m=>({id:m._id,m})),{id:null,m:null}];
   if(fWho==='none')lanes=lanes.filter(l=>!l.id);else if(fWho!=='all')lanes=lanes.filter(l=>l.id===fWho);
-  const vis=tasks.filter(visible).sort(byPlan);
-  const days=planWeek===2?[6,7,8,9,10]:[1,2,3,4,5];
-  $('wk1').setAttribute('aria-selected',planWeek===1);$('wk2').setAttribute('aria-selected',planWeek===2);
-  const wkAll=tasks.filter(t=>days.includes(dayN(t))),wkDone=wkAll.filter(t=>stOf(t)==='done').length;
-  $('wkNote').textContent=`${planWeek===2?'Rapportskrivning, man 7/12 – fre 11/12':'Netværket bygges, man 30/11 – fre 4/12'} · ${wkDone}/${wkAll.length} færdige`;
-  let h='<div class="hd"><h3>Hvem</h3><small>opgaver · færdige</small></div>';
-  h+=days.map(d=>{const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;return `<div class="hd"><h3>${DAYS[d].split(' · ')[0]}</h3><small>${DAYS[d].split(' · ')[1]} · ${dn}/${all.length} færdige</small><div class="mini"><i style="width:${all.length?dn/all.length*100:0}%"></i></div></div>`}).join('');
   for(const l of lanes){
-    const own=vis.filter(t=>l.id?t.owner===l.id:!(t.owner&&memberOf(t.owner)));
-    if(!l.id&&!own.length&&members.length)continue;
-    const dn=own.filter(t=>stOf(t)==='done').length;
-    h+=`<div class="lane">${l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.m?esc(l.m.name):'Ikke tildelt'}</b><small>${own.length} · ${dn} færdige</small></div></div>`;
-    h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>`<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${esc(t.title)}</span></button>`).join('')}</div>`).join('');
+    const own=dayTasks.filter(t=>inDay(t)&&(l.id?t.owner===l.id:!(t.owner&&memberOf(t.owner)))).sort((a,b)=>startOf(a)-startOf(b));
+    if(!l.id&&!own.length&&members.length&&fWho!=='none')continue;
+    const rows=[],place=[];
+    for(const t of own){const s=startOf(t),e=s+durOf(t);let r=rows.findIndex(x=>x<=s);if(r<0){r=rows.length;rows.push(e)}else rows[r]=e;place.push([t,s,e,r])}
+    const used=own.reduce((a,t)=>{const s=startOf(t);return a+Math.min(s+durOf(t),H.e)-Math.max(s,H.s)},0);
+    const ht=Math.max(1,rows.length)*44+6;
+    h+=`<div class="grow"><div class="gl">${l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.m?esc(l.m.name):'Ikke tildelt'}</b><small class="${used>span?'over':''}">${fmtH(used)} af ${fmtH(span)}</small></div></div><div class="track" style="height:${ht}px">${lines}${place.map(([t,s,e,r])=>{const a=pct(Math.max(s,H.s)),b=pct(Math.min(e,H.e));return `<button class="gbar${stOf(t)==='done'?' done':''}" type="button" data-bar="${esc(t._id)}" style="left:${a}%;width:${b-a}%;top:${4+r*44}px;--c:${stc(t)}" title="${esc(t.code)} ${esc(t.title)}, ${hm(s)}–${hm(e)}"><span class="bt"><b>${esc(t.code)}</b> ${esc(t.title)}</span><span class="bm">${hm(s)}–${hm(e)}</span><span class="rs" data-rs="1"></span></button>`}).join('')}</div></div>`;
   }
   $('plan').innerHTML=h;
 }
 
+function timeOpts(from,to,step,sel){let o='';for(let m=from;m<=to;m+=step)o+=`<option value="${m}"${m===sel?' selected':''}>${hm(m)}</option>`;return o}
+$('hStart').innerHTML=timeOpts(300,1290,30,DEF_HOURS.s);
+$('hEnd').innerHTML=timeOpts(330,1320,30,DEF_HOURS.e);
+const DURS=[15,30,45,60,90,120,150,180,240,300,360,420,480];
+function fillDur(sel){const list=DURS.includes(sel)?DURS:[...DURS,sel].sort((a,b)=>a-b);$('fDur').innerHTML=list.map(m=>`<option value="${m}"${m===sel?' selected':''}>${fmtDur(m)}</option>`).join('')}
+function fillStart(day,sel){
+  const H=hrsOf(day||1);let o=`<option value="">Ikke planlagt</option>`;let found=sel==null;
+  for(let m=H.s;m<H.e;m+=15){o+=`<option value="${m}"${m===sel?' selected':''}>${hm(m)}</option>`;if(m===sel)found=true}
+  if(!found)o+=`<option value="${sel}" selected>${hm(sel)} (uden for arbejdstiden)</option>`;
+  $('fStart').innerHTML=o;
+}
+$('fDayE').onchange=()=>{const v=$('fStart').value;fillStart(Number($('fDayE').value),v===''?null:Number(v))};
+async function saveHours(days,s,e){
+  if(!fs)return;
+  if(!(e>s)){toast('Sluttiden skal være efter starttiden.');render();return}
+  const upd={};days.forEach(d=>upd[String(d)]={s,e});
+  try{await setDoc(doc(fs,'settings','hours'),{days:upd},{merge:true})}catch(err){fail(err)}
+}
+$('hStart').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
+$('hEnd').onchange=()=>saveHours([planDay],Number($('hStart').value),Number($('hEnd').value));
+$('hAll').onclick=async()=>{const H=hrsOf(planDay);await saveHours([1,2,3,4,5,6,7,8,9,10],H.s,H.e);toast(`${hm(H.s)}–${hm(H.e)} bruges nu på alle dage`,false)};
+$('autoPlan').onclick=async()=>{
+  if(!fs)return;
+  const d=planDay,H=hrsOf(d);
+  const dayTasks=tasks.filter(t=>dayN(t)===d&&visible(t,true)).sort(byPlan);
+  const placed=t=>{const s=startOf(t);return s!=null&&s>=H.s&&s<H.e};
+  const groups={};dayTasks.forEach(t=>{const k=t.owner&&memberOf(t.owner)?t.owner:'_';(groups[k]=groups[k]||[]).push(t)});
+  const b=writeBatch(fs);let n=0,left=0;
+  for(const k in groups){
+    const busy=groups[k].filter(placed).map(t=>[startOf(t),startOf(t)+durOf(t)]);
+    for(const t of groups[k].filter(t=>!placed(t))){
+      const dur=Math.min(durOf(t),H.e-H.s);let at=null;
+      for(let s=H.s;s+dur<=H.e;s+=15){if(!busy.some(([a,e])=>s<e&&s+dur>a)){at=s;break}}
+      if(at==null){left++;continue}
+      busy.push([at,at+dur]);b.update(doc(fs,'tasks',t._id),{start:at,dur});n++;
+    }
+  }
+  if(!n){toast(left?'Der er ikke plads til flere opgaver inden for arbejdstiden.':'Alle dagens opgaver har allerede et tidspunkt.',false);return}
+  try{await b.commit();toast(`${n} opgaver fik et tidspunkt${left?`, ${left} var der ikke plads til`:''}. Træk i dem for at justere.`,false)}catch(e){fail(e)}
+};
+document.addEventListener('pointerdown',e=>{
+  const bar=e.target.closest('.gbar');if(!bar||e.button!==0)return;
+  const t=tasks.find(x=>x._id===bar.dataset.bar);if(!t)return;
+  const s0=startOf(t),d0=durOf(t);
+  drag={bar,t,track:bar.parentElement,H:hrsOf(planDay),x0:e.clientX,mode:e.target.closest('[data-rs]')?'rs':'mv',s0,d0,s:s0,d:d0,moved:false};
+  try{bar.setPointerCapture(e.pointerId)}catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x0;if(!drag.moved&&Math.abs(dx)<5)return;
+  drag.moved=true;drag.bar.classList.add('drag');
+  const H=drag.H,span=H.e-H.s,dm=Math.round(dx/(drag.track.clientWidth||1)*span/15)*15;
+  if(drag.mode==='mv')drag.s=Math.min(Math.max(H.s,drag.s0+dm),H.e-15);
+  else drag.d=Math.max(15,Math.min(drag.d0+dm,H.e-drag.s0));
+  const e2=drag.s+drag.d,a=(Math.max(drag.s,H.s)-H.s)/span*100,b=(Math.min(e2,H.e)-H.s)/span*100;
+  drag.bar.style.left=a+'%';drag.bar.style.width=(b-a)+'%';
+  const bm=drag.bar.querySelector('.bm');if(bm)bm.textContent=`${hm(drag.s)}–${hm(e2)}`;
+});
+function endDrag(){
+  if(!drag)return;const g=drag;drag=null;
+  if(g.moved){
+    justDragged=true;setTimeout(()=>{justDragged=false},0);
+    const ch={};if(g.s!==g.s0)ch.start=g.s;if(g.d!==g.d0)ch.dur=g.d;
+    if(Object.keys(ch).length){patch(g.t._id,ch);return}
+  }
+  if(pendingRender){pendingRender=false;render()}
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+
 function setState(msg,html){const s=$('state');s.hidden=false;if(html)s.innerHTML=msg;else s.textContent=msg}
 
 function render(){
+  if(drag){pendingRender=true;return}
   renderTop();renderTeam();
   const ready=loadedT&&loadedM&&!failed;
   const old=tasks.filter(t=>OLD_IDS.has(t._id)&&/^[TP]\d\d$/.test(t._id)).length?tasks.filter(t=>OLD_IDS.has(t._id)):[];
@@ -409,7 +533,8 @@ function openTask(id){
   $('dCode').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`:'Ny opgave';
   $('dTitle').textContent=t?t.title:'Ny opgave';
   $('fTitle').value=t?.title||'';$('fDevice').value=t?.device||'';
-  $('fDayE').value=String(t?dayN(t):(fDay==='all'?1:fDay));$('fStatus').value=t?stOf(t):'todo';
+  $('fDayE').value=String(t?dayN(t):(view==='plan'?planDay:(fDay==='all'?1:fDay)));$('fStatus').value=t?stOf(t):'todo';
+  fillStart(Number($('fDayE').value),t?startOf(t):null);fillDur(t?durOf(t):120);
   fillOwners(t&&memberOf(t.owner)?t.owner:(t?'':(fWho!=='all'&&fWho!=='none'?fWho:'')));
   $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
   $('dDel').hidden=!t;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
@@ -417,7 +542,7 @@ function openTask(id){
 }
 $('dSave').onclick=async()=>{
   if(!fs)return;
-  const v={title:$('fTitle').value.trim(),device:$('fDevice').value.trim(),day:Number($('fDayE').value),status:$('fStatus').value,owner:$('fOwner').value||null,details:$('fDetails').value.trim(),depends:$('fDepends').value.trim(),report:$('fReport').value.trim()};
+  const v={title:$('fTitle').value.trim(),device:$('fDevice').value.trim(),day:Number($('fDayE').value),status:$('fStatus').value,owner:$('fOwner').value||null,details:$('fDetails').value.trim(),depends:$('fDepends').value.trim(),report:$('fReport').value.trim(),start:$('fStart').value===''?null:Number($('fStart').value),dur:Number($('fDur').value)||120};
   if(!v.title){$('fTitle').focus();return}
   $('dlg').close();
   if(editing==='new'){
@@ -425,7 +550,8 @@ $('dSave').onclick=async()=>{
     try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now()});toast('Opgave tilføjet',false)}catch(e){fail(e)}
   }else{
     const t=tasks.find(x=>x._id===editing);if(!t)return;
-    const ch={};for(const k in v)if((t[k]??(k==='owner'?null:''))!==v[k])ch[k]=v[k];
+    const cur={...t,owner:t.owner&&memberOf(t.owner)?t.owner:null,start:startOf(t),dur:durOf(t)},nz=x=>x==null?'':x;
+    const ch={};for(const k in v)if(nz(cur[k])!==nz(v[k]))ch[k]=v[k];
     if(Object.keys(ch).length)await patch(t._id,ch);
   }
 };
@@ -474,10 +600,11 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('#seedBtn');if(s){seed(s);return}
   const tr=e.target.closest('#trBtn');if(tr){translateTasks(tr);return}
   const mg=e.target.closest('#migrateBtn');if(mg){migrate(mg);return}
+  const br=e.target.closest('.gbar');if(br){if(!justDragged)openTask(br.dataset.bar);return}
+  const pd=e.target.closest('[data-pday]');if(pd){planDay=Number(pd.dataset.pday)||1;render();return}
   const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
   const p=e.target.closest('[data-who]');if(p){fWho=fWho===p.dataset.who?'all':p.dataset.who;render();return}
   const r=e.target.closest('[data-rm]');if(r)removeMember(r);
-  const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;render();return}
   const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
 });
 async function removeMember(btn){
@@ -498,7 +625,7 @@ $('addForm').onsubmit=async e=>{
 };
 $('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
-$('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all')planWeek=Number(fDay)>5?2:1;render()};
+$('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all')planDay=Number(fDay);render()};
 $('fWho').onchange=e=>{fWho=e.target.value;render()};
 
 let dragId=null;
@@ -508,8 +635,8 @@ document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
 
 $('copyPlan').onclick=async()=>{
-  const rows=[['Dag','ID','Opgave','Enhed','Ansvarlig','Status']];
-  for(const t of [...tasks].sort(byPlan))rows.push([DAYS[dayN(t)],t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||'Ikke tildelt',ST[STK.indexOf(stOf(t))][1]]);
+  const rows=[['Dag','Start','Slut','ID','Opgave','Enhed','Ansvarlig','Status']];
+  for(const t of [...tasks].sort(byPlan)){const s=startOf(t);rows.push([DAYS[dayN(t)],s!=null?hm(s):'',s!=null?hm(s+durOf(t)):'',t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||'Ikke tildelt',ST[STK.indexOf(stOf(t))][1]])}
   try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Tidsplanen er kopieret. Indsæt den i Word eller Excel.',false)}
   catch(_){toast('Browseren blokerede kopieringen. Markér skemaet, og kopiér det manuelt.',false)}
 };
@@ -519,7 +646,7 @@ window.addEventListener('hashchange',route);
 route();
 
 let auth=null,unsubs=[],timer=null;
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];clearTimeout(timer);tasks=[];members=[];loadedT=false;loadedM=false;failed=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;failed=false}
 function startData(){
   setSync('Forbinder…');
   timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('Boardets data kan ikke nås endnu. De dukker op af sig selv, når forbindelsen er tilbage.')}},10000);
@@ -530,6 +657,7 @@ function startData(){
     setSync(s.metadata.hasPendingWrites?'Gemmer…':s.metadata.fromCache?'Offline, synkroniserer senere':'Synkroniseret');
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
+  unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{hours=(s.exists()&&s.data().days)||{};render()},()=>{}));
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
     members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
     loadedM=true;if(loadedT&&loadedM)clearTimeout(timer);render();
