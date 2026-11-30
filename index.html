@@ -645,14 +645,14 @@ let me=(()=>{try{return localStorage.getItem('h3board-me')||''}catch(_){return '
 const ownDeletes=new Set();
 const stamp=()=>({by:me||null,at:Date.now()});
 function setMe(id){me=id||'';try{id?localStorage.setItem('h3board-me',id):localStorage.removeItem('h3board-me')}catch(_){}updateWho();touchSeen(true)}
-// Last logged in: each device stamps its chosen member when the board opens, and every 5 min while it is open
+// Last logged in: each device stamps its chosen member when the board opens, and every 2 min while it is open
 let lastTouch=0;
-const ONLINE_MS=6*60000;
+const ONLINE_MS=3*60000;
 const isOn=m=>m&&Number(m.lastSeen)>0&&Date.now()-Number(m.lastSeen)<ONLINE_MS;
 function seenTxt(m){const v=Number(m&&m.lastSeen)||0;return !v?'Ikke logget ind endnu':isOn(m)?'Online nu':'Sidst logget ind '+whenTxt(v)}
 function touchSeen(force){
   if(!fs||!me||!memberOf(me)||offline||!loadedM)return;
-  const now=Date.now();if(!force&&now-lastTouch<5*60000)return;lastTouch=now;
+  const now=Date.now();if(!force&&now-lastTouch<2*60000)return;lastTouch=now;
   updateDoc(doc(fs,'members',me),{lastSeen:now}).catch(()=>{});
 }
 function renderSeen(){
