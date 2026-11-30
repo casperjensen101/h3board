@@ -11,6 +11,7 @@ A shared kanban board and time plan for our final apprenticeship exam, with live
 - Assign tasks to team members or to everyone
 - Live sync with change pop-ups and a history log
 - Export to Word or Google Docs
+- Backup and restore the whole board as a file
 
 ## Tech
 A single `index.html` on GitHub Pages, with Firebase Firestore for data and Firebase Authentication for the group login.
