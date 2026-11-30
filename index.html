@@ -241,6 +241,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .amenu button{border:0;background:none;color:inherit;text-align:left;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer}
 .amenu button:hover,.amenu button:focus-visible{background:var(--zone);outline:none}
 .amenu .lo{color:#d1495b;font-weight:600}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300}
 .bk section+section{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .bk h3{font-size:16px;margin:0 0 6px}
 .bk .note{margin:0 0 10px}
@@ -978,9 +979,29 @@ function renderLog(){
   $('logList').innerHTML=h;
 }
 function openLog(){renderLog();if(!$('logDlg').open)$('logDlg').showModal();if(logEntries[0])try{localStorage.setItem('h3board-logseen',String(logEntries[0].at))}catch(_){}updateLogBadge();clearInterval(logTimer);logTimer=setInterval(()=>{if($('logDlg').open)renderLog();else clearInterval(logTimer)},60000)}
+// Short confetti burst when you mark a task as done
+let lastPt=null;
+const notePt=e=>{if(e.clientX||e.clientY)lastPt={x:e.clientX,y:e.clientY,t:Date.now()}};
+document.addEventListener('pointerup',notePt,true);document.addEventListener('drop',notePt,true);
+function confetti(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
+  const c=document.createElement('canvas'),x=c.getContext&&c.getContext('2d');if(!x)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  c.className='confetti';c.width=W*dpr;c.height=H*dpr;c.setAttribute('aria-hidden','true');document.body.appendChild(c);x.scale(dpr,dpr);
+  const o=lastPt&&Date.now()-lastPt.t<4000?lastPt:{x:W/2,y:H*.4};
+  const cols=['#1240e0','#178a4c','#c77d00','#d1495b','#7b3fe4','#8aa5ff','#3cc27a','#f0b13a'];
+  const P=Array.from({length:110},()=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.15,v=5+Math.random()*8;return{x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*5,h:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:cols[Math.random()*cols.length|0]}});
+  const t0=performance.now(),D=1500;let prev=t0;
+  const f=now=>{const k=(now-t0)/D,s=Math.min(3,(now-prev)/16.67);prev=now;x.clearRect(0,0,W,H);if(k>=1){c.remove();return}
+    x.globalAlpha=k<.65?1:1-(k-.65)/.35;
+    for(const p of P){p.vy+=.3*s;p.vx*=Math.pow(.985,s);p.vy*=Math.pow(.985,s);p.x+=p.vx*s;p.y+=p.vy*s;p.r+=p.vr*s;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,Math.max(1,p.h*Math.abs(Math.cos(p.r*2))));x.restore()}
+    requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+}
 async function patch(id,fields,canUndo=true){
   if(!canEdit())return;
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
+  if(canUndo&&fields.status==='done'&&stOf(t)!=='done')confetti();
   const prev={};for(const k in fields)prev[k]=t[k]??null;
   try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});logEvent((canUndo?'':'fortrød: ')+describe(t,{...t,...fields}),id,t.code);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
