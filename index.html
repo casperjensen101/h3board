@@ -656,9 +656,9 @@ function touchSeen(force){
   updateDoc(doc(fs,'members',me),{lastSeen:now}).catch(()=>{});
 }
 function renderSeen(){
-  const list=[...members].sort((a,b)=>(Number(b.lastSeen)||0)-(Number(a.lastSeen)||0));
+  const list=members.filter(m=>m._id!==me).sort((a,b)=>(Number(b.lastSeen)||0)-(Number(a.lastSeen)||0));
   $('seenBox').hidden=!list.length;
-  $('seenList').innerHTML=list.map(m=>{const v=Number(m.lastSeen)||0,on=isOn(m);return `<li>${avatar(m)}<span><b>${esc(m.name)}${m._id===me?' (dig)':''}</b><small class="${on?'on':''}">${on?'Online nu':v?esc(whenTxt(v)):'Ikke logget ind endnu'}</small></span></li>`}).join('');
+  $('seenList').innerHTML=list.map(m=>{const v=Number(m.lastSeen)||0,on=isOn(m);return `<li>${avatar(m)}<span><b>${esc(m.name)}</b><small class="${on?'on':''}">${on?'Online nu':v?esc(whenTxt(v)):'Ikke logget ind endnu'}</small></span></li>`}).join('');
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){touchSeen();if(loadedM)renderTeam()}});
 setInterval(()=>{if(document.visibilityState!=='visible')return;touchSeen();if(loadedM){renderTeam();if(!$('amenu').hidden)renderSeen()}},60000);
@@ -776,7 +776,7 @@ function renderTeam(){
   const shared=tasks.filter(t=>t.owner==='*'),loose=tasks.filter(t=>!ownerOK(t.owner));
   const chip=(who,av,name,list,title,rm)=>`<span class="mem${fWho===who?' on':''}"><button class="pick" type="button" data-who="${esc(who)}" aria-pressed="${fWho===who}" title="${fWho===who?'Klik igen for at vise alle opgaver':esc(title)}">${av}<span>${esc(name)}</span><small>${cnt(list)}</small></button>${rm?`<button class="x" type="button" data-rm="${esc(who)}" aria-label="Fjern ${esc(name)}">×</button>`:''}</span>`;
   let h=chip('*',AV_ALL,'Alle',shared,'Vis kun fælles opgaver',false);
-  h+=members.map(m=>chip(m._id,`<span class="avw">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
+  h+=members.map(m=>chip(m._id,`<span class="avw">${avatar(m)}${isOn(m)&&m._id!==me?'<i class="ondot"></i>':''}</span>`,m.name,tasks.filter(t=>t.owner===m._id),`Vis kun ${m.name}s opgaver · ${seenTxt(m)}`,true)).join('');
   if(!members.length)h+='<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
   if(loose.length||fWho==='none')h+=chip('none','<span class="av" style="background:#8a93a8">?</span>','Ikke tildelt',loose,'Vis opgaver uden ansvarlig',false);
   if(fWho!=='all')h+='<button class="clr" type="button" data-who="all">Vis alle opgaver</button>';
