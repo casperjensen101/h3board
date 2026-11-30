@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -133,11 +133,11 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 <header class="top g">
   <div>
     <h1>Gruppe 4 projektboard</h1>
-    <p>Svendeprøve H3 · build week Mon 30/11 – Fri 4/12 · report week Mon 7/12 – Fri 11/12 · hand-in Sun 13/12 at 11:00</p>
-    <p><span class="sync" id="sync">Connecting…</span> <button class="out" id="logout" type="button" hidden>Log out</button></p>
+    <p>Svendeprøve H3 · byggeuge man 30/11 – fre 4/12 · rapportuge man 7/12 – fre 11/12 · aflevering 13/12 kl. 11:00</p>
+    <p><span class="sync" id="sync">Forbinder…</span> <button class="out" id="logout" type="button" hidden>Log ud</button></p>
   </div>
   <div class="prog" aria-live="polite">
-    <b id="pDone">0</b> <span id="pOf">of 0 tasks done</span>
+    <b id="pDone">0</b> <span id="pOf">af 0 opgaver færdige</span>
     <div class="stack4" id="pBar"></div>
     <div class="legend" id="pLeg"></div>
   </div>
@@ -147,77 +147,77 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
   <h2>Team</h2>
   <div id="members" style="display:contents"></div>
   <form class="add" id="addForm">
-    <input id="mName" maxlength="40" placeholder="Add a team member" aria-label="Name of new team member" autocomplete="off">
-    <button class="btn" type="submit">Add</button>
+    <input id="mName" maxlength="40" placeholder="Tilføj et gruppemedlem" aria-label="Navn på nyt gruppemedlem" autocomplete="off">
+    <button class="btn" type="submit">Tilføj</button>
   </form>
 </section>
 
 <div class="bar g">
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tBoard" data-v="board">Kanban</button>
-    <button class="tab" role="tab" id="tPlan" data-v="plan">Time plan</button>
+    <button class="tab" role="tab" id="tPlan" data-v="plan">Tidsplan</button>
   </div>
-  <input id="q" type="search" placeholder="Search tasks or devices" aria-label="Search tasks">
-  <select id="fDay" aria-label="Filter by day">
-    <option value="all">All days</option>
-    <optgroup label="Week 1 · Build"><option value="1">Day 1 · Mon 30/11</option><option value="2">Day 2 · Tue 1/12</option><option value="3">Day 3 · Wed 2/12</option><option value="4">Day 4 · Thu 3/12</option><option value="5">Day 5 · Fri 4/12</option></optgroup>
-    <optgroup label="Week 2 · Report"><option value="6">Day 6 · Mon 7/12</option><option value="7">Day 7 · Tue 8/12</option><option value="8">Day 8 · Wed 9/12</option><option value="9">Day 9 · Thu 10/12</option><option value="10">Day 10 · Fri 11/12</option></optgroup>
+  <input id="q" type="search" placeholder="Søg i opgaver eller enheder" aria-label="Søg i opgaver">
+  <select id="fDay" aria-label="Filtrér efter dag">
+    <option value="all">Alle dage</option>
+    <optgroup label="Uge 1 · Byg"><option value="1">Dag 1 · man 30/11</option><option value="2">Dag 2 · tir 1/12</option><option value="3">Dag 3 · ons 2/12</option><option value="4">Dag 4 · tor 3/12</option><option value="5">Dag 5 · fre 4/12</option></optgroup>
+    <optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup>
   </select>
-  <select id="fWho" aria-label="Filter by person"></select>
+  <select id="fWho" aria-label="Filtrér efter person"></select>
   <span class="sp"></span>
-  <button class="btn" id="newTask" type="button">New task</button>
+  <button class="btn" id="newTask" type="button">Ny opgave</button>
 </div>
 
 <main class="g">
   <form class="login" id="login" hidden autocomplete="on">
-    <h2>Enter the group password</h2>
-    <p class="note">The board is locked so only Gruppe 4 can see and change it. You stay logged in on this device.</p>
+    <h2>Indtast gruppens password</h2>
+    <p class="note">Boardet er låst, så kun Gruppe 4 kan se og ændre det. Du forbliver logget ind på denne enhed.</p>
     <input type="text" name="username" autocomplete="username" id="lUser" hidden>
     <label for="lPw">Password</label>
-    <div class="lrow"><input id="lPw" type="password" autocomplete="current-password" required><button class="btn" type="submit" id="lBtn">Unlock</button></div>
+    <div class="lrow"><input id="lPw" type="password" autocomplete="current-password" required><button class="btn" type="submit" id="lBtn">Lås op</button></div>
     <p class="lerr" id="lErr" role="alert"></p>
   </form>
-  <div class="state" id="state">Loading the board…</div>
+  <div class="state" id="state">Indlæser boardet…</div>
   <div id="vBoard" class="scroll snap" hidden><div class="cols" id="cols"></div></div>
   <div id="vPlan" hidden>
     <div class="wk">
-      <div class="tabs" role="tablist" aria-label="Week">
-        <button class="tab wkb" type="button" role="tab" data-wk="1" id="wk1">Week 1 · Build</button>
-        <button class="tab wkb" type="button" role="tab" data-wk="2" id="wk2">Week 2 · Report</button>
+      <div class="tabs" role="tablist" aria-label="Uge">
+        <button class="tab wkb" type="button" role="tab" data-wk="1" id="wk1">Uge 1 · Byg</button>
+        <button class="tab wkb" type="button" role="tab" data-wk="2" id="wk2">Uge 2 · Rapport</button>
       </div>
       <span class="note" id="wkNote"></span>
     </div>
     <div class="scroll"><div class="plan" id="plan"></div></div>
     <div class="planfoot">
-      <button class="btn ghost" id="copyPlan" type="button">Copy time plan as a table</button>
-      <span class="note">Pastes into Word or Excel for the report's Tidsplan section.</span>
+      <button class="btn ghost" id="copyPlan" type="button">Kopiér tidsplanen som tabel</button>
+      <span class="note">Kan indsættes i Word eller Excel til rapportens tidsplan.</span>
     </div>
   </div>
 </main>
 
 <dialog id="dlg" aria-labelledby="dTitle">
   <form method="dialog" id="dForm">
-    <div class="dh"><div><small id="dCode"></small><h2 id="dTitle">Task</h2></div><button class="x" value="cancel" aria-label="Close">×</button></div>
+    <div class="dh"><div><small id="dCode"></small><h2 id="dTitle">Opgave</h2></div><button class="x" value="cancel" aria-label="Luk">×</button></div>
     <div class="db">
-      <label class="w">Task<input id="fTitle" maxlength="160" required></label>
-      <label>Device<input id="fDevice" maxlength="60"></label>
-      <label>Day<select id="fDayE"><option value="0">No day</option><optgroup label="Week 1 · Build"><option value="1">Day 1 · Mon 30/11</option><option value="2">Day 2 · Tue 1/12</option><option value="3">Day 3 · Wed 2/12</option><option value="4">Day 4 · Thu 3/12</option><option value="5">Day 5 · Fri 4/12</option></optgroup><optgroup label="Week 2 · Report"><option value="6">Day 6 · Mon 7/12</option><option value="7">Day 7 · Tue 8/12</option><option value="8">Day 8 · Wed 9/12</option><option value="9">Day 9 · Thu 10/12</option><option value="10">Day 10 · Fri 11/12</option></optgroup></select></label>
-      <label>Status<select id="fStatus"><option value="todo">To do</option><option value="doing">In progress</option><option value="test">Testing</option><option value="done">Done</option></select></label>
-      <label>Assigned to<select id="fOwner"></select></label>
-      <label class="w">Details<textarea id="fDetails" maxlength="2000"></textarea></label>
-      <label>Depends on<input id="fDepends" maxlength="200"></label>
-      <label>Report section<input id="fReport" maxlength="60"></label>
+      <label class="w">Opgave<input id="fTitle" maxlength="160" required></label>
+      <label>Enhed<input id="fDevice" maxlength="60"></label>
+      <label>Dag<select id="fDayE"><option value="0">Ingen dag</option><optgroup label="Uge 1 · Byg"><option value="1">Dag 1 · man 30/11</option><option value="2">Dag 2 · tir 1/12</option><option value="3">Dag 3 · ons 2/12</option><option value="4">Dag 4 · tor 3/12</option><option value="5">Dag 5 · fre 4/12</option></optgroup><optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup></select></label>
+      <label>Status<select id="fStatus"><option value="todo">Skal laves</option><option value="doing">I gang</option><option value="test">Test</option><option value="done">Færdig</option></select></label>
+      <label>Ansvarlig<select id="fOwner"></select></label>
+      <label class="w">Detaljer<textarea id="fDetails" maxlength="2000"></textarea></label>
+      <label>Afhænger af<input id="fDepends" maxlength="200"></label>
+      <label>Rapportafsnit<input id="fReport" maxlength="60"></label>
     </div>
     <div class="df">
-      <button class="btn warn" type="button" id="dDel">Delete task</button>
+      <button class="btn warn" type="button" id="dDel">Slet opgave</button>
       <span class="sp"></span>
-      <button class="btn ghost" value="cancel">Cancel</button>
-      <button class="btn" type="button" id="dSave">Save</button>
+      <button class="btn ghost" value="cancel">Annuller</button>
+      <button class="btn" type="button" id="dSave">Gem</button>
     </div>
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Undo</button></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden>Fortryd</button></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -245,46 +245,48 @@ const firebaseConfig = {
 const BOARD_EMAIL = "gruppe4@example.com";
 // =====================================================================
 
-// Starter tasks: [code, day, device, task, details, depends on, report section]
+// Starter tasks (Danish): [code, day, device, task, details, depends on, report section]
 const SEED = [
-["B01",1,"Whole group","Plan the project and start the protokol","• Make the tidsplan (a schedule in table form for the report) and give every task on this board an owner.\n• Start the protokol (dagbog): each day's work, successes, problems and who did what. Goes in the report as bilag.","","5 Tidsplan · 18 Protokol"],
-["B02",1,"Whole group","IP plan and topology diagram","• IP plan: every subnet, device IP, gateway and DNS.\n• Topology diagram of the whole network with IP addresses and hostnames.\n• Print both and hang them by the group's equipment.","","6 Topologi"],
-["B03",1,"Gruppe4.1 + 4.2 + 4.3","Configure the three routers","• All: hostname Gruppe4.nr, user admin / Password.\n• Gruppe4.1 (R1): interfaces, default route to the ISP, routes to the internal networks, NAT overload, port forward to Webserver4.\n• Gruppe4.2 (R2): router-on-a-stick subinterfaces for VLAN 2 (native), 10, 20, 30, 40, 99; ip helper-address to DC2; default route to R1.\n• Gruppe4.3 (R3): DHCP pool for the guest PC; ACL that blocks VLAN 10/20/30/99 but allows the webserver and internet; default route to R1.\n• Save with copy run start.","Whole group: IP plan","11 Routere/Switch"],
-["B04",1,"Switch A + B + C","Configure the three switches","• All: hostname, user admin / Password, management IP in VLAN 99.\n• Switch A: VTP server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks with native VLAN 2.\n• Switch B and C: VTP clients with trunks to Switch A. Switch B: access port in VLAN 40 for Webserver4.\n• Save with copy run start.","Whole group: IP plan","11 Routere/Switch"],
-["B05",2,"DC1","Install DC1: Windows Server, AD and DNS","• Windows Server with 2 NTFS partitions (C: system, D: data), Danish keyboard, static IP, admin password P@ssw0rd.\n• AD DS: new forest gruppe4.datamek.dk.\n• AD-integrated DNS: forward zone, reverse zone, forwarder to external DNS. Test both ways with nslookup.","Routers + switches: configured","12 Installation"],
-["B06",2,"DC2","Install DC2 and make it the second DC","• Windows Server with 2 NTFS partitions, Danish keyboard, static IP, admin password P@ssw0rd.\n• Join the domain and promote to DC with AD-integrated DNS and the same forwarder.\n• Each DC uses the other as preferred DNS.","DC1: domain and DNS","12 Installation"],
-["B07",2,"Webserver4","Install Webserver4 (Linux) and the web server","• Linux of your choice, hostname Webserver4, Danish keyboard, static IP in VLAN 40, DNS = the DCs, connected to Switch B.\n• Apache or Nginx with a test page; open the firewall for HTTP/HTTPS.\n• A and PTR records for Webserver4 on the DCs.","Switches: configured; DC1: DNS","12 Installation"],
-["B08",2,"Klient10 + Klient20 + Gæste PC","Install the three client PCs","• Klient10 (VLAN 10) and Klient20 (VLAN 20): Windows 10/11, Danish keyboard, IP from DHCP.\n• Gæste PC: Windows, Danish keyboard, IP and DNS from DHCP (never static), not in the domain.","Switches: configured","13 Klientmaskine"],
-["B09",2,"Netværksprinter + NAS","Put the printer and NAS on the network","• Both on DHCP in VLAN 30; note their MAC addresses for the reservations.\n• NAS: create a share and an account for the server backups.","Switches: configured","12 Installation"],
-["B10",3,"DC1","Build OUs, IGDLA groups and users","• OU structure mirroring the org plan: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation); own OUs for computers and groups.\n• IGDLA: global groups per department/role, domain local groups per folder right, global groups inside the domain local groups.\n• All employees: login = initials, password P@ssw0rd, home folder H:, roaming profile path.\n• Make the user table (name, department, ID, password) and print it.\n• Draw the OU structure for the report.","DC1: domain; DC2: folder structure (for home folders)","10 OU struktur · 14 Ny medarbejder"],
-["B11",3,"DC1","Password delegation and personaleforening","• Gunnar Jensen (superbruger) can reset passwords for the Produktion staff, but not for Line Kold (produktionschef): Delegation of Control on the right OU. Document the solution.\n• Personaleforening: 10 members can read, a board of at least 5 of them can write.","DC1: users and groups","15 Dokumentation"],
-["B12",3,"DC2","DHCP: scopes and reservations","• Install and authorize DHCP; scopes for the client VLANs with router, DNS and domain options (R2's ip helper-address points here).\n• Reservations by MAC for the printer and NAS.","DC2: promoted to DC; Printer + NAS: on DHCP","12 Installation"],
-["B13",3,"DC2","File server: folders, rights and quotas","• Folder structure on D:: Brugere (hidden), department folders, Manualer, Programmer (with subfolders incl. antivirus), AdminOpgaver, Personalesager (hidden), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiles, wallpapers, software.\n• Share and NTFS rights through the domain local groups, following the Betingelser list.\n• 500 MB FSRM quota on home folders.\n• Draw the folder structure and make the table of drives, folders and rights.","DC1: IGDLA groups","8 Mappestruktur · 9 Drev struktur"],
-["B14",3,"Klient10 + Klient20","Join the clients to the domain and install antivirus","• Join both to gruppe4.datamek.dk and move them to the right OU. Note the steps for the report.\n• Install antivirus on both.","DC2: DHCP; clients: installed","13 Klientmaskine"],
-["B15",4,"DC2","Print server, intranet and software share","• Print server: driver, shared printer, rights for all users.\n• IIS intranet page; Ulla Hansen (informationsmedarbejder) can edit its content; DNS name for the site.\n• Share with an MSI of your choice for software deployment.","DC2: DHCP reservations; file server","12 Installation"],
-["B16",4,"DC1 (GPO)","GPOs: lock down the users","• Remove Run for everyone except IT.\n• Block CMD and PowerShell for everyone except IT.\n• Intranet as fixed browser start page that users cannot change.","DC1: groups; DC2: intranet","12 Installation"],
-["B17",4,"DC1 (GPO)","GPOs: wallpapers, drives and profiles","• Own wallpaper per department, stored on the file server.\n• Map drives by group: H: home, J: department, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, free letters for AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening.\n• Limit roaming profiles to 200 MB.","DC2: file server","9 Drev struktur · 12 Installation"],
-["B18",4,"DC1 (GPO)","GPOs: printer, software and remote admin","• Deploy the printer to all users.\n• Deploy the MSI from the file server.\n• Allow remote administration of the servers from the clients (RDP/WinRM, firewall rules, RSAT).","DC2: print server and software share","12 Installation"],
-["B19",5,"DC1 + DC2 + NAS","Set up backup to the NAS","• Back up the most important data to the NAS (Windows Server Backup or third-party).\n• Describe the backup routines and justify the group's choice in the report.","NAS: backup share","15 Dokumentation"],
-["B20",5,"All devices","Test everything","• Webserver4 reachable from the external net through the port forward.\n• Log in as users from different departments on both clients: roaming profile, drives, wallpaper, Run/CMD blocked for non-IT, intranet start page, printer, deployed software (gpresult /r).\n• Guest PC: internet and webserver work, VLAN 10/20/30/99 blocked.\n• Every keyboard is set to Danish.","All build tasks","15 Dokumentation"],
-["B21",5,"Routers + switches","Collect configs and outputs for bilag","• show run, show ip int brief, show vlan, ping/traceroute tests.\n• Save the full configs and key outputs for the report's bilag.","Test everything","11 Routere/Switch"],
-["R01",6,"Report","Template, front page and contents","• Header: education and school period. Footer: page number and page count. Margins left 2.5, right 2; line spacing 1.5; Times New Roman 12.\n• Under every main heading: who implemented, wrote and tested that part.\n• Front page (no header/footer): title, date, class, education, school period, group number, names with signatures, group photo.\n• Table of contents generated automatically, at least 2 levels.","","1 Layout · 2 Forside · 3 Indhold"],
-["R02",6,"Report","Forord, tidsplan and drawings","• Forord: a short description of the project for an overview.\n• Tidsplan in table form (use Copy time plan on this board).\n• Topology drawing with IP numbers, client and server types, and hostnames.\n• Organisation plan extended with who works in each department.","","4 Forord · 5 Tidsplan · 6 Topologi · 7 Organisation"],
-["R03",7,"Report","Folder, drive and OU sections","• Drawing of the folder structure.\n• Table of drives with their folders and rights.\n• Drawing of the OU structure.","File server and OUs: done","8 Mappestruktur · 9 Drev struktur · 10 OU struktur"],
-["R04",7,"Report","Router and switch section","• Router configs with a comment on each line; the VLAN part of the switch configs.\n• Commands to save and show the config, show interface state, test routing, and other relevant ones.\n• Key outputs and full configs as bilag.","Configs and outputs collected","11 Routere/Switch"],
-["R05",8,"Report","Installation and server sections","• Windows Server and AD/DNS installation, in structured form.\n• For DC1, DC2 and Webserver4: name and full description, installation and configuration incl. group policies, and a test description (tools to check each server).","","12 Installation"],
-["R06",9,"Report","Client, new employee and other documentation","• How the Windows client becomes part of the domain.\n• Routine for hiring a new employee, in bullet points with an example.\n• Other documentation the assignment asks for: backup routines and the group's choice, intranet, Gunnar Jensen's password reset, personaleforening, user table, group policies.","","13 Klientmaskine · 14 Ny medarbejder · 15 Dokumentation"],
-["R07",9,"Report","Conclusion and literature list","• Conclusion: problems in the setup, ideas to solve them, and how the concept could be improved.\n• Literature list: the materials used to solve the project.","","16 Konklusion · 17 Litteraturliste"],
-["R08",10,"Report","Finish protokol, proofread and hand in","• Protokol (dagbog) finished and attached as bilag.\n• Sections in exactly the required order; no \"man\", \"vi\" or \"jeg\"; at most 80 pages plus bilag; changes from default settings documented.\n• Hand in by Sun 13/12 at 11:00 with all bilag attached.","All report sections","18 Protokol · Projektaflevering"],
-["R09",10,"Each member","Write your own afslutning","Personal evaluation and ideas to improve the project. Each member writes their own and hands it to the teacher.","","Afslutning"]
+["B01", 1, "Hele gruppen", "Planlæg projektet og start protokollen", "• Lav tidsplanen (i skemaform til rapporten), og giv hver opgave på boardet en ansvarlig.\n• Start protokollen (dagbog): dagens arbejde, succeser, problemer og hvem der lavede hvad. Vedlægges rapporten som bilag.", "", "5 Tidsplan · 18 Protokol"],
+["B02", 1, "Hele gruppen", "IP-adresseplan og topologitegning", "• IP-adresseplan: alle subnet, enhedernes IP, gateway og DNS.\n• Topologitegning af hele netværket med IP-adresser og hostnavne.\n• Print begge, og hæng dem op ved gruppens udstyr.", "", "6 Topologi"],
+["B03", 1, "Gruppe4.1 + 4.2 + 4.3", "Konfigurer de tre routere", "• Alle: hostname Gruppe4.nr, bruger admin / Password.\n• Gruppe4.1 (R1): interfaces, default route til ISP'en, ruter til de interne netværk, NAT overload, port forward til Webserver4.\n• Gruppe4.2 (R2): router-on-a-stick med subinterfaces til VLAN 2 (native), 10, 20, 30, 40, 99; ip helper-address til DC2; default route til R1.\n• Gruppe4.3 (R3): DHCP-pool til gæste-PC'en; ACL der blokerer VLAN 10/20/30/99, men tillader webserveren og internettet; default route til R1.\n• Gem med copy run start.", "Hele gruppen: IP-adresseplan", "11 Routere/Switch"],
+["B04", 1, "Switch A + B + C", "Konfigurer de tre switche", "• Alle: hostname, bruger admin / Password, management-IP i VLAN 99.\n• Switch A: VTP-server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks med native VLAN 2.\n• Switch B og C: VTP-clients med trunk til Switch A. Switch B: access-port i VLAN 40 til Webserver4.\n• Gem med copy run start.", "Hele gruppen: IP-adresseplan", "11 Routere/Switch"],
+["B05", 2, "DC1", "Installer DC1: Windows Server, AD og DNS", "• Windows Server med 2 NTFS-partitioner (C: system, D: data), dansk tastatur, statisk IP, administrator-password P@ssw0rd.\n• AD DS: ny forest gruppe4.datamek.dk.\n• AD-integreret DNS: forward zone, reverse zone, forwarder til ekstern DNS. Test begge veje med nslookup.", "Routere + switche: konfigureret", "12 Installation"],
+["B06", 2, "DC2", "Installer DC2, og gør den til domænecontroller nr. 2", "• Windows Server med 2 NTFS-partitioner, dansk tastatur, statisk IP, administrator-password P@ssw0rd.\n• Meld den ind i domænet, og promover den til DC med AD-integreret DNS og samme forwarder.\n• Hver DC bruger den anden som foretrukken DNS.", "DC1: domæne og DNS", "12 Installation"],
+["B07", 2, "Webserver4", "Installer Webserver4 (Linux) og webserveren", "• Valgfri Linux, hostname Webserver4, dansk tastatur, statisk IP i VLAN 40, DNS = DC'erne, tilsluttet Switch B.\n• Apache eller Nginx med en testside; åbn firewallen for HTTP/HTTPS.\n• A- og PTR-record for Webserver4 på DC'erne.", "Switche: konfigureret; DC1: DNS", "12 Installation"],
+["B08", 2, "Klient10 + Klient20 + Gæste PC", "Installer de tre klient-PC'er", "• Klient10 (VLAN 10) og Klient20 (VLAN 20): Windows 10/11, dansk tastatur, IP fra DHCP.\n• Gæste PC: Windows, dansk tastatur, IP og DNS fra DHCP (aldrig statisk), ikke medlem af domænet.", "Switche: konfigureret", "13 Klientmaskine"],
+["B09", 2, "Netværksprinter + NAS", "Sæt printeren og NAS'en på netværket", "• Begge på DHCP i VLAN 30; notér deres MAC-adresser til reservationerne.\n• NAS: opret et share og en konto til serverbackuppen.", "Switche: konfigureret", "12 Installation"],
+["B10", 3, "DC1", "Opret OU'er, IGDLA-grupper og brugere", "• OU-struktur der afspejler organisationsplanen: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation); egne OU'er til computere og grupper.\n• IGDLA: globale grupper pr. afdeling/rolle, domænelokale grupper pr. mapperettighed, de globale grupper som medlemmer af de domænelokale.\n• Alle medarbejdere: login = initialer, password P@ssw0rd, hjemmemappe H:, sti til roaming profile.\n• Lav brugertabellen (navn, afdeling, ID, password), og print den.\n• Tegn OU-strukturen til rapporten.", "DC1: domæne; DC2: mappestruktur (til hjemmemapper)", "10 OU-struktur · 14 Ny medarbejder"],
+["B11", 3, "DC1", "Password-delegering og personaleforening", "• Gunnar Jensen (superbruger) kan nulstille passwords for medarbejderne i Produktion, men ikke for Line Kold (produktionschef): Delegation of Control på den rigtige OU. Dokumentér løsningen.\n• Personaleforening: 10 medlemmer kan læse, en bestyrelse på mindst 5 af dem kan skrive.", "DC1: brugere og grupper", "15 Dokumentation"],
+["B12", 3, "DC2", "DHCP: scopes og reservationer", "• Installer og autoriser DHCP; scopes til klient-VLAN'erne med router-, DNS- og domæne-options (R2's ip helper-address peger herhen).\n• Reservationer ud fra MAC-adresse til printeren og NAS'en.", "DC2: promoveret til DC; printer + NAS: på DHCP", "12 Installation"],
+["B13", 3, "DC2", "Filserver: mapper, rettigheder og kvoter", "• Mappestruktur på D:: Brugere (skjult), afdelingsmapper, Manualer, Programmer (med undermapper inkl. antivirus), AdminOpgaver, Personalesager (skjult), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiler, baggrunde, software.\n• Share- og NTFS-rettigheder via de domænelokale grupper efter listen under Betingelser.\n• FSRM-kvote på 500 MB på hjemmemapperne.\n• Tegn mappestrukturen, og lav skemaet over drev, mapper og rettigheder.", "DC1: IGDLA-grupper", "8 Mappestruktur · 9 Drevstruktur"],
+["B14", 3, "Klient10 + Klient20", "Meld klienterne ind i domænet, og installer antivirus", "• Meld begge ind i gruppe4.datamek.dk, og flyt dem til den rigtige OU. Notér trinene til rapporten.\n• Installer antivirus på begge.", "DC2: DHCP; klienter: installeret", "13 Klientmaskine"],
+["B15", 4, "DC2", "Printerserver, intranet og software-share", "• Printerserver: driver, delt printer, rettigheder for alle brugere.\n• IIS-intranetside; Ulla Hansen (informationsmedarbejder) kan redigere indholdet; DNS-navn til siden.\n• Share med en valgfri MSI-pakke til softwareudrulning.", "DC2: DHCP-reservationer; filserver", "12 Installation"],
+["B16", 4, "DC1 (GPO)", "GPO'er: lås brugerne ned", "• Fjern Kør for alle undtagen IT.\n• Bloker kommandoprompten og PowerShell for alle undtagen IT.\n• Intranettet som fast startside i browseren, som brugerne ikke kan ændre.", "DC1: grupper; DC2: intranet", "12 Installation"],
+["B17", 4, "DC1 (GPO)", "GPO'er: baggrunde, drev og profiler", "• Egen skrivebordsbaggrund pr. afdeling, gemt på filserveren.\n• Map drev efter gruppe: H: hjemmemappe, J: afdeling, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, ledige bogstaver til AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening.\n• Begræns roaming profiles til 200 MB.", "DC2: filserver", "9 Drevstruktur · 12 Installation"],
+["B18", 4, "DC1 (GPO)", "GPO'er: printer, software og fjernadministration", "• Udrul printeren til alle brugere.\n• Udrul MSI-pakken fra filserveren.\n• Tillad fjernadministration af serverne fra klienterne (RDP/WinRM, firewallregler, RSAT).", "DC2: printerserver og software-share", "12 Installation"],
+["B19", 5, "DC1 + DC2 + NAS", "Opsæt backup til NAS'en", "• Tag backup af systemets vigtigste data til NAS'en (Windows Server Backup eller tredjepartssoftware).\n• Beskriv backuprutinerne, og begrund gruppens valg i rapporten.", "NAS: backup-share", "15 Dokumentation"],
+["B20", 5, "Alle enheder", "Test det hele", "• Webserver4 kan nås fra det eksterne net via port forward.\n• Log ind som brugere fra forskellige afdelinger på begge klienter: roaming profile, drev, baggrund, Kør og kommandoprompt blokeret for ikke-IT, intranet som startside, printer, udrullet software (gpresult /r).\n• Gæste-PC: internet og webserver virker, VLAN 10/20/30/99 er blokeret.\n• Alle tastaturer står til dansk.", "Alle byggeopgaver", "15 Dokumentation"],
+["B21", 5, "Routere + switche", "Saml konfigurationer og output til bilag", "• show run, show ip int brief, show vlan, ping- og traceroute-tests.\n• Gem de fulde konfigurationer og vigtige output til rapportens bilag.", "Test det hele", "11 Routere/Switch"],
+["R01", 6, "Rapport", "Skabelon, forside og indholdsfortegnelse", "• Sidehoved: uddannelse og skoleperiode. Sidefod: sidenummer og sideantal. Margin venstre 2,5, højre 2; linjeafstand 1,5; Times New Roman 12.\n• Under hver hovedoverskrift: hvem der har implementeret, skrevet og testet den del.\n• Forside (uden top og bund): titel, dato, klasse, uddannelse, skoleperiode, gruppenummer, deltagernes navne med underskrift, billede af gruppen.\n• Indholdsfortegnelse genereret automatisk i mindst 2 niveauer.", "", "1 Layout · 2 Forside · 3 Indhold"],
+["R02", 6, "Rapport", "Forord, tidsplan og tegninger", "• Forord: en kort beskrivelse af projektet, så læseren får et overblik.\n• Tidsplan i skemaform (brug Kopiér tidsplanen på boardet).\n• Topologitegning med IP-numre, klient- og servertyper og hostnavne.\n• Organisationsplanen udvidet med, hvem der er ansat i hver afdeling.", "", "4 Forord · 5 Tidsplan · 6 Topologi · 7 Organisation"],
+["R03", 7, "Rapport", "Afsnit om mapper, drev og OU'er", "• Tegning af mappestrukturen.\n• Skema over drev med tilhørende mapper og rettigheder.\n• Tegning af OU-strukturen.", "Filserver og OU'er: færdige", "8 Mappestruktur · 9 Drevstruktur · 10 OU-struktur"],
+["R04", 7, "Rapport", "Afsnit om routere og switche", "• Routerkonfigurationerne med kommentarer til de enkelte linjer; VLAN-delen af switchkonfigurationerne.\n• Kommandoer til at gemme og vise konfigurationen, vise interfacenes tilstand, teste routing og andre relevante.\n• Vigtige output og de fulde konfigurationer som bilag.", "Konfigurationer og output samlet", "11 Routere/Switch"],
+["R05", 8, "Rapport", "Afsnit om installation og servere", "• Installation af Windows Server og AD/DNS i struktureret form.\n• For DC1, DC2 og Webserver4: navn og fyldestgørende beskrivelse, installation og konfiguration inkl. group policies, og testbeskrivelse (testværktøjer til kontrol af hver server).", "", "12 Installation"],
+["R06", 9, "Rapport", "Klient, ny medarbejder og øvrig dokumentation", "• Hvordan Windows-klienten bliver en del af domænet.\n• Rutine for ansættelse af ny medarbejder i punktform med et eksempel.\n• Øvrig dokumentation som opgaven kræver: backuprutiner og gruppens valg, intranet, Gunnar Jensens password-nulstilling, personaleforening, brugertabel, group policies.", "", "13 Klientmaskine · 14 Ny medarbejder · 15 Dokumentation"],
+["R07", 9, "Rapport", "Konklusion og litteraturliste", "• Konklusion: problemer i opsætningen, idéer til løsninger, og hvordan konceptet kan forbedres.\n• Litteraturliste: de materialer, der er brugt til at løse projektopgaven.", "", "16 Konklusion · 17 Litteraturliste"],
+["R08", 10, "Rapport", "Færdiggør protokollen, korrekturlæs og aflever", "• Protokollen (dagbog) færdig og vedlagt som bilag.\n• Afsnittene i præcis den krævede rækkefølge; ingen \"man\", \"vi\" eller \"jeg\"; højst 80 sider plus bilag; ændringer i forhold til default dokumenteret.\n• Aflever senest 13/12 kl. 11:00 med alle bilag vedlagt.", "Alle rapportafsnit", "18 Protokol · Projektaflevering"],
+["R09", 10, "Hvert medlem", "Skriv din egen afslutning", "Personlig vurdering og evaluering samt forslag til forbedring af projektet. Hvert medlem skriver sin egen og afleverer den til læreren.", "", "Afslutning"]
 ];
+// English text of the same tasks, used to translate boards created before the Danish version
+const SEED_EN = {"B01": {"device": "Whole group", "title": "Plan the project and start the protokol", "details": "• Make the tidsplan (a schedule in table form for the report) and give every task on this board an owner.\n• Start the protokol (dagbog): each day's work, successes, problems and who did what. Goes in the report as bilag.", "depends": "", "report": "5 Tidsplan · 18 Protokol"}, "B02": {"device": "Whole group", "title": "IP plan and topology diagram", "details": "• IP plan: every subnet, device IP, gateway and DNS.\n• Topology diagram of the whole network with IP addresses and hostnames.\n• Print both and hang them by the group's equipment.", "depends": "", "report": "6 Topologi"}, "B03": {"device": "Gruppe4.1 + 4.2 + 4.3", "title": "Configure the three routers", "details": "• All: hostname Gruppe4.nr, user admin / Password.\n• Gruppe4.1 (R1): interfaces, default route to the ISP, routes to the internal networks, NAT overload, port forward to Webserver4.\n• Gruppe4.2 (R2): router-on-a-stick subinterfaces for VLAN 2 (native), 10, 20, 30, 40, 99; ip helper-address to DC2; default route to R1.\n• Gruppe4.3 (R3): DHCP pool for the guest PC; ACL that blocks VLAN 10/20/30/99 but allows the webserver and internet; default route to R1.\n• Save with copy run start.", "depends": "Whole group: IP plan", "report": "11 Routere/Switch"}, "B04": {"device": "Switch A + B + C", "title": "Configure the three switches", "details": "• All: hostname, user admin / Password, management IP in VLAN 99.\n• Switch A: VTP server, VLAN 2, 10, 20, 30, 40, 99, root bridge, trunks with native VLAN 2.\n• Switch B and C: VTP clients with trunks to Switch A. Switch B: access port in VLAN 40 for Webserver4.\n• Save with copy run start.", "depends": "Whole group: IP plan", "report": "11 Routere/Switch"}, "B05": {"device": "DC1", "title": "Install DC1: Windows Server, AD and DNS", "details": "• Windows Server with 2 NTFS partitions (C: system, D: data), Danish keyboard, static IP, admin password P@ssw0rd.\n• AD DS: new forest gruppe4.datamek.dk.\n• AD-integrated DNS: forward zone, reverse zone, forwarder to external DNS. Test both ways with nslookup.", "depends": "Routers + switches: configured", "report": "12 Installation"}, "B06": {"device": "DC2", "title": "Install DC2 and make it the second DC", "details": "• Windows Server with 2 NTFS partitions, Danish keyboard, static IP, admin password P@ssw0rd.\n• Join the domain and promote to DC with AD-integrated DNS and the same forwarder.\n• Each DC uses the other as preferred DNS.", "depends": "DC1: domain and DNS", "report": "12 Installation"}, "B07": {"device": "Webserver4", "title": "Install Webserver4 (Linux) and the web server", "details": "• Linux of your choice, hostname Webserver4, Danish keyboard, static IP in VLAN 40, DNS = the DCs, connected to Switch B.\n• Apache or Nginx with a test page; open the firewall for HTTP/HTTPS.\n• A and PTR records for Webserver4 on the DCs.", "depends": "Switches: configured; DC1: DNS", "report": "12 Installation"}, "B08": {"device": "Klient10 + Klient20 + Gæste PC", "title": "Install the three client PCs", "details": "• Klient10 (VLAN 10) and Klient20 (VLAN 20): Windows 10/11, Danish keyboard, IP from DHCP.\n• Gæste PC: Windows, Danish keyboard, IP and DNS from DHCP (never static), not in the domain.", "depends": "Switches: configured", "report": "13 Klientmaskine"}, "B09": {"device": "Netværksprinter + NAS", "title": "Put the printer and NAS on the network", "details": "• Both on DHCP in VLAN 30; note their MAC addresses for the reservations.\n• NAS: create a share and an account for the server backups.", "depends": "Switches: configured", "report": "12 Installation"}, "B10": {"device": "DC1", "title": "Build OUs, IGDLA groups and users", "details": "• OU structure mirroring the org plan: Firma4 > Direktion, Salg, Indkøb, Admin, Personale, Økonomi, IT, Produktion (> Produktion, Lager, Reparation); own OUs for computers and groups.\n• IGDLA: global groups per department/role, domain local groups per folder right, global groups inside the domain local groups.\n• All employees: login = initials, password P@ssw0rd, home folder H:, roaming profile path.\n• Make the user table (name, department, ID, password) and print it.\n• Draw the OU structure for the report.", "depends": "DC1: domain; DC2: folder structure (for home folders)", "report": "10 OU struktur · 14 Ny medarbejder"}, "B11": {"device": "DC1", "title": "Password delegation and personaleforening", "details": "• Gunnar Jensen (superbruger) can reset passwords for the Produktion staff, but not for Line Kold (produktionschef): Delegation of Control on the right OU. Document the solution.\n• Personaleforening: 10 members can read, a board of at least 5 of them can write.", "depends": "DC1: users and groups", "report": "15 Dokumentation"}, "B12": {"device": "DC2", "title": "DHCP: scopes and reservations", "details": "• Install and authorize DHCP; scopes for the client VLANs with router, DNS and domain options (R2's ip helper-address points here).\n• Reservations by MAC for the printer and NAS.", "depends": "DC2: promoted to DC; Printer + NAS: on DHCP", "report": "12 Installation"}, "B13": {"device": "DC2", "title": "File server: folders, rights and quotas", "details": "• Folder structure on D:: Brugere (hidden), department folders, Manualer, Programmer (with subfolders incl. antivirus), AdminOpgaver, Personalesager (hidden), Værkførere, Ledelse, Bestyrelsesmøder, Repsedler, SalgIndkøb, Elever, Personaleforening, profiles, wallpapers, software.\n• Share and NTFS rights through the domain local groups, following the Betingelser list.\n• 500 MB FSRM quota on home folders.\n• Draw the folder structure and make the table of drives, folders and rights.", "depends": "DC1: IGDLA groups", "report": "8 Mappestruktur · 9 Drev struktur"}, "B14": {"device": "Klient10 + Klient20", "title": "Join the clients to the domain and install antivirus", "details": "• Join both to gruppe4.datamek.dk and move them to the right OU. Note the steps for the report.\n• Install antivirus on both.", "depends": "DC2: DHCP; clients: installed", "report": "13 Klientmaskine"}, "B15": {"device": "DC2", "title": "Print server, intranet and software share", "details": "• Print server: driver, shared printer, rights for all users.\n• IIS intranet page; Ulla Hansen (informationsmedarbejder) can edit its content; DNS name for the site.\n• Share with an MSI of your choice for software deployment.", "depends": "DC2: DHCP reservations; file server", "report": "12 Installation"}, "B16": {"device": "DC1 (GPO)", "title": "GPOs: lock down the users", "details": "• Remove Run for everyone except IT.\n• Block CMD and PowerShell for everyone except IT.\n• Intranet as fixed browser start page that users cannot change.", "depends": "DC1: groups; DC2: intranet", "report": "12 Installation"}, "B17": {"device": "DC1 (GPO)", "title": "GPOs: wallpapers, drives and profiles", "details": "• Own wallpaper per department, stored on the file server.\n• Map drives by group: H: home, J: department, G: Manualer, L: Ledelse, V: Værkførere, R: Repsedler, S:/I: SalgIndkøb, free letters for AdminOpgaver, Personalesager, Bestyrelsesmøder, Elever, Personaleforening.\n• Limit roaming profiles to 200 MB.", "depends": "DC2: file server", "report": "9 Drev struktur · 12 Installation"}, "B18": {"device": "DC1 (GPO)", "title": "GPOs: printer, software and remote admin", "details": "• Deploy the printer to all users.\n• Deploy the MSI from the file server.\n• Allow remote administration of the servers from the clients (RDP/WinRM, firewall rules, RSAT).", "depends": "DC2: print server and software share", "report": "12 Installation"}, "B19": {"device": "DC1 + DC2 + NAS", "title": "Set up backup to the NAS", "details": "• Back up the most important data to the NAS (Windows Server Backup or third-party).\n• Describe the backup routines and justify the group's choice in the report.", "depends": "NAS: backup share", "report": "15 Dokumentation"}, "B20": {"device": "All devices", "title": "Test everything", "details": "• Webserver4 reachable from the external net through the port forward.\n• Log in as users from different departments on both clients: roaming profile, drives, wallpaper, Run/CMD blocked for non-IT, intranet start page, printer, deployed software (gpresult /r).\n• Guest PC: internet and webserver work, VLAN 10/20/30/99 blocked.\n• Every keyboard is set to Danish.", "depends": "All build tasks", "report": "15 Dokumentation"}, "B21": {"device": "Routers + switches", "title": "Collect configs and outputs for bilag", "details": "• show run, show ip int brief, show vlan, ping/traceroute tests.\n• Save the full configs and key outputs for the report's bilag.", "depends": "Test everything", "report": "11 Routere/Switch"}, "R01": {"device": "Report", "title": "Template, front page and contents", "details": "• Header: education and school period. Footer: page number and page count. Margins left 2.5, right 2; line spacing 1.5; Times New Roman 12.\n• Under every main heading: who implemented, wrote and tested that part.\n• Front page (no header/footer): title, date, class, education, school period, group number, names with signatures, group photo.\n• Table of contents generated automatically, at least 2 levels.", "depends": "", "report": "1 Layout · 2 Forside · 3 Indhold"}, "R02": {"device": "Report", "title": "Forord, tidsplan and drawings", "details": "• Forord: a short description of the project for an overview.\n• Tidsplan in table form (use Copy time plan on this board).\n• Topology drawing with IP numbers, client and server types, and hostnames.\n• Organisation plan extended with who works in each department.", "depends": "", "report": "4 Forord · 5 Tidsplan · 6 Topologi · 7 Organisation"}, "R03": {"device": "Report", "title": "Folder, drive and OU sections", "details": "• Drawing of the folder structure.\n• Table of drives with their folders and rights.\n• Drawing of the OU structure.", "depends": "File server and OUs: done", "report": "8 Mappestruktur · 9 Drev struktur · 10 OU struktur"}, "R04": {"device": "Report", "title": "Router and switch section", "details": "• Router configs with a comment on each line; the VLAN part of the switch configs.\n• Commands to save and show the config, show interface state, test routing, and other relevant ones.\n• Key outputs and full configs as bilag.", "depends": "Configs and outputs collected", "report": "11 Routere/Switch"}, "R05": {"device": "Report", "title": "Installation and server sections", "details": "• Windows Server and AD/DNS installation, in structured form.\n• For DC1, DC2 and Webserver4: name and full description, installation and configuration incl. group policies, and a test description (tools to check each server).", "depends": "", "report": "12 Installation"}, "R06": {"device": "Report", "title": "Client, new employee and other documentation", "details": "• How the Windows client becomes part of the domain.\n• Routine for hiring a new employee, in bullet points with an example.\n• Other documentation the assignment asks for: backup routines and the group's choice, intranet, Gunnar Jensen's password reset, personaleforening, user table, group policies.", "depends": "", "report": "13 Klientmaskine · 14 Ny medarbejder · 15 Dokumentation"}, "R07": {"device": "Report", "title": "Conclusion and literature list", "details": "• Conclusion: problems in the setup, ideas to solve them, and how the concept could be improved.\n• Literature list: the materials used to solve the project.", "depends": "", "report": "16 Konklusion · 17 Litteraturliste"}, "R08": {"device": "Report", "title": "Finish protokol, proofread and hand in", "details": "• Protokol (dagbog) finished and attached as bilag.\n• Sections in exactly the required order; no \"man\", \"vi\" or \"jeg\"; at most 80 pages plus bilag; changes from default settings documented.\n• Hand in by Sun 13/12 at 11:00 with all bilag attached.", "depends": "All report sections", "report": "18 Protokol · Projektaflevering"}, "R09": {"device": "Each member", "title": "Write your own afslutning", "details": "Personal evaluation and ideas to improve the project. Each member writes their own and hands it to the teacher.", "depends": "", "report": "Afslutning"}};
 // IDs of the earlier 75-task plan, replaced by the plan above
 const OLD_IDS = new Set([...['P01','P02','P03','P04'],...Array.from({length:50},(_,i)=>'T'+String(i+1).padStart(2,'0')),...Array.from({length:21},(_,i)=>'R'+String(i+1).padStart(2,'0'))]);
 
-const DAYS=['No day','Day 1 · Mon 30/11','Day 2 · Tue 1/12','Day 3 · Wed 2/12','Day 4 · Thu 3/12','Day 5 · Fri 4/12','Day 6 · Mon 7/12','Day 7 · Tue 8/12','Day 8 · Wed 9/12','Day 9 · Thu 10/12','Day 10 · Fri 11/12'];
+const DAYS=['Ingen dag','Dag 1 · man 30/11','Dag 2 · tir 1/12','Dag 3 · ons 2/12','Dag 4 · tor 3/12','Dag 5 · fre 4/12','Dag 6 · man 7/12','Dag 7 · tir 8/12','Dag 8 · ons 9/12','Dag 9 · tor 10/12','Dag 10 · fre 11/12'];
 const MAXDAY=DAYS.length-1;
 let planWeek=new Date()>=new Date(2026,11,6)?2:1;
-const ST=[['todo','To do','var(--todo)'],['doing','In progress','var(--doing)'],['test','Testing','var(--test)'],['done','Done','var(--done)']];
+const ST=[['todo','Skal laves','var(--todo)'],['doing','I gang','var(--doing)'],['test','Test','var(--test)'],['done','Færdig','var(--done)']];
 const STK=ST.map(s=>s[0]);
 const COLORS=['#1240e0','#d1495b','#178a4c','#c77d00','#7b3fe4','#0f8b8d','#c2410c','#be185d'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -310,7 +312,7 @@ function visible(t){
 function renderTop(){
   const n=tasks.length,c={};STK.forEach(k=>c[k]=tasks.filter(t=>stOf(t)===k).length);
   $('pDone').textContent=c.done;
-  $('pOf').textContent=`of ${n} task${n===1?'':'s'} done`;
+  $('pOf').textContent=`af ${n} opgave${n===1?'':'r'} færdig${n===1?'':'e'}`;
   $('pBar').innerHTML=n?ST.map(([k,,col])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':col}"></i>`).join(''):'';
   $('pLeg').innerHTML=ST.map(([k,l,col])=>`<em style="--c:${k==='todo'?'rgba(255,255,255,.5)':col}">${l} ${c[k]}</em>`).join('');
 }
@@ -318,23 +320,23 @@ function renderTop(){
 function renderTeam(){
   $('members').innerHTML=members.map(m=>{
     const mine=tasks.filter(t=>t.owner===m._id),d=mine.filter(t=>stOf(t)==='done').length;
-    return `<span class="mem${fWho===m._id?' on':''}"><button class="pick" type="button" data-who="${esc(m._id)}" title="Show only ${esc(m.name)}'s tasks">${avatar(m)}<span>${esc(m.name)}</span><small>${d}/${mine.length}</small></button><button class="x" type="button" data-rm="${esc(m._id)}" aria-label="Remove ${esc(m.name)}">×</button></span>`;
-  }).join('')||'<span class="note">No team members yet. Add everyone in the group, then assign tasks.</span>';
-  const opts=[['all','Everyone'],['none','Unassigned'],...members.map(m=>[m._id,m.name])];
+    return `<span class="mem${fWho===m._id?' on':''}"><button class="pick" type="button" data-who="${esc(m._id)}" title="Vis kun ${esc(m.name)}s opgaver">${avatar(m)}<span>${esc(m.name)}</span><small>${d}/${mine.length}</small></button><button class="x" type="button" data-rm="${esc(m._id)}" aria-label="Fjern ${esc(m.name)}">×</button></span>`;
+  }).join('')||'<span class="note">Ingen gruppemedlemmer endnu. Tilføj alle i gruppen, og fordel så opgaverne.</span>';
+  const opts=[['all','Alle'],['none','Ikke tildelt'],...members.map(m=>[m._id,m.name])];
   if(!opts.some(o=>o[0]===fWho))fWho='all';
   $('fWho').innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}"${v===fWho?' selected':''}>${esc(l)}</option>`).join('');
 }
 
 function cardHTML(t){
   const m=memberOf(t.owner),d=dayN(t);
-  return `<button class="card" type="button" draggable="true" data-id="${esc(t._id)}"><span class="meta"><span>${esc(t.code)} · ${esc(t.device)}</span><span class="day d${d}">${d?'Day '+d:'No day'}</span></span><span class="tt">${esc(t.title)}</span>${m?`<span class="own">${avatar(m)}${esc(m.name)}</span>`:'<span class="own none">Unassigned</span>'}</button>`;
+  return `<button class="card" type="button" draggable="true" data-id="${esc(t._id)}"><span class="meta"><span>${esc(t.code)} · ${esc(t.device)}</span><span class="day d${d}">${d?'Dag '+d:'Ingen dag'}</span></span><span class="tt">${esc(t.title)}</span>${m?`<span class="own">${avatar(m)}${esc(m.name)}</span>`:'<span class="own none">Ikke tildelt</span>'}</button>`;
 }
 
 function renderBoard(){
   const vis=tasks.filter(visible).sort(byPlan);
   $('cols').innerHTML=ST.map(([k,l,col])=>{
     const list=vis.filter(t=>stOf(t)===k);
-    return `<section class="col" data-st="${k}" style="--c:${col}"><h2>${l}<span>${list.length}</span></h2>${list.map(cardHTML).join('')||'<div class="empty">Drop a card here</div>'}</section>`;
+    return `<section class="col" data-st="${k}" style="--c:${col}"><h2>${l}<span>${list.length}</span></h2>${list.map(cardHTML).join('')||'<div class="empty">Træk et kort hertil</div>'}</section>`;
   }).join('');
 }
 
@@ -345,14 +347,14 @@ function renderPlan(){
   const days=planWeek===2?[6,7,8,9,10]:[1,2,3,4,5];
   $('wk1').setAttribute('aria-selected',planWeek===1);$('wk2').setAttribute('aria-selected',planWeek===2);
   const wkAll=tasks.filter(t=>days.includes(dayN(t))),wkDone=wkAll.filter(t=>stOf(t)==='done').length;
-  $('wkNote').textContent=`${planWeek===2?'Report writing, Mon 7/12 – Fri 11/12':'Building the network, Mon 30/11 – Fri 4/12'} · ${wkDone}/${wkAll.length} done`;
-  let h='<div class="hd"><h3>Who</h3><small>tasks · done</small></div>';
-  h+=days.map(d=>{const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;return `<div class="hd"><h3>${DAYS[d].split(' · ')[0]}</h3><small>${DAYS[d].split(' · ')[1]} · ${dn}/${all.length} done</small><div class="mini"><i style="width:${all.length?dn/all.length*100:0}%"></i></div></div>`}).join('');
+  $('wkNote').textContent=`${planWeek===2?'Rapportskrivning, man 7/12 – fre 11/12':'Netværket bygges, man 30/11 – fre 4/12'} · ${wkDone}/${wkAll.length} færdige`;
+  let h='<div class="hd"><h3>Hvem</h3><small>opgaver · færdige</small></div>';
+  h+=days.map(d=>{const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;return `<div class="hd"><h3>${DAYS[d].split(' · ')[0]}</h3><small>${DAYS[d].split(' · ')[1]} · ${dn}/${all.length} færdige</small><div class="mini"><i style="width:${all.length?dn/all.length*100:0}%"></i></div></div>`}).join('');
   for(const l of lanes){
     const own=vis.filter(t=>l.id?t.owner===l.id:!(t.owner&&memberOf(t.owner)));
     if(!l.id&&!own.length&&members.length)continue;
     const dn=own.filter(t=>stOf(t)==='done').length;
-    h+=`<div class="lane">${l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.m?esc(l.m.name):'Unassigned'}</b><small>${own.length} · ${dn} done</small></div></div>`;
+    h+=`<div class="lane">${l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.m?esc(l.m.name):'Ikke tildelt'}</b><small>${own.length} · ${dn} færdige</small></div></div>`;
     h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>`<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${esc(t.title)}</span></button>`).join('')}</div>`).join('');
   }
   $('plan').innerHTML=h;
@@ -366,8 +368,10 @@ function render(){
   const old=tasks.filter(t=>OLD_IDS.has(t._id)&&/^[TP]\d\d$/.test(t._id)).length?tasks.filter(t=>OLD_IDS.has(t._id)):[];
   const touched=old.filter(t=>(t.owner&&memberOf(t.owner))||stOf(t)!=='todo').length;
   const nB=SEED.filter(r=>r[0][0]==='B').length,nR=SEED.length-nB;
-  if(ready&&!tasks.length){setState(`<p style="margin:0 0 12px">The board is empty. Load the ${SEED.length} starter tasks (${nB} for the build week, ${nR} for the report week), or add your own with New task.</p><button class="btn" type="button" id="seedBtn">Load the ${SEED.length} starter tasks</button>`,true)}
-  else if(ready&&old.length){setState(`<p style="margin:0 0 12px"><b>Simpler plan available.</b> The ${old.length} detailed starter tasks can be replaced by ${SEED.length} combined ones: one task per server or job per day, with every requirement kept as a checklist in the task's details. Team members and tasks you added yourself are kept.${touched?` <b>${touched} of the old tasks are assigned or started; that progress will not carry over.</b>`:''}</p><button class="btn" type="button" id="migrateBtn">Switch to the ${SEED.length}-task plan</button>`,true)}
+  const enTasks=tasks.filter(t=>SEED_EN[t._id]&&t.title===SEED_EN[t._id].title);
+  if(ready&&!tasks.length){setState(`<p style="margin:0 0 12px">Boardet er tomt. Indlæs de ${SEED.length} startopgaver (${nB} til byggeugen, ${nR} til rapportugen), eller tilføj jeres egne med Ny opgave.</p><button class="btn" type="button" id="seedBtn">Indlæs de ${SEED.length} startopgaver</button>`,true)}
+  else if(ready&&old.length){setState(`<p style="margin:0 0 12px"><b>En enklere plan er klar.</b> De ${old.length} detaljerede startopgaver kan erstattes af ${SEED.length} samlede: én opgave pr. server eller job pr. dag, med alle krav som tjekliste i opgavens detaljer. Gruppemedlemmer og opgaver, I selv har tilføjet, bliver bevaret.${touched?` <b>${touched} af de gamle opgaver er tildelt eller i gang; det følger ikke med over.</b>`:''}</p><button class="btn" type="button" id="migrateBtn">Skift til planen med ${SEED.length} opgaver</button>`,true)}
+  else if(ready&&enTasks.length){setState(`<p style="margin:0 0 12px"><b>Opgaverne er stadig på engelsk.</b> ${enTasks.length} startopgaver kan oversættes til dansk. Ansvarlige, status og dage bliver ikke ændret, og tekst, I selv har rettet, bliver stående.</p><button class="btn" type="button" id="trBtn">Oversæt opgaverne til dansk</button>`,true)}
   else if(ready)$('state').hidden=true;
   $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';
   $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
@@ -381,34 +385,34 @@ function toast(msg,canUndo){
 }
 function fail(e){
   const c=e&&e.code;
-  if(c==='permission-denied')toast('Firebase refused the change. Check the Firestore rules (see the setup notes).');
-  else if(c==='resource-exhausted')toast('The free Firebase limit for today is used up. Try again tomorrow.');
-  else toast('Could not save. Check your connection and try again.');
+  if(c==='permission-denied')toast('Firebase afviste ændringen. Tjek Firestore-reglerne (se opsætningsnoterne).');
+  else if(c==='resource-exhausted')toast('Dagens gratis Firebase-grænse er brugt op. Prøv igen i morgen.');
+  else toast('Kunne ikke gemme. Tjek forbindelsen, og prøv igen.');
 }
 function setSync(t){$('sync').textContent=t}
 
 async function patch(id,fields,canUndo=true){
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
   const prev={};for(const k in fields)prev[k]=t[k]??null;
-  try{await updateDoc(doc(fs,'tasks',id),fields);if(canUndo){undo={id,prev};toast(`${t.code||'Task'} saved`,true)}}
+  try{await updateDoc(doc(fs,'tasks',id),fields);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
 }
-$('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Change undone',false)};
+$('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Ændring fortrudt',false)};
 
 function fillOwners(sel){
-  $('fOwner').innerHTML='<option value="">Unassigned</option>'+members.map(m=>`<option value="${esc(m._id)}"${m._id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
+  $('fOwner').innerHTML='<option value="">Ikke tildelt</option>'+members.map(m=>`<option value="${esc(m._id)}"${m._id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
 }
 function openTask(id){
   if(!fs)return;
   const t=id?tasks.find(x=>x._id===id):null;if(id&&!t)return;
   editing=t?t._id:'new';
-  $('dCode').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`:'New task';
-  $('dTitle').textContent=t?t.title:'New task';
+  $('dCode').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`:'Ny opgave';
+  $('dTitle').textContent=t?t.title:'Ny opgave';
   $('fTitle').value=t?.title||'';$('fDevice').value=t?.device||'';
   $('fDayE').value=String(t?dayN(t):(fDay==='all'?1:fDay));$('fStatus').value=t?stOf(t):'todo';
   fillOwners(t&&memberOf(t.owner)?t.owner:(t?'':(fWho!=='all'&&fWho!=='none'?fWho:'')));
   $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
-  $('dDel').hidden=!t;$('dDel').classList.remove('sure');$('dDel').textContent='Delete task';
+  $('dDel').hidden=!t;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
   $('dlg').showModal();
 }
 $('dSave').onclick=async()=>{
@@ -418,7 +422,7 @@ $('dSave').onclick=async()=>{
   $('dlg').close();
   if(editing==='new'){
     const n=tasks.filter(t=>/^N\d+$/.test(t.code||'')).length+1;
-    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now()});toast('Task added',false)}catch(e){fail(e)}
+    try{await addDoc(collection(fs,'tasks'),{...v,code:'N'+String(n).padStart(2,'0'),created:Date.now()});toast('Opgave tilføjet',false)}catch(e){fail(e)}
   }else{
     const t=tasks.find(x=>x._id===editing);if(!t)return;
     const ch={};for(const k in v)if((t[k]??(k==='owner'?null:''))!==v[k])ch[k]=v[k];
@@ -427,33 +431,48 @@ $('dSave').onclick=async()=>{
 };
 $('dDel').onclick=async()=>{
   const b=$('dDel');
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Click again to delete';return}
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at slette';return}
   const id=editing;$('dlg').close();
-  try{await deleteDoc(doc(fs,'tasks',id));toast('Task deleted',false)}catch(e){fail(e)}
+  try{await deleteDoc(doc(fs,'tasks',id));toast('Opgave slettet',false)}catch(e){fail(e)}
 };
 
 async function seed(btn){
   if(!fs||tasks.length)return;
-  const label=btn.textContent;btn.disabled=true;btn.textContent='Loading…';
+  const label=btn.textContent;btn.disabled=true;btn.textContent='Indlæser…';
   try{
     const b=writeBatch(fs);
     SEED.forEach((r,i)=>b.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:i+1}));
-    await b.commit();toast(`${SEED.length} tasks loaded`,false);
+    await b.commit();toast(`${SEED.length} opgaver indlæst`,false);
   }catch(e){btn.disabled=false;btn.textContent=label;fail(e)}
+}
+async function translateTasks(btn){
+  if(!fs)return;
+  const da=Object.fromEntries(SEED.map(r=>[r[0],{device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6]}]));
+  const b=writeBatch(fs);let n=0;
+  for(const t of tasks){
+    const en=SEED_EN[t._id],d=da[t._id];if(!en||!d)continue;
+    const ch={};for(const k in en)if((t[k]??'')===en[k]&&d[k]!==en[k])ch[k]=d[k];
+    if(Object.keys(ch).length){b.update(doc(fs,'tasks',t._id),ch);n++}
+  }
+  if(!n)return;
+  btn.disabled=true;btn.textContent='Oversætter…';
+  try{await b.commit();toast(`${n} opgaver oversat til dansk`,false)}
+  catch(e){btn.disabled=false;btn.textContent='Oversæt opgaverne til dansk';fail(e)}
 }
 async function migrate(btn){
   if(!fs)return;
-  if(!btn.classList.contains('sure')){btn.classList.add('sure','warn');btn.textContent='Click again to replace the old tasks';return}
+  if(!btn.classList.contains('sure')){btn.classList.add('sure','warn');btn.textContent='Klik igen for at erstatte de gamle opgaver';return}
   const old=tasks.filter(t=>OLD_IDS.has(t._id));
-  btn.disabled=true;btn.textContent='Switching…';
+  btn.disabled=true;btn.textContent='Skifter…';
   try{
     const del=writeBatch(fs);old.forEach(t=>del.delete(doc(fs,'tasks',t._id)));await del.commit();
     const add=writeBatch(fs);SEED.forEach((r,i)=>add.set(doc(fs,'tasks',r[0]),{code:r[0],day:r[1],device:r[2],title:r[3],details:r[4],depends:r[5],report:r[6],status:'todo',owner:null,created:i+1}));await add.commit();
-    toast(`Switched to the ${SEED.length}-task plan`,false);
-  }catch(e){btn.disabled=false;btn.classList.remove('sure');btn.textContent=`Switch to the ${SEED.length}-task plan`;fail(e)}
+    toast(`Skiftet til planen med ${SEED.length} opgaver`,false);
+  }catch(e){btn.disabled=false;btn.classList.remove('sure');btn.textContent=`Skift til planen med ${SEED.length} opgaver`;fail(e)}
 }
 document.addEventListener('click',e=>{
   const s=e.target.closest('#seedBtn');if(s){seed(s);return}
+  const tr=e.target.closest('#trBtn');if(tr){translateTasks(tr);return}
   const mg=e.target.closest('#migrateBtn');if(mg){migrate(mg);return}
   const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
   const p=e.target.closest('[data-who]');if(p){fWho=fWho===p.dataset.who?'all':p.dataset.who;render();return}
@@ -462,22 +481,22 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
 });
 async function removeMember(btn){
-  if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Remove?';setTimeout(()=>{btn.classList.remove('sure');btn.textContent='×'},4000);return}
+  if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent='Fjern?';setTimeout(()=>{btn.classList.remove('sure');btn.textContent='×'},4000);return}
   const id=btn.dataset.rm;if(!fs)return;
   try{
     const mine=tasks.filter(t=>t.owner===id);
     const b=writeBatch(fs);mine.forEach(t=>b.update(doc(fs,'tasks',t._id),{owner:null}));b.delete(doc(fs,'members',id));
-    await b.commit();toast('Team member removed; their tasks are now unassigned',false);
+    await b.commit();toast('Gruppemedlem fjernet; deres opgaver er nu ikke tildelt',false);
   }catch(e){fail(e)}
 }
 $('addForm').onsubmit=async e=>{
   e.preventDefault();const name=$('mName').value.trim().slice(0,40);if(!name)return;
-  if(!fs){toast('Add your Firebase config first (see the setup notes).');return}
+  if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}
   const used=members.map(m=>m.color);const color=COLORS.find(c=>!used.includes(c))||COLORS[members.length%COLORS.length];
   $('mName').value='';
   try{await addDoc(collection(fs,'members'),{name,color,created:Date.now()})}catch(err){$('mName').value=name;fail(err)}
 };
-$('newTask').onclick=()=>{if(!fs){toast('Add your Firebase config first (see the setup notes).');return}openTask(null)};
+$('newTask').onclick=()=>{if(!fs){toast('Indsæt først Firebase-konfigurationen (se opsætningsnoterne).');return}openTask(null)};
 $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
 $('fDay').onchange=e=>{fDay=e.target.value;if(fDay!=='all')planWeek=Number(fDay)>5?2:1;render()};
 $('fWho').onchange=e=>{fWho=e.target.value;render()};
@@ -489,10 +508,10 @@ document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
 
 $('copyPlan').onclick=async()=>{
-  const rows=[['Day','ID','Task','Device','Assigned to','Status']];
-  for(const t of [...tasks].sort(byPlan))rows.push([DAYS[dayN(t)],t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||'Unassigned',ST[STK.indexOf(stOf(t))][1]]);
-  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Time plan copied. Paste it into Word or Excel.',false)}
-  catch(_){toast('Copy was blocked by the browser. Select the grid and copy it by hand.',false)}
+  const rows=[['Dag','ID','Opgave','Enhed','Ansvarlig','Status']];
+  for(const t of [...tasks].sort(byPlan))rows.push([DAYS[dayN(t)],t.code||'',t.title||'',t.device||'',memberOf(t.owner)?.name||'Ikke tildelt',ST[STK.indexOf(stOf(t))][1]]);
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Tidsplanen er kopieret. Indsæt den i Word eller Excel.',false)}
+  catch(_){toast('Browseren blokerede kopieringen. Markér skemaet, og kopiér det manuelt.',false)}
 };
 
 function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';render()}
@@ -502,13 +521,13 @@ route();
 let auth=null,unsubs=[],timer=null;
 function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];clearTimeout(timer);tasks=[];members=[];loadedT=false;loadedM=false;failed=false}
 function startData(){
-  setSync('Connecting…');
-  timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('The board data cannot be reached yet. It will appear by itself once the connection is back.')}},10000);
-  const onErr=e=>{clearTimeout(timer);failed=true;setSync('Not connected');setState(e&&e.code==='permission-denied'?'Firebase refused access. Check that BOARD_EMAIL in index.html matches the group account, and that the Firestore rules from the setup notes are published.':'The board could not load. Reload the page to try again.');render()};
+  setSync('Forbinder…');
+  timer=setTimeout(()=>{if(!(loadedT&&loadedM)){setSync('Offline');setState('Boardets data kan ikke nås endnu. De dukker op af sig selv, når forbindelsen er tilbage.')}},10000);
+  const onErr=e=>{clearTimeout(timer);failed=true;setSync('Ikke forbundet');setState(e&&e.code==='permission-denied'?'Firebase nægtede adgang. Tjek, at BOARD_EMAIL i index.html passer med gruppens konto, og at Firestore-reglerne fra opsætningsnoterne er publiceret.':'Boardet kunne ikke indlæses. Genindlæs siden for at prøve igen.');render()};
   unsubs.push(onSnapshot(collection(fs,'tasks'),{includeMetadataChanges:true},s=>{
     tasks=s.docs.map(x=>({...x.data(),_id:x.id}));
     if(!s.metadata.fromCache)loadedT=true;else if(s.size)loadedT=true;
-    setSync(s.metadata.hasPendingWrites?'Saving…':s.metadata.fromCache?'Offline, will sync':'Synced');
+    setSync(s.metadata.hasPendingWrites?'Gemmer…':s.metadata.fromCache?'Offline, synkroniserer senere':'Synkroniseret');
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
@@ -518,25 +537,25 @@ function startData(){
 }
 function lock(on){
   document.body.classList.toggle('locked',on);$('login').hidden=!on;$('logout').hidden=on;
-  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('members').innerHTML='';setSync('Locked');setTimeout(()=>$('lPw').focus(),50)}
+  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
   e.preventDefault();if(!auth)return;
   const pw=$('lPw').value;if(!pw)return;
   $('lBtn').disabled=true;$('lErr').textContent='';
   try{await signInWithEmailAndPassword(auth,BOARD_EMAIL,pw);$('lPw').value=''}
-  catch(err){const c=err&&err.code||'';$('lErr').textContent=c==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':c==='auth/network-request-failed'?'No connection. Check the internet and try again.':(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')?'Wrong password.':'Could not log in. Try again.'}
+  catch(err){const c=err&&err.code||'';$('lErr').textContent=c==='auth/too-many-requests'?'For mange forsøg. Vent et minut, og prøv igen.':c==='auth/network-request-failed'?'Ingen forbindelse. Tjek internettet, og prøv igen.':(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')?'Forkert password.':'Kunne ikke logge ind. Prøv igen.'}
   finally{$('lBtn').disabled=false}
 };
 $('logout').onclick=async()=>{if(auth){try{await signOut(auth)}catch(_){}}};
 function start(){
   if(String(firebaseConfig.apiKey).startsWith('PASTE')||String(BOARD_EMAIL).startsWith('PASTE')){
-    setSync('Not connected');
-    setState('<b>Almost there.</b> Open <code>index.html</code>, find <code>STEP 1</code> and <code>STEP 2</code> near the top of the script, and paste your <code>firebaseConfig</code> and the group account\'s email. Then upload the file to GitHub again.',true);
+    setSync('Ikke forbundet');
+    setState('<b>Næsten klar.</b> Åbn <code>index.html</code>, find <code>STEP 1</code> og <code>STEP 2</code> øverst i scriptet, og indsæt jeres <code>firebaseConfig</code> og gruppekontoens email. Upload derefter filen til GitHub igen.',true);
     return;
   }
-  try{const app=initializeApp(firebaseConfig);fs=getFirestore(app);auth=getAuth(app);$('lUser').value=BOARD_EMAIL}catch(e){setSync('Not connected');setState('The Firebase config could not be read. Copy it again from the Firebase console.');return}
-  setSync('Connecting…');
+  try{const app=initializeApp(firebaseConfig);fs=getFirestore(app);auth=getAuth(app);$('lUser').value=BOARD_EMAIL}catch(e){setSync('Ikke forbundet');setState('Firebase-konfigurationen kunne ikke læses. Kopiér den igen fra Firebase-konsollen.');return}
+  setSync('Forbinder…');
   onAuthStateChanged(auth,u=>{
     stopData();
     if(u){lock(false);render();startData()}else{lock(true)}
