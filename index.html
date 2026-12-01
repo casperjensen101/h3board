@@ -222,6 +222,9 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .dmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:4px 0 6px}
 .df:has(.ddel[open]){flex-wrap:wrap}
 @media(max-width:600px){.df{gap:8px}.df .btn{padding:0 14px}.ddel summary{padding-right:0;white-space:nowrap}.dlong{display:none}}
+.nmore{border:0;background:none;padding:2px 0 10px;font:600 13px Inter,sans-serif;color:var(--cobi);cursor:pointer}
+.nmore:hover{text-decoration:underline}
+.nmore:focus-visible{outline:2px solid var(--cobi);outline-offset:2px;border-radius:3px}
 .nopen{min-height:36px;height:36px;padding:0 14px;font-size:14px}
 .db textarea{min-height:96px;resize:vertical;line-height:1.45}
 .df{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:12px 20px 14px;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:2}
@@ -604,7 +607,7 @@ dialog.drawer[open]{display:flex}
       </div>
     </section>
     <div class="df">
-      <details class="ddel" id="dDelBox"><summary>Flere<span class="dlong"> handlinger</span></summary><button class="btn warn" type="button" id="dDel">Slet opgave</button></details>
+      <details class="ddel" id="dDelBox"><summary>Flere<span class="dlong">&nbsp;handlinger</span></summary><button class="btn warn" type="button" id="dDel">Slet opgave</button></details>
       <span class="sp"></span>
       <button class="btn ghost" value="cancel">Annuller</button>
       <button class="btn" type="button" id="dSave">Gem</button>
@@ -1197,7 +1200,7 @@ function openTask(id){
   fillOwners(t?(ownerOK(t.owner)?t.owner:''):(fWho!=='all'&&fWho!=='none'?fWho:''));
   $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
   $('dDelBox').hidden=!t;$('dDelBox').open=false;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
-  nEdit=null;nDelArm=null;$('dnText').value='';{const r=document.querySelector('input[name=dnKind][value=prog]');if(r)r.checked=true}showNoteComp(false);renderTaskNotes();
+  nEdit=null;nDelArm=null;dNotesAll=false;$('dnText').value='';{const r=document.querySelector('input[name=dnKind][value=prog]');if(r)r.checked=true}showNoteComp(false);renderTaskNotes();
   $('dMore').open=false;moreSum();
   $('dlg').showModal();
 }
@@ -1224,7 +1227,7 @@ const nkOf=n=>NK[Math.max(0,NKK.indexOf(n&&n.kind))];
 const NWORD={prog:'et fremskridt',prob:'et problem',dec:'en beslutning'};
 const oneLine=t=>String(t||'').replace(/\s+/g,' ').trim();
 const todayIdx=()=>{const i=DATES.indexOf(localKey(new Date()));return i>0?i:0};
-let notesArr=[],prevNotes=null,nEdit=null,nDelArm=null,nDaySel=null,nPin=null;
+let notesArr=[],prevNotes=null,nEdit=null,nDelArm=null,nDaySel=null,nPin=null,dNotesAll=false;
 const notesOfTask=id=>notesArr.filter(n=>n.taskId===id).sort((a,b)=>(b.at||0)-(a.at||0));
 function noteBadge(t){
   const list=notesArr.filter(n=>n.taskId===t._id);if(!list.length)return '';
@@ -1255,7 +1258,8 @@ function renderTaskNotes(){
   const id=editing&&editing!=='new'?editing:null;box.hidden=!id;if(!id)return;
   const list=notesOfTask(id),open=list.filter(n=>n.kind==='prob'&&!n.solved).length;
   $('dNCount').textContent=list.length?`${list.length}${open?` · ${open} uløst${open>1?'e':''}`:''}`:'';
-  $('dNList').innerHTML=list.length?list.map(n=>noteHTML(n,false)).join(''):'<li class="nempty">Ingen noter endnu. Skriv, hvad der virkede, hvad der gik galt, og hvad I besluttede.</li>';
+  const shown=dNotesAll||list.length<2?list:list.filter((n,i)=>i===0||(nEdit&&nEdit.id===n._id));
+  $('dNList').innerHTML=list.length?shown.map(n=>noteHTML(n,false)).join('')+(shown.length<list.length?`<li><button class="nmore" type="button" id="dnMore">Vis ${list.length-shown.length} ${list.length-shown.length>1?'ældre noter':'ældre note'}</button></li>`:dNotesAll&&list.length>1?`<li><button class="nmore" type="button" id="dnMore">Vis kun den nyeste</button></li>`:''):'<li class="nempty">Ingen noter endnu. Skriv, hvad der virkede, hvad der gik galt, og hvad I besluttede.</li>';
 }
 function noteDayOpts(){
   const cnt={};notesArr.forEach(n=>{cnt[n.day]=(cnt[n.day]||0)+1});
@@ -1311,6 +1315,7 @@ $('nComp').onsubmit=async e=>{
 };
 function showNoteComp(on){$('dnComp').hidden=!on;$('dnOpen').hidden=on;if(on)setTimeout(()=>$('dnText').focus(),0)}
 $('dnOpen').onclick=()=>showNoteComp(true);
+$('dNList').addEventListener('click',e=>{if(e.target.closest('#dnMore')){dNotesAll=!dNotesAll;renderTaskNotes()}});
 $('dnCancel').onclick=()=>{$('dnText').value='';showNoteComp(false);$('dnOpen').focus()};
 function moreSum(){const a=$('fDepends').value.trim(),r=$('fReport').value.trim();$('dMoreSum').textContent=[a&&'afhænger af '+a,r].filter(Boolean).join(' · ')}
 ['fDepends','fReport'].forEach(id=>$(id).addEventListener('input',moreSum));
