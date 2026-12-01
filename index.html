@@ -146,6 +146,9 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .ghead .track{height:36px}
 .ghead .gl{background:var(--zone)}
 .hl{position:absolute;top:0;bottom:0;border-left:1px solid var(--line)}
+.past{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--mute) 7%,transparent);pointer-events:none}
+.nowl{position:absolute;top:0;bottom:0;border-left:2px solid #d1495b;margin-left:-1px;z-index:3;pointer-events:none}
+.nowt{position:absolute;top:6px;transform:translateX(-50%);z-index:4;background:#d1495b;color:#fff;font-size:12px;font-weight:600;line-height:1;padding:4px 6px;border-radius:999px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 .tick.end{left:auto;right:0;transform:translateX(-6px)}
 .tick{position:absolute;top:9px;font-size:13px;color:var(--mute);transform:translateX(5px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .gbar{position:absolute;height:38px;border-radius:7px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));padding:2px 14px 2px 8px;font-size:13px;line-height:1.3;text-align:left;overflow:hidden;cursor:grab;touch-action:none;color:var(--ink);z-index:1}
@@ -803,8 +806,25 @@ function renderBoard(){
   }).join('');
 }
 
+// Current time line in the hour view (only on today's date, within working hours)
+const localKey=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+function nowIn(d,H){if(DATES[d]!==localKey(new Date()))return null;const n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;return m>=H.s&&m<=H.e?m:null}
+function tickNow(){
+  if(drag||!document.querySelector('#plan .track'))return;
+  const H=hrsOf(planDay),m=nowIn(planDay,H),has=!!document.querySelector('#plan .nowl');
+  if((m!=null)!==has){renderPlan();return}
+  if(m==null)return;
+  const p=(m-H.s)/(H.e-H.s)*100;
+  document.querySelectorAll('#plan .nowl,#plan .nowt').forEach(el=>el.style.left=p+'%');
+  document.querySelectorAll('#plan .past').forEach(el=>el.style.width=p+'%');
+  const t=document.querySelector('#plan .nowt');if(t)t.textContent=hm(Math.floor(m));
+  nowTicks();
+}
+setInterval(tickNow,30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tickNow()});
 function renderPlanHours(){
   const d=planDay,H=hrsOf(d),span=H.e-H.s,pct=m=>(m-H.s)/span*100;
+  const nowM=nowIn(d,H),nowL=nowM==null?'':`<i class="past" style="width:${pct(nowM)}%"></i><i class="nowl" style="left:${pct(nowM)}%"></i>`;
   {const all=tasks.filter(t=>dayN(t)===d),dn=all.filter(t=>stOf(t)==='done').length;
    if(document.activeElement!==$('dSel'))$('dSel').value=String(d);
    $('dPrev').disabled=d<=1;$('dNext').disabled=d>=10;
@@ -819,9 +839,9 @@ function renderPlanHours(){
   const stc=t=>ST[STK.indexOf(stOf(t))][2];
   $('tray').innerHTML=loose.length?`<h4>Uden tidspunkt (${loose.length})</h4><div class="chips">${loose.map(t=>{const m=memberOf(t.owner),s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${stc(t)}"><b>${esc(t.code)}</b><span>${esc(t.title)}${m?' · '+esc(m.name):t.owner==='*'?' · Alle':''}${s!=null?' · '+hm(s)+' er uden for arbejdstiden':''}</span></button>`}).join('')}</div>`:`<p>${dayTasks.length?'Alle dagens opgaver har et tidspunkt.':'Ingen opgaver på denne dag.'}</p>`;
   const first=Math.ceil(H.s/60)*60,ticks=[];for(let m=first;m<=H.e;m+=60)ticks.push(m);
-  const lines=ticks.filter(m=>m>H.s&&m<H.e).map(m=>`<i class="hl" style="left:${pct(m)}%"></i>`).join('');
+  const lines=ticks.filter(m=>m>H.s&&m<H.e).map(m=>`<i class="hl" style="left:${pct(m)}%"></i>`).join('')+nowL;
   const labs=[];if(H.s%60)labs.push(H.s);ticks.forEach(m=>{if(m<H.e&&H.e-m>=45&&(!labs.length||m-labs[labs.length-1]>=45))labs.push(m)});
-  let h=`<div class="grow ghead"><div class="gl"><b>Hvem</b></div><div class="track">${lines}${labs.map(m=>`<span class="tick" style="left:${pct(m)}%">${hm(m)}</span>`).join('')}<span class="tick end">${hm(H.e)}</span></div></div>`;
+  let h=`<div class="grow ghead"><div class="gl"><b>Hvem</b></div><div class="track">${lines}${labs.map(m=>`<span class="tick" style="left:${pct(m)}%">${hm(m)}</span>`).join('')}<span class="tick end">${hm(H.e)}</span>${nowM==null?'':`<span class="nowt" style="left:${pct(nowM)}%" title="Klokken er nu">${hm(Math.floor(nowM))}</span>`}</div></div>`;
   const shared=dayTasks.filter(t=>inDay(t)&&t.owner==='*');
   const union=list=>{const iv=list.map(t=>[Math.max(startOf(t),H.s),Math.min(startOf(t)+durOf(t),H.e)]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]);let tot=0,cs=-1,ce=-1;for(const[a,b]of iv){if(a>ce){if(ce>cs)tot+=ce-cs;cs=a;ce=b}else ce=Math.max(ce,b)}if(ce>cs)tot+=ce-cs;return tot};
   let lanes=[{id:'*',all:true},...members.map(m=>({id:m._id,m})),{id:null,m:null}];
@@ -837,7 +857,13 @@ function renderPlanHours(){
     h+=`<div class="grow"><div class="gl">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small class="${used>span?'over':''}"${l.m&&shared.length?' title="Inkl. fælles opgaver"':''}>${fmtH(used)} af ${fmtH(span)}</small></div></div><div class="track" style="height:${ht}px">${lines}${place.map(([t,s,e,r])=>{const a=pct(Math.max(s,H.s)),b=pct(Math.min(e,H.e));return `<button class="gbar${stOf(t)==='done'?' done':''}" type="button" data-bar="${esc(t._id)}" style="left:${a}%;width:${b-a}%;top:${4+r*44}px;--c:${stc(t)}" title="${esc(t.code)} ${esc(t.title)}, ${hm(s)}–${hm(e)}"><span class="bt"><b>${esc(t.code)}</b> ${esc(t.title)}</span><span class="bm">${hm(s)}–${hm(e)}</span><span class="rs" data-rs="1"></span></button>`}).join('')}</div></div>`;
   }
   $('plan').innerHTML=h;
+  nowTicks();
+  // On a narrow screen, scroll today's timeline so the current time is in view (once per day shown)
+  if(nowM!=null&&nowScrolled!==DATES[d]){nowScrolled=DATES[d];const sc=$('plan').parentElement,ln=$('plan').querySelector('.track .nowl');
+    if(ln&&sc.scrollWidth>sc.clientWidth+4){const x=ln.getBoundingClientRect().left-sc.getBoundingClientRect().left+sc.scrollLeft;if(x>sc.scrollLeft+sc.clientWidth-40||x<sc.scrollLeft+180)sc.scrollLeft=Math.max(0,x-sc.clientWidth/2)}}
 }
+let nowScrolled=null;
+function nowTicks(){const pill=document.querySelector('#plan .nowt'),ticks=document.querySelectorAll('#plan .ghead .tick');ticks.forEach(el=>el.style.visibility='');if(!pill)return;const p=pill.getBoundingClientRect();ticks.forEach(el=>{const r=el.getBoundingClientRect();if(r.right>p.left-4&&r.left<p.right+4)el.style.visibility='hidden'})}
 
 function renderPlanDays(){
   const days=planWeek===2?[6,7,8,9,10]:[1,2,3,4,5];
