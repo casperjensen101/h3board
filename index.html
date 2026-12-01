@@ -321,6 +321,9 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .nbar label{font-size:13px;font-weight:600;color:var(--mute)}
 .nbar .nhint{margin:0 0 0 auto}
 .nctop{padding:12px 20px 14px;border-bottom:1px solid var(--line)}
+.nprompt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,#178a4c 10%,var(--card));border:1px solid color-mix(in srgb,#178a4c 35%,var(--line));font-size:14px;line-height:1.4}
+.nprompt span{flex:1}
+.nprompt .nact{flex:none;padding:0}
 .nscroll{overflow-y:auto;flex:1;padding:12px 20px 24px}
 .nsec{font-size:13px;font-weight:700;color:var(--mute);margin:8px 0 8px}
 .nsec span{font-weight:500}
@@ -642,6 +645,7 @@ dialog.drawer[open]{display:flex}
   <div class="dh"><div><small>Fremskridt, problemer og beslutninger</small><h2 id="nT">Noter</h2></div><button class="x" type="button" id="nX" aria-label="Luk">×</button></div>
   <div class="nbar"><label for="nDay">Dag</label><select class="nsel" id="nDay"></select><span class="nhint" id="nCount"></span></div>
   <form class="ncomp nctop" id="nComp">
+    <div class="nprompt" id="nPrompt" hidden><span id="nPromptTx"></span><button class="nact" type="button" id="nSkip">Spring over</button></div>
     <div class="nkinds" role="radiogroup" aria-label="Type af note"><label class="nk" style="--c:#178a4c"><input type="radio" name="nKind" value="prog" checked><span>Fremskridt</span></label><label class="nk" style="--c:#d1495b"><input type="radio" name="nKind" value="prob"><span>Problem</span></label><label class="nk" style="--c:#7b3fe4"><input type="radio" name="nKind" value="dec"><span>Beslutning</span></label></div>
     <textarea class="nta" id="nText" maxlength="2000" aria-label="Ny note" placeholder="Hvad virkede, hvad gik galt, eller hvad besluttede I? Skriv fejlbeskeder og kommandoer præcist."></textarea>
     <div class="nrow"><select class="nsel" id="nTask" aria-label="Hører til opgave"></select><button class="btn" type="submit" id="nAdd">Tilføj note</button></div>
@@ -1158,7 +1162,7 @@ function confetti(){
 async function patch(id,fields,canUndo=true){
   if(!canEdit())return;
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
-  if(canUndo&&fields.status==='done'&&stOf(t)!=='done')confetti();
+  if(canUndo&&fields.status==='done'&&stOf(t)!=='done'){confetti();setTimeout(()=>promptDoneNote(id),900)}
   const prev={};for(const k in fields)prev[k]=t[k]??null;
   try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});logEvent((canUndo?'':'fortrød: ')+describe(t,{...t,...fields}),id,t.code);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
@@ -1206,7 +1210,7 @@ const nkOf=n=>NK[Math.max(0,NKK.indexOf(n&&n.kind))];
 const NWORD={prog:'et fremskridt',prob:'et problem',dec:'en beslutning'};
 const oneLine=t=>String(t||'').replace(/\s+/g,' ').trim();
 const todayIdx=()=>{const i=DATES.indexOf(localKey(new Date()));return i>0?i:0};
-let notesArr=[],prevNotes=null,nEdit=null,nDelArm=null,nDaySel=null;
+let notesArr=[],prevNotes=null,nEdit=null,nDelArm=null,nDaySel=null,nPin=null;
 const notesOfTask=id=>notesArr.filter(n=>n.taskId===id).sort((a,b)=>(b.at||0)-(a.at||0));
 function noteBadge(t){
   const list=notesArr.filter(n=>n.taskId===t._id);if(!list.length)return '';
@@ -1246,7 +1250,7 @@ function noteDayOpts(){
 function renderNotesDrawer(){
   const d=nDaySel||todayIdx()||planDay;
   const sel=$('nDay');if(document.activeElement!==sel){sel.innerHTML=noteDayOpts();sel.value=String(d)}
-  const ts=$('nTask'),keep=ts.value,list=tasks.filter(t=>dayN(t)===d).sort(byPlan);
+  const ts=$('nTask'),keep=ts.value,list=tasks.filter(t=>dayN(t)===d).sort(byPlan);{const pt=nPin&&tasks.find(x=>x._id===nPin);if(pt&&!list.includes(pt))list.unshift(pt)}
   if(document.activeElement!==ts){ts.innerHTML=`<option value="">Ingen bestemt opgave</option>`+list.map(t=>`<option value="${esc(t._id)}">${esc(t.code||'')} · ${esc(shortTitle(t.title))}</option>`).join('');ts.value=list.some(t=>t._id===keep)?keep:''}
   const day=notesArr.filter(n=>n.day===d);
   const groups=[['Problemer',day.filter(n=>n.kind==='prob').sort((a,b)=>(a.solved?1:0)-(b.solved?1:0)||(b.at||0)-(a.at||0))],['Fremskridt',day.filter(n=>n.kind==='prog').sort((a,b)=>(b.at||0)-(a.at||0))],['Beslutninger',day.filter(n=>n.kind==='dec').sort((a,b)=>(b.at||0)-(a.at||0))]];
@@ -1289,7 +1293,7 @@ $('nComp').onsubmit=async e=>{
   e.preventDefault();const ta=$('nText');if(!ta.value.trim()){ta.focus();return}
   const btn=$('nAdd');btn.disabled=true;
   const ok=await addNote(kindPicked('nKind'),ta.value,nDaySel||todayIdx()||planDay,$('nTask').value||null);
-  btn.disabled=false;if(ok){ta.value='';document.querySelector('input[name=nKind][value=prog]').checked=true;toast('Note tilføjet',false)}
+  btn.disabled=false;if(ok){ta.value='';document.querySelector('input[name=nKind][value=prog]').checked=true;$('nPrompt').hidden=true;toast('Note tilføjet',false)}
 };
 $('dnAdd').onclick=async()=>{
   const ta=$('dnText'),id=editing&&editing!=='new'?editing:null,t=id&&tasks.find(x=>x._id===id);if(!t)return;
@@ -1302,7 +1306,17 @@ $('dnAdd').onclick=async()=>{
 $('nDay').onchange=()=>{nDaySel=Number($('nDay').value)||1;nEdit=null;nDelArm=null;renderNotesDrawer()};
 $('notesBtn').onclick=()=>openNotes();
 $('nX').onclick=()=>$('notesDlg').close();
-$('notesDlg').addEventListener('close',()=>{nEdit=null;nDelArm=null});
+$('notesDlg').addEventListener('close',()=>{nEdit=null;nDelArm=null;nPin=null;$('nPrompt').hidden=true});
+// After you mark a task as done: open Noter with that task picked, as a reminder to document it
+function promptDoneNote(id){
+  const t=tasks.find(x=>x._id===id);if(!t||stOf(t)!=='done')return;
+  if(document.querySelector('dialog[open]')&&!$('notesDlg').open)return;
+  nPin=id;openNotes(dayN(t)||todayIdx()||planDay);
+  $('nTask').value=id;document.querySelector('input[name=nKind][value=prog]').checked=true;
+  $('nPromptTx').innerHTML=`<b>${esc(shortTitle(t.title||t.code))}</b> er færdig. Skriv kort, hvad der blev gjort, og om der var problemer undervejs.`;
+  $('nPrompt').hidden=false;setTimeout(()=>$('nText').focus(),50);
+}
+$('nSkip').onclick=()=>$('notesDlg').close();
 $('dlg').addEventListener('close',()=>{nEdit=null;nDelArm=null});
 const focusNoteForm=()=>setTimeout(()=>{const ta=document.querySelector('dialog[open] .nform textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}},0);
 document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-nf]');if(!f||!nEdit)return;if(f.dataset.nf==='text')nEdit.text=f.value;else if(f.dataset.nf==='sol')nEdit.sol=f.value;else if(f.dataset.nf==='kind'){nEdit.kind=f.value;refreshNotesUI();focusNoteForm()}});
