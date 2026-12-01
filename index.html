@@ -155,6 +155,13 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .gbar:hover{z-index:2;box-shadow:0 0 0 1px var(--c)}
 .gbar .bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gbar .bt b{font-variant-numeric:tabular-nums}
+.dic{display:inline-flex;vertical-align:-1px;margin-right:4px;flex:none}
+.dic.ok{color:#178a4c}.dic.part{color:#c77d00}.dic.none{color:#d1495b}
+.chip .dic{margin-right:4px}
+.chip.done .dic{text-decoration:none}
+.dleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 12px;font-size:12px;color:var(--mute)}
+.dleg span{display:inline-flex;align-items:center;gap:5px}
+.dleg .dic{width:10px;height:10px;border-radius:3px;background:currentColor;margin:0}
 .gbar .bm{display:block;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gbar.done{opacity:.62}
 .gbar.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:3}
@@ -568,6 +575,7 @@ dialog.drawer[open]{display:flex}
     <div class="planfoot">
       <span class="note" id="planHint"></span>
     </div>
+    <p class="dleg" aria-label="Forklaring på note-ikonerne">Noter: <span><i class="dic ok"></i>Fremskridt skrevet</span><span><i class="dic part"></i>Kun problemer eller beslutninger</span><span><i class="dic none"></i>Mangler noter (påbegyndt eller dagen er gået)</span></p>
     <section class="load" id="loadBox" aria-labelledby="loadTtl">
       <div class="lhead">
         <h3 id="loadTtl">Arbejdsfordeling</h3>
@@ -932,7 +940,7 @@ function renderPlanHours(){
   const inDay=t=>{const s=startOf(t);return s!=null&&s<H.e&&s+durOf(t)>H.s};
   const loose=dayTasks.filter(t=>!inDay(t));
   const stc=t=>ST[STK.indexOf(stOf(t))][2];
-  $('tray').innerHTML=loose.length?`<h4>Uden tidspunkt (${loose.length})</h4><div class="chips">${loose.map(t=>{const m=memberOf(t.owner),s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${stc(t)}"><b>${esc(t.code)}</b><span>${esc(t.title)}${m?' · '+esc(m.name):t.owner==='*'?' · Alle':''}${s!=null?' · '+hm(s)+' er uden for arbejdstiden':''}</span></button>`}).join('')}</div>`:`<p>${dayTasks.length?'Alle dagens opgaver har et tidspunkt.':'Ingen opgaver på denne dag.'}</p>`;
+  $('tray').innerHTML=loose.length?`<h4>Uden tidspunkt (${loose.length})</h4><div class="chips">${loose.map(t=>{const m=memberOf(t.owner),s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${stc(t)}"><b>${esc(t.code)}</b><span>${docIcon(t)}${esc(t.title)}${m?' · '+esc(m.name):t.owner==='*'?' · Alle':''}${s!=null?' · '+hm(s)+' er uden for arbejdstiden':''}</span></button>`}).join('')}</div>`:`<p>${dayTasks.length?'Alle dagens opgaver har et tidspunkt.':'Ingen opgaver på denne dag.'}</p>`;
   const first=Math.ceil(H.s/60)*60,ticks=[];for(let m=first;m<=H.e;m+=60)ticks.push(m);
   const lines=ticks.filter(m=>m>H.s&&m<H.e).map(m=>`<i class="hl" style="left:${pct(m)}%"></i>`).join('')+nowL;
   const labs=[];if(H.s%60)labs.push(H.s);ticks.forEach(m=>{if(m<H.e&&H.e-m>=45&&(!labs.length||m-labs[labs.length-1]>=45))labs.push(m)});
@@ -949,7 +957,7 @@ function renderPlanHours(){
     for(const t of own){const s=startOf(t),e=s+durOf(t);let r=rows.findIndex(x=>x<=s);if(r<0){r=rows.length;rows.push(e)}else rows[r]=e;place.push([t,s,e,r])}
     const used=l.m?union([...own,...shared]):union(own);
     const ht=Math.max(1,rows.length)*44+6;
-    h+=`<div class="grow"><div class="gl">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small class="${used>span?'over':''}"${l.m&&shared.length?' title="Inkl. fælles opgaver"':''}>${fmtH(used)} af ${fmtH(span)}</small></div></div><div class="track" style="height:${ht}px">${lines}${place.map(([t,s,e,r])=>{const a=pct(Math.max(s,H.s)),b=pct(Math.min(e,H.e));return `<button class="gbar${stOf(t)==='done'?' done':''}" type="button" data-bar="${esc(t._id)}" style="left:${a}%;width:${b-a}%;top:${4+r*44}px;--c:${stc(t)}" title="${esc(t.code)} ${esc(t.title)}, ${hm(s)}–${hm(e)}"><span class="bt"><b>${esc(t.code)}</b> ${esc(t.title)}</span><span class="bm">${hm(s)}–${hm(e)}</span><span class="rs" data-rs="1"></span></button>`}).join('')}</div></div>`;
+    h+=`<div class="grow"><div class="gl">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small class="${used>span?'over':''}"${l.m&&shared.length?' title="Inkl. fælles opgaver"':''}>${fmtH(used)} af ${fmtH(span)}</small></div></div><div class="track" style="height:${ht}px">${lines}${place.map(([t,s,e,r])=>{const a=pct(Math.max(s,H.s)),b=pct(Math.min(e,H.e));return `<button class="gbar${stOf(t)==='done'?' done':''}" type="button" data-bar="${esc(t._id)}" style="left:${a}%;width:${b-a}%;top:${4+r*44}px;--c:${stc(t)}" title="${esc(t.code)} ${esc(t.title)}, ${hm(s)}–${hm(e)}"><span class="bt">${docIcon(t)}<b>${esc(t.code)}</b> ${esc(t.title)}</span><span class="bm">${hm(s)}–${hm(e)}</span><span class="rs" data-rs="1"></span></button>`}).join('')}</div></div>`;
   }
   $('plan').innerHTML=h;
   nowTicks();
@@ -976,7 +984,7 @@ function renderPlanDays(){
     if(!l.id&&!l.all&&!own.length&&members.length&&fWho!=='none')continue;
     const dn=own.filter(t=>stOf(t)==='done').length;
     h+=`<div class="lane">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small>${own.length} · ${dn} færdige</small></div></div>`;
-    h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>{const s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${s!=null?`<i>${hm(s)}</i> `:''}${esc(t.title)}</span></button>`}).join('')}</div>`).join('');
+    h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>{const s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${docIcon(t)}${s!=null?`<i>${hm(s)}</i> `:''}${esc(t.title)}</span></button>`}).join('')}</div>`).join('');
   }
   $('planDays').innerHTML=h;
 }
@@ -1228,6 +1236,16 @@ const NWORD={prog:'et fremskridt',prob:'et problem',dec:'en beslutning'};
 const oneLine=t=>String(t||'').replace(/\s+/g,' ').trim();
 const todayIdx=()=>{const i=DATES.indexOf(localKey(new Date()));return i>0?i:0};
 let notesArr=[],prevNotes=null,nEdit=null,nDelArm=null,nDaySel=null,nPin=null,dNotesAll=false;
+// Documentation status shown in the time plan: green = has Fremskridt, amber = notes but no Fremskridt, red = started or past but no notes
+function docState(t){
+  const l=notesArr.filter(n=>n.taskId===t._id);
+  if(l.some(n=>n.kind==='prog'))return 'ok';
+  if(l.length)return 'part';
+  const d=dayN(t),td=todayIdx();
+  return stOf(t)!=='todo'||(d&&td&&d<td)?'none':null;
+}
+const DOC_TXT={ok:'Har fremskridt i noterne',part:'Har noter, men intet fremskridt endnu',none:'Mangler noter'};
+function docIcon(t){const st=docState(t);if(!st)return '';return `<i class="dic ${st}" title="${DOC_TXT[st]}" aria-label="${DOC_TXT[st]}" role="img"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></i>`}
 const notesOfTask=id=>notesArr.filter(n=>n.taskId===id).sort((a,b)=>(b.at||0)-(a.at||0));
 function noteBadge(t){
   const list=notesArr.filter(n=>n.taskId===t._id);if(!list.length)return '';
