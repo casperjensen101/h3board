@@ -91,7 +91,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .own .av{width:22px;height:22px;font-size:10px}
 .own.none::before{content:"";width:20px;height:20px;border-radius:50%;border:1.5px dashed var(--todo)}
 .empty{color:var(--mute);font-size:14px;padding:18px 4px}
-.plan{display:grid;grid-template-columns:170px repeat(5,minmax(150px,1fr));min-width:960px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.plan{display:grid;grid-template-columns:170px repeat(5,minmax(150px,1fr));min-width:960px;border:1px solid var(--line);border-radius:12px;overflow:hidden;overflow:clip;margin-bottom:12px}
 .plan>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px}
 .plan .hd{background:var(--zone)}
 .plan .hd h3{font-size:16px}
@@ -135,7 +135,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .tray p{margin:0;font-size:14px;color:var(--mute)}
 .tray .chips{display:flex;flex-wrap:wrap;gap:6px}
 .tray .chip{width:auto;max-width:100%;margin:0}
-.gantt{min-width:760px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.gantt{min-width:760px;border:1px solid var(--line);border-radius:12px;overflow:hidden;overflow:clip;margin-bottom:12px}
 .grow{display:grid;grid-template-columns:170px minmax(0,1fr);border-bottom:1px solid var(--line)}
 .grow:last-child{border-bottom:0}
 .gl{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--zone);border-right:1px solid var(--line)}
@@ -159,9 +159,10 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;marg
 .dic.ok{color:#178a4c}.dic.part{color:#c77d00}.dic.none{color:#d1495b}
 .chip .dic{margin-right:4px}
 .chip.done .dic{text-decoration:none}
-.dleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 12px;font-size:12px;color:var(--mute)}
-.dleg span{display:inline-flex;align-items:center;gap:5px}
-.dleg .dic{width:10px;height:10px;border-radius:3px;background:currentColor;margin:0}
+.gfoot{grid-column:1/-1;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
+.dleg{position:sticky;left:12px;display:inline-flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);max-width:calc(100vw - 64px)}
+.dleg span{display:inline-flex;align-items:center}
+.dleg .k.ok{background:#178a4c}.dleg .k.part{background:#c77d00}.dleg .k.none{background:#d1495b}
 .gbar .bm{display:block;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gbar.done{opacity:.62}
 .gbar.drag{cursor:grabbing;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:3}
@@ -575,7 +576,6 @@ dialog.drawer[open]{display:flex}
     <div class="planfoot">
       <span class="note" id="planHint"></span>
     </div>
-    <p class="dleg" aria-label="Forklaring på note-ikonerne">Noter: <span><i class="dic ok"></i>Fremskridt skrevet</span><span><i class="dic part"></i>Kun problemer eller beslutninger</span><span><i class="dic none"></i>Mangler noter (påbegyndt eller dagen er gået)</span></p>
     <section class="load" id="loadBox" aria-labelledby="loadTtl">
       <div class="lhead">
         <h3 id="loadTtl">Arbejdsfordeling</h3>
@@ -959,7 +959,7 @@ function renderPlanHours(){
     const ht=Math.max(1,rows.length)*44+6;
     h+=`<div class="grow"><div class="gl">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small class="${used>span?'over':''}"${l.m&&shared.length?' title="Inkl. fælles opgaver"':''}>${fmtH(used)} af ${fmtH(span)}</small></div></div><div class="track" style="height:${ht}px">${lines}${place.map(([t,s,e,r])=>{const a=pct(Math.max(s,H.s)),b=pct(Math.min(e,H.e));return `<button class="gbar${stOf(t)==='done'?' done':''}" type="button" data-bar="${esc(t._id)}" style="left:${a}%;width:${b-a}%;top:${4+r*44}px;--c:${stc(t)}" title="${esc(t.code)} ${esc(t.title)}, ${hm(s)}–${hm(e)}"><span class="bt">${docIcon(t)}<b>${esc(t.code)}</b> ${esc(t.title)}</span><span class="bm">${hm(s)}–${hm(e)}</span><span class="rs" data-rs="1"></span></button>`}).join('')}</div></div>`;
   }
-  $('plan').innerHTML=h;
+  $('plan').innerHTML=h+DOC_LEG;
   nowTicks();
   // On a narrow screen, scroll today's timeline so the current time is in view (once per day shown)
   if(nowM!=null&&nowScrolled!==DATES[d]){nowScrolled=DATES[d];const sc=$('plan').parentElement,ln=$('plan').querySelector('.track .nowl');
@@ -986,7 +986,7 @@ function renderPlanDays(){
     h+=`<div class="lane">${l.all?AV_ALL:l.m?avatar(l.m):'<span class="av" style="background:#8a93a8">?</span>'}<div><b>${l.all?'Alle':l.m?esc(l.m.name):'Ikke tildelt'}</b><small>${own.length} · ${dn} færdige</small></div></div>`;
     h+=days.map(d=>`<div>${own.filter(t=>dayN(t)===d).map(t=>{const s=startOf(t);return `<button class="chip${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}" style="--c:${ST[STK.indexOf(stOf(t))][2]}" title="${esc(ST[STK.indexOf(stOf(t))][1])}"><b>${esc(t.code)}</b><span>${docIcon(t)}${s!=null?`<i>${hm(s)}</i> `:''}${esc(t.title)}</span></button>`}).join('')}</div>`).join('');
   }
-  $('planDays').innerHTML=h;
+  $('planDays').innerHTML=h+DOC_LEG;
 }
 let loadWk=null;
 function renderLoad(){
@@ -1244,6 +1244,7 @@ function docState(t){
   const d=dayN(t),td=todayIdx();
   return stOf(t)!=='todo'||(d&&td&&d<td)?'none':null;
 }
+const DOC_LEG=`<div class="gfoot"><div class="dleg" aria-label="Forklaring på note-ikonerne"><span><i class="k ok"></i>Fremskridt skrevet</span><span><i class="k part"></i>Kun problemer eller beslutninger</span><span title="Opgaven er påbegyndt, eller dagen er gået"><i class="k none"></i>Mangler noter</span></div></div>`;
 const DOC_TXT={ok:'Har fremskridt i noterne',part:'Har noter, men intet fremskridt endnu',none:'Mangler noter'};
 function docIcon(t){const st=docState(t);if(!st)return '';return `<i class="dic ${st}" title="${DOC_TXT[st]}" aria-label="${DOC_TXT[st]}" role="img"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></i>`}
 const notesOfTask=id=>notesArr.filter(n=>n.taskId===id).sort((a,b)=>(b.at||0)-(a.at||0));
