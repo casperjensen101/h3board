@@ -206,12 +206,25 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .dh h2{font-size:22px;line-height:1.15}
 .dh small{opacity:.88;font-size:14px}
 .dh .x{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:8px;flex:none}
-.db{padding:16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.db{padding:16px 20px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
 .db label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
 .db .w{grid-column:1/-1}
-.db input,.db select,.db textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--card);font-size:16px}
-.db textarea{min-height:110px;resize:vertical;line-height:1.45}
-.df{display:flex;flex-wrap:wrap;gap:10px;padding:0 20px 18px}
+.db input,.db select,.db textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font-size:16px}
+.db .ftitle{font-size:18px;font-weight:600;padding:9px 11px}
+.dmore{border-top:1px solid var(--line);padding-top:4px}
+.dmore summary{cursor:pointer;list-style:none;min-height:40px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);min-width:0}
+.dmore summary::-webkit-details-marker{display:none}
+.dmore summary::before{content:"▸";font-size:11px}
+.dmore[open] summary::before{content:"▾"}
+.dmore summary span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.dmore[open] summary span{display:none}
+.dmore summary span:not(:empty)::before{content:"· "}
+.dmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:4px 0 6px}
+.df:has(.ddel[open]){flex-wrap:wrap}
+@media(max-width:600px){.df{gap:8px}.df .btn{padding:0 14px}.ddel summary{padding-right:0;white-space:nowrap}.dlong{display:none}}
+.nopen{min-height:36px;height:36px;padding:0 14px;font-size:14px}
+.db textarea{min-height:96px;resize:vertical;line-height:1.45}
+.df{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:12px 20px 14px;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:2}
 .df .sp{flex:1}
 .notes{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:60;width:min(340px,calc(100vw - 32px));pointer-events:none}
 .nt{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(13,18,32,.16);font-size:14px;line-height:1.4;cursor:pointer;animation:ntin .2s ease-out}
@@ -314,7 +327,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .nbtns{display:flex;gap:8px;justify-content:flex-end}
 .nbtns .btn{min-height:36px;height:36px;padding:0 14px;font-size:14px}
 .nempty{padding:4px 0 10px;font-size:14px;color:var(--mute)}
-.dnotes{padding:4px 20px 16px;border-top:1px solid var(--line);margin-top:4px}
+.dnotes{padding:2px 20px 16px;border-top:1px solid var(--line)}
 .dnotes h3{font-size:16px;margin:12px 0 10px}
 .dnotes h3 span{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px}
 .nbar{display:flex;align-items:center;gap:10px;padding:12px 20px 0;flex-wrap:wrap}
@@ -368,7 +381,7 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .state{margin:24px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(max-width:900px){.scroll.snap{scroll-snap-type:x mandatory}.cols{grid-template-columns:repeat(4,minmax(78vw,1fr))}}
-@media(max-width:600px){.dpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.dgrp{flex-wrap:nowrap;flex:none}.dbtn{flex:none;scroll-snap-align:start}.dhead h3{width:100%}.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
+@media(max-width:600px){.dpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.dgrp{flex-wrap:nowrap;flex:none}.dbtn{flex:none;scroll-snap-align:start}.dhead h3{width:100%}.bar input{width:100%}.top{padding-top:18px}.db{grid-template-columns:repeat(2,minmax(0,1fr))}.dmg{grid-template-columns:minmax(0,1fr)}.add input{width:100%;flex:1}.add{width:100%}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.nt{animation:none}}
 @media(max-width:600px){.notes{bottom:76px;right:12px;width:calc(100vw - 24px)}}
 @media(max-width:600px){
@@ -570,28 +583,28 @@ dialog.drawer[open]{display:flex}
   <form method="dialog" id="dForm">
     <div class="dh"><div><small id="dCode"></small><h2 id="dTitle">Opgave</h2></div><button class="x" value="cancel" aria-label="Luk">×</button></div>
     <div class="db">
-      <label class="w">Opgave<input id="fTitle" maxlength="160" required></label>
+      <label class="w">Opgave<input class="ftitle" id="fTitle" maxlength="160" required></label>
+      <label>Status<select id="fStatus"><option value="todo">Skal laves</option><option value="doing">I gang</option><option value="test">Test</option><option value="done">Færdig</option></select></label>
+      <label>Ansvarlig<select id="fOwner"></select></label>
       <label>Enhed<input id="fDevice" maxlength="60"></label>
       <label>Dag<select id="fDayE"><option value="0">Ingen dag</option><optgroup label="Uge 1 · Byg"><option value="1">Dag 1 · man 30/11</option><option value="2">Dag 2 · tir 1/12</option><option value="3">Dag 3 · ons 2/12</option><option value="4">Dag 4 · tor 3/12</option><option value="5">Dag 5 · fre 4/12</option></optgroup><optgroup label="Uge 2 · Rapport"><option value="6">Dag 6 · man 7/12</option><option value="7">Dag 7 · tir 8/12</option><option value="8">Dag 8 · ons 9/12</option><option value="9">Dag 9 · tor 10/12</option><option value="10">Dag 10 · fre 11/12</option></optgroup></select></label>
-      <label>Status<select id="fStatus"><option value="todo">Skal laves</option><option value="doing">I gang</option><option value="test">Test</option><option value="done">Færdig</option></select></label>
       <label>Start<select id="fStart"></select></label>
       <label>Varighed<select id="fDur"></select></label>
-      <label>Ansvarlig<select id="fOwner"></select></label>
       <label class="w">Detaljer<textarea id="fDetails" maxlength="2000"></textarea></label>
-      <label>Afhænger af<input id="fDepends" maxlength="200"></label>
-      <label>Rapportafsnit<input id="fReport" maxlength="60"></label>
+      <details class="w dmore" id="dMore"><summary>Afhængigheder og rapportafsnit<span id="dMoreSum"></span></summary><div class="dmg"><label>Afhænger af<input id="fDepends" maxlength="200"></label><label>Rapportafsnit<input id="fReport" maxlength="60"></label></div></details>
     </div>
     <section class="dnotes" id="dNotes" hidden aria-labelledby="dNT">
       <h3 id="dNT">Noter <span id="dNCount"></span></h3>
       <ul class="nlist" id="dNList"></ul>
-      <div class="ncomp">
+      <button class="btn ghost nopen" type="button" id="dnOpen">+ Tilføj note</button>
+      <div class="ncomp" id="dnComp" hidden>
         <div class="nkinds" role="radiogroup" aria-label="Type af note"><label class="nk" style="--c:#178a4c"><input type="radio" name="dnKind" value="prog" checked><span>Fremskridt</span></label><label class="nk" style="--c:#d1495b"><input type="radio" name="dnKind" value="prob"><span>Problem</span></label><label class="nk" style="--c:#7b3fe4"><input type="radio" name="dnKind" value="dec"><span>Beslutning</span></label></div>
         <textarea class="nta" id="dnText" maxlength="2000" aria-label="Ny note" placeholder="Hvad virkede, hvad gik galt, eller hvad besluttede I? Skriv fejlbeskeder og kommandoer præcist."></textarea>
-        <div class="nrow"><span class="nhint">Ctrl + Enter tilføjer</span><button class="btn" type="button" id="dnAdd">Tilføj note</button></div>
+        <div class="nrow"><span class="nhint">Ctrl + Enter tilføjer</span><button class="btn ghost" type="button" id="dnCancel">Annullér</button><button class="btn" type="button" id="dnAdd">Tilføj note</button></div>
       </div>
     </section>
     <div class="df">
-      <details class="ddel" id="dDelBox"><summary>Flere handlinger</summary><button class="btn warn" type="button" id="dDel">Slet opgave</button></details>
+      <details class="ddel" id="dDelBox"><summary>Flere<span class="dlong"> handlinger</span></summary><button class="btn warn" type="button" id="dDel">Slet opgave</button></details>
       <span class="sp"></span>
       <button class="btn ghost" value="cancel">Annuller</button>
       <button class="btn" type="button" id="dSave">Gem</button>
@@ -1176,15 +1189,16 @@ function openTask(id){
   if(!fs)return;
   const t=id?tasks.find(x=>x._id===id):null;if(id&&!t)return;
   editing=t?t._id:'new';
-  $('dCode').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`:'Ny opgave';
-  $('dTitle').textContent=t?t.title:'Ny opgave';
+  $('dCode').textContent=t?'Rediger opgave':'Opret';
+  $('dTitle').textContent=t?`${t.code||''}${t.device?' · '+t.device:''}`||'Opgave':'Ny opgave';
   $('fTitle').value=t?.title||'';$('fDevice').value=t?.device||'';
   $('fDayE').value=String(t?dayN(t):(view==='plan'?planDay:(fDay==='all'?1:fDay)));$('fStatus').value=t?stOf(t):'todo';
   fillStart(Number($('fDayE').value),t?startOf(t):null);fillDur(t?durOf(t):120);
   fillOwners(t?(ownerOK(t.owner)?t.owner:''):(fWho!=='all'&&fWho!=='none'?fWho:''));
   $('fDetails').value=t?.details||'';$('fDepends').value=t?.depends||'';$('fReport').value=t?.report||'';
   $('dDelBox').hidden=!t;$('dDelBox').open=false;$('dDel').classList.remove('sure');$('dDel').textContent='Slet opgave';
-  nEdit=null;nDelArm=null;$('dnText').value='';{const r=document.querySelector('input[name=dnKind][value=prog]');if(r)r.checked=true}renderTaskNotes();
+  nEdit=null;nDelArm=null;$('dnText').value='';{const r=document.querySelector('input[name=dnKind][value=prog]');if(r)r.checked=true}showNoteComp(false);renderTaskNotes();
+  $('dMore').open=false;moreSum();
   $('dlg').showModal();
 }
 $('dSave').onclick=async()=>{
@@ -1295,12 +1309,17 @@ $('nComp').onsubmit=async e=>{
   const ok=await addNote(kindPicked('nKind'),ta.value,nDaySel||todayIdx()||planDay,$('nTask').value||null);
   btn.disabled=false;if(ok){ta.value='';document.querySelector('input[name=nKind][value=prog]').checked=true;$('nPrompt').hidden=true;toast('Note tilføjet',false)}
 };
+function showNoteComp(on){$('dnComp').hidden=!on;$('dnOpen').hidden=on;if(on)setTimeout(()=>$('dnText').focus(),0)}
+$('dnOpen').onclick=()=>showNoteComp(true);
+$('dnCancel').onclick=()=>{$('dnText').value='';showNoteComp(false);$('dnOpen').focus()};
+function moreSum(){const a=$('fDepends').value.trim(),r=$('fReport').value.trim();$('dMoreSum').textContent=[a&&'afhænger af '+a,r].filter(Boolean).join(' · ')}
+['fDepends','fReport'].forEach(id=>$(id).addEventListener('input',moreSum));
 $('dnAdd').onclick=async()=>{
   const ta=$('dnText'),id=editing&&editing!=='new'?editing:null,t=id&&tasks.find(x=>x._id===id);if(!t)return;
   if(!ta.value.trim()){ta.focus();return}
   $('dnAdd').disabled=true;
   const ok=await addNote(kindPicked('dnKind'),ta.value,dayN(t)||todayIdx()||planDay,id);
-  $('dnAdd').disabled=false;if(ok){ta.value='';document.querySelector('input[name=dnKind][value=prog]').checked=true;toast('Note tilføjet',false)}
+  $('dnAdd').disabled=false;if(ok){ta.value='';document.querySelector('input[name=dnKind][value=prog]').checked=true;showNoteComp(false);toast('Note tilføjet',false)}
 };
 [['nText',()=>$('nComp').requestSubmit()],['dnText',()=>$('dnAdd').click()]].forEach(([id,go])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}}));
 $('nDay').onchange=()=>{nDaySel=Number($('nDay').value)||1;nEdit=null;nDelArm=null;renderNotesDrawer()};
@@ -1370,7 +1389,7 @@ $('cmenu').addEventListener('click',async e=>{
   const id=cmId,t=tasks.find(v=>v._id===id);if(!t){closeCm();return}
   const a=b.dataset.cm;
   if(a==='edit'){closeCm();openTask(id);return}
-  if(a==='note'){closeCm();openTask(id);setTimeout(()=>{const ta=$('dnText');ta.scrollIntoView({block:'center'});ta.focus()},60);return}
+  if(a==='note'){closeCm();openTask(id);setTimeout(()=>{showNoteComp(true);const ta=$('dnText');ta.scrollIntoView({block:'center'});ta.focus()},60);return}
   if(a==='st'){closeCm();await patch(id,{status:b.dataset.st});return}
   if(a==='del'){
     if(!canEdit()){closeCm();return}
