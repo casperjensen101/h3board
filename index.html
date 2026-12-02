@@ -14,7 +14,7 @@
 /* H3Board, GitHub Pages + Firebase version.
    IDEA    a quiet workspace: grey and white carry the interface, colour is kept for status and people,
            and cobalt marks whatever is active now (today, in progress, focus).
-   LAYOUT  sidebar (views, team filter, progress, account) beside the content (day rail, search, board or time plan).
+   LAYOUT  sidebar (views and team filter; progress ring and account pinned at the bottom) beside the content (day rail, search, board or time plan).
            Below 900px the sidebar folds into a header on top.
    TYPE    Schibsted Grotesk, one family. */
 :root{
@@ -52,7 +52,7 @@
 
 /* ---------- base ---------- */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
@@ -80,9 +80,11 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 .lbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:auto;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700}
 
 /* ---------- frame ---------- */
-.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;min-height:100dvh}
-.side{position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:thin;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 10px;display:flex;flex-direction:column;gap:18px}
-.main{padding:0 28px 40px}
+/* The frame fills the window: the sidebar stays put with brand on top and account at the bottom, only its middle and the content scroll */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%}
+.side{min-height:0;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 8px;display:flex;flex-direction:column;gap:14px}
+.sbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -12px;padding:2px 12px 6px;display:flex;flex-direction:column;gap:14px}
+.main{min-height:0;overflow-y:auto;padding:0 28px 40px}
 
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 0 8px}
 .mark{width:28px;height:28px;flex:none}
@@ -102,7 +104,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 
 .snav,.views,.tools{display:flex;flex-direction:column;gap:2px}
 .tools{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.navi{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
+.navi{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
 .navi svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .navi:hover{background:var(--zone);color:var(--ink)}
 .navi[aria-selected=true]{background:var(--zone);color:var(--ink);font-weight:600}
@@ -117,7 +119,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 #members .note{padding:4px 10px 8px}
 .mem{display:flex;align-items:center;border-radius:8px}
 .mem:hover,.mem.on{background:var(--zone)}
-.pick{flex:1;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
+.pick{flex:1;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
 .pick>span:not(.av):not(.avw){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .mem.on .pick>span:not(.av):not(.avw){font-weight:600}
 .pick small{flex:none;color:var(--mute);font-size:12px}
@@ -131,18 +133,14 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 .team.editing .add{display:flex}
 .add input{flex:1;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;background:var(--card);font-size:var(--fin)}
 
-.prog{margin-top:auto;padding:14px 10px 0;border-top:1px solid var(--line)}
-.prog>b{font-size:20px;font-weight:700;line-height:1}
-.prog>span{color:var(--mute);font-size:13px}
-.stack4{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--zone);margin-top:10px}
-.stack4 i{display:block;height:100%}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:10px;font-size:12px;color:var(--mute)}
-.legend em{font-style:normal;white-space:nowrap}
-.legend em::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--c)}
-.due{margin:12px 0 0;font-size:12px;color:var(--mute)}
-.due b{font-size:12px;font-weight:600;color:var(--ink)}
+.prog{flex:none;display:flex;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid var(--line)}
+.ring{flex:none;display:block;width:36px;height:36px}
+.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ptx{line-height:1.4;font-size:12px;color:var(--mute)}
+.ptx b{font-size:13px;font-weight:600;color:var(--ink)}
 
-.acct{position:relative;display:flex;align-items:center}
+.acct{position:relative;flex:none;display:flex;align-items:center;margin-top:-6px}
 .meb{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 8px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left}
 .meb:hover,.meb[aria-expanded=true]{background:var(--zone)}
 .meb .av{width:28px;height:28px;font-size:12px}
@@ -515,9 +513,11 @@ dialog.drawer[open]{display:flex}
 @media(max-width:1180px){.search input{width:170px}.lg{display:none}}
 @media(max-width:900px){
 :root{--fin:16px}
-.app{display:block}
-.side{position:static;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acct" "nav nav" "team team" "prog prog";gap:12px}
-.brand{grid-area:brand;padding:0}.acct{grid-area:acct}.snav{grid-area:nav}.team{grid-area:team}.prog{grid-area:prog}
+html,body{height:auto}
+.app{display:block;height:auto}
+.sbody{display:contents}
+.side{border-right:0;border-bottom:1px solid var(--line);padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acct" "nav nav" "team team" "prog prog";gap:12px}
+.brand{grid-area:brand;padding:0}.acct{grid-area:acct;margin:0}.snav{grid-area:nav}.team{grid-area:team}.prog{grid-area:prog}
 .snav{flex-direction:row;align-items:center;gap:8px}
 .views{flex-direction:row;padding:2px;border-radius:9px;background:var(--zone)}
 .views .navi{width:auto;height:32px;padding:0 12px}
@@ -537,16 +537,13 @@ dialog.drawer[open]{display:flex}
 .clr{flex:none;align-self:center;white-space:nowrap}
 #members .note{white-space:normal;flex:1;padding:4px 0}
 .add{order:3;flex-basis:100%;padding:0}
-.prog{margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.prog>b{font-size:15px}
-.stack4{order:3;flex-basis:100%;margin-top:4px}
-.legend{display:none}
-.due{order:2;margin:0 0 0 auto}
+.prog{padding:0;border:0}
+.ring{width:30px;height:30px}
 .meb{width:auto;height:40px;padding:0 6px}
 .meb small{display:none}
 .meb b{max-width:120px}
 .amenu{bottom:auto;top:calc(100% + 6px);left:auto;right:0;width:240px}
-.main{padding:0 16px 32px}
+.main{overflow:visible;padding:0 16px 32px}
 .bar{position:static;padding:12px 0}
 .scroll.snap{scroll-snap-type:x mandatory}
 .cols{grid-template-columns:repeat(4,minmax(80vw,1fr));gap:12px}
@@ -581,10 +578,11 @@ dialog.drawer[open]{display:flex}
 <aside class="side">
   <div class="brand">
     <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1240e0"/><rect x="7" y="8" width="4.5" height="16" rx="1.5" fill="#fff"/><rect x="13.75" y="8" width="4.5" height="11" rx="1.5" fill="#fff"/><rect x="20.5" y="8" width="4.5" height="6.5" rx="1.5" fill="#fff"/></svg>
-    <div><h1>H3Board</h1><p>Svendeprøve H3</p></div>
+    <div><h1>H3Board</h1><p>Aflevering 13/12 kl. 11:00</p></div>
     <span class="cloud" id="sync" role="img" aria-label="Synkronisering: Forbinder…" title="Forbinder…" data-s="wait"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="cl" d="M7.2 18.5h9.9a4.1 4.1 0 0 0 .6-8.15A5.9 5.9 0 0 0 6.4 9.2a4.7 4.7 0 0 0 .8 9.3z"/><path class="ok" d="M9.4 13.9l1.9 1.9 3.6-3.9"/><path class="bad" d="M10.2 11.9l3.6 3.6M13.8 11.9l-3.6 3.6"/><g class="wait"><circle cx="9.3" cy="14.2" r=".9"/><circle cx="12" cy="14.2" r=".9"/><circle cx="14.7" cy="14.2" r=".9"/></g></svg></span>
   </div>
 
+  <div class="sbody">
   <nav class="snav" aria-label="Boardet">
     <div class="views" role="tablist" aria-label="Visning">
       <button class="tab navi" type="button" role="tab" id="tBoard" data-v="board"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="1"/><rect x="6.4" y="2.5" width="3.2" height="6.5" rx="1"/><rect x="10.8" y="2.5" width="3.2" height="9" rx="1"/></svg>Kanban</button>
@@ -606,11 +604,11 @@ dialog.drawer[open]{display:flex}
     </form>
   </section>
 
-  <div class="prog" aria-live="polite">
-    <b id="pDone">0</b> <span id="pOf">af 0 opgaver færdige</span>
-    <div class="stack4" id="pBar"></div>
-    <div class="legend" id="pLeg"></div>
-    <p class="due">Aflevering <b>13/12 kl. 11:00</b></p>
+  </div>
+
+  <div class="prog" id="progBox" aria-live="polite">
+    <span class="ring" id="pBar" aria-hidden="true"></span>
+    <div class="ptx"><div><b id="pDone">0 af 0</b> <span id="pOf">færdige</span></div><div id="pLeg"></div></div>
   </div>
 
   <div class="acct">
@@ -1002,11 +1000,14 @@ function visible(t,ignoreDay){
 
 function renderTop(){
   const n=tasks.length,c={};STK.forEach(k=>c[k]=tasks.filter(t=>stOf(t)===k).length);
-  $('pDone').textContent=c.done;
-  $('pOf').textContent=`af ${n} opgave${n===1?'':'r'} færdig${n===1?'':'e'}`;
-  const HC={todo:'var(--todo)',doing:'var(--doing)',test:'var(--test)',done:'var(--done)'};
-  $('pBar').innerHTML=n?ST.map(([k])=>`<i style="width:${c[k]/n*100}%;background:${k==='todo'?'transparent':HC[k]}"></i>`).join(''):'';
-  $('pLeg').innerHTML=ST.map(([k,l])=>`<em style="--c:${HC[k]}">${l} ${c[k]}</em>`).join('');
+  $('pDone').textContent=`${c.done} af ${n}`;
+  $('pOf').textContent=`færdig${n===1?'':'e'}`;
+  const parts=[c.doing&&`${c.doing} i gang`,c.test&&`${c.test} i test`].filter(Boolean);
+  $('pLeg').textContent=parts.length?parts.join(', '):!n?'Ingen opgaver endnu':c.done===n?'Alt er færdigt':`${c.todo} skal laves`;
+  // Ring: done, then test, then in progress, clockwise from the top; what is left of the track is still to do
+  let off=0;const seg=k=>{const v=c[k],s=v?`<circle cx="18" cy="18" r="14" pathLength="${n}" style="stroke:var(--${k})" stroke-dasharray="${v} ${n-v}" stroke-dashoffset="${-off}"/>`:'';off+=v;return s};
+  $('pBar').innerHTML=`<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" style="stroke:var(--line2)"/>${n?seg('done')+seg('test')+seg('doing'):''}</svg>`;
+  $('progBox').title=ST.map(([k,l])=>`${l} ${c[k]}`).join(' · ');
 }
 
 function renderTeam(){
