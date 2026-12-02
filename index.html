@@ -366,11 +366,27 @@ dialog::backdrop{background:rgba(13,15,19,.45)}
 .ddel summary::after{content:" ▾";font-size:10px;margin-left:4px}
 .ddel[open]{display:flex;align-items:center;gap:8px}
 .ddel[open] summary::after{content:" ▴"}
-.whop{margin:0;padding:16px 20px 8px;color:var(--mute)}
-.wl{display:flex;flex-wrap:wrap;gap:8px;padding:6px 20px 20px}
-.wl button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:999px;padding:4px 14px 4px 5px;min-height:38px;cursor:pointer;font-weight:600;font-size:13px}
-.wl button:hover{background:var(--zone)}
-.wl button[aria-pressed=true]{border-color:var(--cobi);box-shadow:0 0 0 1px var(--cobi)}
+dialog.who{width:min(380px,calc(100vw - 24px));padding:24px 12px 16px}
+.who .x{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--mute);font-size:20px;line-height:1;width:32px;height:32px;cursor:pointer;border-radius:8px}
+.who .x:hover{background:var(--zone);color:var(--ink)}
+.whoh{padding:0 44px 16px 12px}
+.whoh h2{font-size:20px;line-height:1.2}
+.whoh p{margin:6px 0 0;color:var(--mute);font-size:13px}
+.wl{display:flex;flex-direction:column;gap:2px;max-height:min(432px,58vh);overflow-y:auto}
+.wl .note{margin:0;padding:4px 12px 8px}
+.wl:focus{outline:none}
+.wl button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:none;cursor:pointer;text-align:left}
+.wl button:hover,.wl button[aria-pressed=true]{background:var(--zone)}
+.wl button:focus-visible{outline-offset:-2px}
+.wl .av{width:36px;height:36px;font-size:13px}
+.wl .ondot{width:11px;height:11px}
+.wn{flex:1;line-height:1.3}
+.wn b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wn small{display:block;font-size:12px;color:var(--mute)}
+.wn small.on{color:var(--goodi);font-weight:600}
+.ck{flex:none;width:18px;height:18px;fill:none;stroke:var(--cobi);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.wl button[aria-pressed=true] .ck{visibility:visible}
+.whof{margin:12px 12px 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .exb{padding:16px 20px 8px;display:grid;gap:14px}
 .exb fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 14px 10px;margin:0;display:grid;gap:2px}
 .exb legend{font-size:12px;font-weight:600;color:var(--mute);padding:0 4px}
@@ -710,10 +726,14 @@ dialog.drawer[open]{display:flex}
   </form>
 </dialog>
 
-<dialog id="whoDlg" aria-labelledby="whoT">
-  <div class="dh"><div><small>H3Board</small><h2 id="whoT">Hvem er du?</h2></div><button class="x" type="button" id="whoX" aria-label="Luk">×</button></div>
-  <p class="whop">Vælg dit navn, så de andre kan se, hvem der har lavet en ændring. Valget gemmes kun på denne enhed og kan ændres ved at klikke på dit navn.</p>
-  <div class="wl" id="whoList"></div>
+<dialog id="whoDlg" class="who" aria-labelledby="whoT">
+  <div class="whoh">
+    <h2 id="whoT">Hvem er du?</h2>
+    <p>Dit navn vises ved de ændringer, du laver på boardet.</p>
+  </div>
+  <div class="wl" id="whoList" tabindex="-1"></div>
+  <p class="whof">Valget gemmes kun på denne enhed. Du kan altid skifte ved at klikke på dit navn.</p>
+  <button class="x" type="button" id="whoX" aria-label="Luk">×</button>
 </dialog>
 <dialog id="expDlg" aria-labelledby="expT">
   <form method="dialog">
@@ -881,8 +901,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState!=='visible')return;touchSeen();if(loadedM){renderTeam();if(!$('amenu').hidden)renderSeen()}},60000);
 function updateWho(){const m=memberOf(me),first=m?String(m.name).trim().charAt(0).toUpperCase()||'?':'?';$('whoBtn').innerHTML=`${m?`<span class="av" style="background:${colOf(m)}">${esc(first)}</span>`:'<span class="av q">?</span>'}<span class="mt"><small>${m?'Logget ind som':'Ikke valgt'}</small><b>${m?esc(m.name):'Vælg dit navn'}</b></span>`;$('mSwitch').textContent=m?'Skift bruger':'Vælg dit navn'}
 function openWho(){
-  $('whoList').innerHTML=members.map(m=>`<button type="button" data-me="${esc(m._id)}" aria-pressed="${m._id===me}">${avatar(m)}${esc(m.name)}</button>`).join('')||'<p class="note">Tilføj først gruppens medlemmer under Team.</p>';
+  $('whoT').textContent=memberOf(me)?'Skift bruger':'Hvem er du?';
+  $('whoList').innerHTML=members.map(m=>{const mine=m._id===me,on=!mine&&isOn(m);
+    return `<button type="button" data-me="${esc(m._id)}" aria-pressed="${mine}"><span class="avw">${avatar(m)}${on?'<i class="ondot"></i>':''}</span><span class="wn"><b>${esc(m.name)}</b><small class="${on?'on':''}">${mine?'Dig på denne enhed':esc(seenTxt(m))}</small></span><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`}).join('')||'<p class="note">Tilføj først gruppens medlemmer under Team.</p>';
   if(!$('whoDlg').open)$('whoDlg').showModal();
+  ($('whoList').querySelector('[aria-pressed=true]')||$('whoList')).focus();
 }
 function maybeAskWho(){if(!whoAsked&&members.length&&!memberOf(me)&&!document.querySelector('dialog[open]')){whoAsked=true;openWho()}}
 function notify(by,text,taskId,code){
@@ -1715,6 +1738,11 @@ $('mSwitch').onclick=()=>{setMenu(false);openWho()};
 document.addEventListener('click',e=>{if(!$('amenu').hidden&&!e.target.closest('.acct'))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amenu').hidden){setMenu(false);$('whoBtn').focus()}});
 $('whoX').onclick=()=>$('whoDlg').close();
+$('whoList').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  const b=[...$('whoList').querySelectorAll('button')],i=b.indexOf(document.activeElement);if(!b.length)return;
+  e.preventDefault();b[i<0?(e.key==='ArrowDown'?0:b.length-1):(i+(e.key==='ArrowDown'?1:-1)+b.length)%b.length].focus();
+});
 $('logBtn').onclick=openLog;
 $('logX').onclick=()=>$('logDlg').close();
 $('logDlg').addEventListener('click',e=>{if(e.target===$('logDlg')){$('logDlg').close();return}const b=e.target.closest('[data-log]');if(b){$('logDlg').close();openTask(b.dataset.log)}});
