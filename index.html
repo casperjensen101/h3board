@@ -192,7 +192,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.state.spin::before{animation-duration:2.4s}}
 .loading .snav,.loading .team,.loading .prog,.loading .acct{visibility:hidden}
-.loading .bar,.loading #vBoard,.loading #vPlan{display:none!important}
+.loading .bar,.loading #vBoard,.loading #vPlan,.loading #vNotes{display:none!important}
 .locked .app{grid-template-columns:minmax(0,1fr)}
 .locked .side,.locked .bar{display:none}
 .login{max-width:380px;margin:14vh auto 60px;padding:32px 28px 24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -481,6 +481,26 @@ dialog.drawer[open]{display:flex}
 .nsec{font-size:12px;font-weight:600;color:var(--mute);margin:8px 0}
 .nsec span{font-weight:400}
 
+/* ---------- notes page ---------- */
+.npage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;max-width:1180px;padding:2px 0 28px}
+.nside{position:sticky;top:72px}
+.ncard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ncard h3{font-size:14px}
+.pnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pnrow .nsel{width:100%}
+.nfhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.nfhead .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.nfhead .seg button{flex:none;height:28px;white-space:nowrap}
+.seg button i{font-style:normal;font-weight:500;color:var(--mute);margin-left:6px}
+.seg button.warn i{color:var(--badi);font-weight:600}
+.nday{margin-top:20px}
+.nday h3{display:flex;align-items:baseline;gap:8px;font-size:14px;padding:0 2px 8px}
+.nday h3 span{font-weight:400;color:var(--mute);font-size:13px}
+.nday h3 em{font-style:normal;font-size:12px;font-weight:600;color:var(--cobi)}
+.nday h3 small{margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}
+.nfeed>#nFeed>.nempty{padding:28px 2px}
+@media(max-width:1100px){.npage{grid-template-columns:minmax(0,1fr);gap:18px}.nside{position:static;order:-1}}
+
 /* ---------- floating bits ---------- */
 .cmenu{position:fixed;z-index:250;min-width:210px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .cmh{padding:6px 10px 8px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);margin-bottom:4px}
@@ -528,6 +548,7 @@ html,body{height:auto}
 .tools{flex-direction:row;margin:0 0 0 auto;padding:0;border:0}
 .tools .navi{width:auto;padding:0 9px;gap:6px}
 .tools .lbadge{margin-left:0}
+.views .lbadge{margin-left:-2px}
 .team{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
 .thead{order:2;flex:none;padding:0}
 .thead h2{display:none}
@@ -553,6 +574,8 @@ html,body{height:auto}
 }
 @media(max-width:600px){
 .tools .navi>span:not(.lbadge){display:none}
+.views .navi{padding:0 10px;gap:6px}
+.views .navi svg{display:none}
 .rail{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:1px 16px;flex-basis:calc(100% + 32px)}
 .rail::-webkit-scrollbar{display:none}
 .rg,.rall{flex:none}
@@ -588,9 +611,9 @@ html,body{height:auto}
     <div class="views" role="tablist" aria-label="Visning">
       <button class="tab navi" type="button" role="tab" id="tBoard" data-v="board"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="1"/><rect x="6.4" y="2.5" width="3.2" height="6.5" rx="1"/><rect x="10.8" y="2.5" width="3.2" height="9" rx="1"/></svg>Kanban</button>
       <button class="tab navi" type="button" role="tab" id="tPlan" data-v="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Tidsplan</button>
+      <button class="tab navi" type="button" role="tab" id="tNotes" data-v="notes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg><span>Noter</span><span class="lbadge" id="notesBadge" hidden></span></button>
     </div>
     <div class="tools">
-      <button class="navi" id="notesBtn" type="button" aria-label="Noter"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg><span>Noter</span><span class="lbadge" id="notesBadge" hidden></span></button>
       <button class="navi" id="logBtn" type="button" aria-label="Historik"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Historik</span><span class="lbadge" id="logBadge" hidden></span></button>
       <button class="navi" id="expBtn" type="button" aria-label="Eksportér til protokol"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 10v3.5h10V10"/></svg><span>Eksportér<span class="lg"> til protokol</span></span></button>
     </div>
@@ -655,6 +678,23 @@ html,body{height:auto}
   </form>
   <div class="state spin" id="state">Henter boardet…</div>
   <div id="vBoard" class="scroll snap" hidden><div class="cols" id="cols"></div></div>
+  <div id="vNotes" hidden>
+    <div class="npage">
+      <div class="nfeed">
+        <div class="nfhead"><div class="seg" id="nkf" role="group" aria-label="Vis type"></div></div>
+        <div id="nFeed"></div>
+      </div>
+      <aside class="nside">
+        <form class="ncomp ncard" id="pnComp">
+          <h3>Ny note</h3>
+          <div class="nkinds" role="radiogroup" aria-label="Type af note"><label class="nk" style="--c:#178a4c"><input type="radio" name="pnKind" value="prog" checked><span>Fremskridt</span></label><label class="nk" style="--c:#d1495b"><input type="radio" name="pnKind" value="prob"><span>Problem</span></label><label class="nk" style="--c:#7b3fe4"><input type="radio" name="pnKind" value="dec"><span>Beslutning</span></label></div>
+          <textarea class="nta" id="pnText" maxlength="2000" aria-label="Ny note" placeholder="Hvad virkede, hvad gik galt, eller hvad besluttede I? Skriv fejlbeskeder og kommandoer præcist."></textarea>
+          <div class="pnrow"><select class="nsel" id="pnDay" aria-label="Dag"></select><select class="nsel" id="pnTask" aria-label="Hører til opgave"></select></div>
+          <div class="nrow"><span class="nhint">Ctrl + Enter tilføjer</span><button class="btn" type="submit" id="pnAdd">Tilføj note</button></div>
+        </form>
+      </aside>
+    </div>
+  </div>
   <div id="vPlan" hidden>
     <div id="pDays">
       <div class="pcap"><span class="note" id="wkNote"></span><span class="note" id="planHint"></span></div>
@@ -1246,10 +1286,10 @@ function render(){
   else if(ready&&old.length){setState(`<p style="margin:0 0 12px"><b>En enklere plan er klar.</b> De ${old.length} detaljerede startopgaver kan erstattes af ${SEED.length} samlede: én opgave pr. server eller job pr. dag, med alle krav som tjekliste i opgavens detaljer. Gruppemedlemmer og opgaver, I selv har tilføjet, bliver bevaret.${touched?` <b>${touched} af de gamle opgaver er tildelt eller i gang; det følger ikke med over.</b>`:''}</p><button class="btn" type="button" id="migrateBtn">Skift til planen med ${SEED.length} opgaver</button>`,true)}
   else if(ready&&enTasks.length){setState(`<p style="margin:0 0 12px"><b>Opgaverne er stadig på engelsk.</b> ${enTasks.length} startopgaver kan oversættes til dansk. Ansvarlige, status og dage bliver ikke ændret, og tekst, I selv har rettet, bliver stående.</p><button class="btn" type="button" id="trBtn">Oversæt opgaverne til dansk</button>`,true)}
   else if(ready)$('state').hidden=true;
-  $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';
+  $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';$('vNotes').hidden=!ready||view!=='notes';$('tNotes').setAttribute('aria-selected',view==='notes');$('q').placeholder=view==='notes'?'Søg i noter':'Søg i opgaver';
   $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
   $('fDay').hidden=view==='plan';$('pmodeBox').hidden=view!=='plan';
-  if(ready){view==='board'?renderBoard():renderPlan()}
+  if(ready){view==='board'?renderBoard():view==='notes'?renderNotesPage():renderPlan()}
 }
 
 let tt=null;
@@ -1435,8 +1475,8 @@ function renderNotesDrawer(){
   $('nList').innerHTML=day.length?groups.filter(g=>g[1].length).map(([h,l])=>`<li class="nsec">${h} <span>${l.length}</span></li>${l.map(n=>noteHTML(n,true)).join('')}`).join(''):'<li class="nempty">Ingen noter for denne dag endnu.</li>';
 }
 function notesSeen(){try{return Number(localStorage.getItem('h3board-notesseen'))||0}catch(_){return 0}}
-function updateNotesBadge(){const s=notesSeen(),n=notesArr.filter(x=>Number(x.at)>s&&!(x.by&&x.by===me)).length;$('notesBadge').hidden=!n;$('notesBadge').textContent=n>9?'9+':String(n);$('notesBtn').setAttribute('aria-label',n?`Noter, ${n} nye`:'Noter')}
-function refreshNotesUI(){updateNotesBadge();if($('dlg').open)renderTaskNotes();if($('notesDlg').open)renderNotesDrawer()}
+function updateNotesBadge(){const s=notesSeen(),n=notesArr.filter(x=>Number(x.at)>s&&!(x.by&&x.by===me)).length;$('notesBadge').hidden=!n;$('notesBadge').textContent=n>9?'9+':String(n);$('tNotes').setAttribute('aria-label',n?`Noter, ${n} nye`:'Noter')}
+function refreshNotesUI(){updateNotesBadge();if($('dlg').open)renderTaskNotes();if($('notesDlg').open)renderNotesDrawer();if(view==='notes'&&!$('vNotes').hidden)renderNotesPage()}
 function openNotes(day){
   if(day)nDaySel=day;else if(!nDaySel)nDaySel=todayIdx()||planDay;
   nEdit=null;nDelArm=null;renderNotesDrawer();if(!$('notesDlg').open)$('notesDlg').showModal();
@@ -1487,7 +1527,46 @@ $('dnAdd').onclick=async()=>{
 };
 [['nText',()=>$('nComp').requestSubmit()],['dnText',()=>$('dnAdd').click()]].forEach(([id,go])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}}));
 $('nDay').onchange=()=>{nDaySel=Number($('nDay').value)||1;nEdit=null;nDelArm=null;renderNotesDrawer()};
-$('notesBtn').onclick=()=>openNotes();
+// ---------- Noter som side: alle dage i ét forløb, med filtre og en fast skriveboks ----------
+// The day rail, the team list and the search field filter this page the same way they filter the board.
+let nKindF='all',pnDaySel=null;
+const NKF=[['all','Alle'],['open','Uløste'],['prob','Problemer'],['prog','Fremskridt'],['dec','Beslutninger']];
+const noteOpen=n=>n.kind==='prob'&&!n.solved;
+function noteVisible(n){
+  if(fDay!=='all'&&n.day!==Number(fDay))return false;
+  const t=n.taskId&&tasks.find(x=>x._id===n.taskId);
+  if(fWho==='none'){if(t&&ownerOK(t.owner))return false}
+  else if(fWho==='*'){if(!t||t.owner!=='*')return false}
+  else if(fWho!=='all'&&n.by!==fWho&&!(t&&t.owner===fWho))return false;
+  if(q&&!`${n.text||''} ${n.solution||''} ${n.code||''} ${t?t.title||'':''}`.toLowerCase().includes(q))return false;
+  return true;
+}
+function renderNotesPage(){
+  const base=notesArr.filter(noteVisible),td=todayIdx();
+  const cnt={all:base.length,open:base.filter(noteOpen).length,prob:0,prog:0,dec:0};base.forEach(n=>{cnt[nkOf(n)[0]]++});
+  $('nkf').innerHTML=NKF.map(([k,l])=>`<button type="button" data-nkf="${k}" aria-pressed="${nKindF===k}"${k==='open'&&cnt.open?' class="warn"':''}>${l}<i>${cnt[k]}</i></button>`).join('');
+  const list=base.filter(n=>nKindF==='all'||(nKindF==='open'?noteOpen(n):nkOf(n)[0]===nKindF));
+  const days=[...new Set(list.map(n=>n.day))].sort((a,b)=>b-a);
+  $('nFeed').innerHTML=days.map(d=>{
+    const l=list.filter(n=>n.day===d).sort((a,b)=>(noteOpen(a)?0:1)-(noteOpen(b)?0:1)||(b.at||0)-(a.at||0)),op=l.filter(noteOpen).length,p=String(DAYS[d]||'').split(' · ');
+    return `<section class="nday"><h3>${esc(p[0])}<span>${esc(p[1]||'')}</span>${d===td?'<em>I dag</em>':''}<small>${l.length} note${l.length>1?'r':''}${op?` · ${op} uløst${op>1?'e':''}`:''}</small></h3><ul class="nlist">${l.map(n=>noteHTML(n,true)).join('')}</ul></section>`}).join('')
+    ||`<p class="nempty">${notesArr.length?'Ingen noter passer til det valgte filter.':'Ingen noter endnu. Skriv, hvad der virkede, hvad der gik galt, og hvad I besluttede.'}</p>`;
+  // Composer: day follows the day rail until you pick one yourself; the task list follows the day
+  const d=pnDaySel||(fDay!=='all'?Number(fDay):td||planDay),ds=$('pnDay'),ts=$('pnTask');
+  if(document.activeElement!==ds){ds.innerHTML=DAYS.slice(1).map((l,i)=>`<option value="${i+1}">${esc(l)}</option>`).join('');ds.value=String(d)}
+  if(document.activeElement!==ts){const keep=ts.value,tl=tasks.filter(t=>dayN(t)===d).sort(byPlan);ts.innerHTML=`<option value="">Ingen bestemt opgave</option>`+tl.map(t=>`<option value="${esc(t._id)}">${esc(t.code||'')} · ${esc(shortTitle(t.title))}</option>`).join('');ts.value=tl.some(t=>t._id===keep)?keep:''}
+  // Looking at the page counts as having seen the notes
+  const mx=notesArr.reduce((a,n)=>Math.max(a,Number(n.at)||0),0);if(mx>notesSeen()){try{localStorage.setItem('h3board-notesseen',String(mx))}catch(_){}updateNotesBadge()}
+}
+$('nkf').addEventListener('click',e=>{const b=e.target.closest('[data-nkf]');if(!b)return;nKindF=b.dataset.nkf;nEdit=null;nDelArm=null;renderNotesPage()});
+$('pnDay').onchange=()=>{pnDaySel=Number($('pnDay').value)||1;renderNotesPage()};
+$('pnComp').onsubmit=async e=>{
+  e.preventDefault();const ta=$('pnText');if(!ta.value.trim()){ta.focus();return}
+  const btn=$('pnAdd');btn.disabled=true;
+  const ok=await addNote(kindPicked('pnKind'),ta.value,Number($('pnDay').value)||todayIdx()||planDay,$('pnTask').value||null);
+  btn.disabled=false;if(ok){ta.value='';document.querySelector('input[name=pnKind][value=prog]').checked=true;toast('Note tilføjet',false)}
+};
+$('pnText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('pnComp').requestSubmit()}});
 $('nX').onclick=()=>$('notesDlg').close();
 $('notesDlg').addEventListener('close',()=>{nEdit=null;nDelArm=null;nPin=null;$('nPrompt').hidden=true});
 // After you mark a task as done: open Noter with that task picked, as a reminder to document it
@@ -1501,7 +1580,7 @@ function promptDoneNote(id){
 }
 $('nSkip').onclick=()=>$('notesDlg').close();
 $('dlg').addEventListener('close',()=>{nEdit=null;nDelArm=null});
-const focusNoteForm=()=>setTimeout(()=>{const ta=document.querySelector('dialog[open] .nform textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}},0);
+const focusNoteForm=()=>setTimeout(()=>{const ta=document.querySelector('dialog[open] .nform textarea')||document.querySelector('.nform textarea');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}},0);
 document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('[data-nf]');if(!f||!nEdit)return;if(f.dataset.nf==='text')nEdit.text=f.value;else if(f.dataset.nf==='sol')nEdit.sol=f.value;else if(f.dataset.nf==='kind'){nEdit.kind=f.value;refreshNotesUI();focusNoteForm()}});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-nsolve],[data-nedit],[data-ndel],[data-nsave],[data-ncancel],[data-nt]');if(!b)return;
@@ -1731,7 +1810,7 @@ $('expDl').onclick=()=>{
   $('expDlg').close();toast(`${name} er hentet. Åbn den i Word, eller upload den til Google Docs.`,false);
 };
 
-function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':'board';render()}
+function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':h==='notes'?'notes':'board';render()}
 window.addEventListener('hashchange',route);
 route();
 
@@ -1991,7 +2070,7 @@ function startData(){
 function lock(on){
   if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
   document.body.classList.toggle('locked',on);if(on)document.body.classList.remove('loading');$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();if($('notesDlg').open)$('notesDlg').close();if($('discDlg').open)$('discDlg').close();$('logBadge').hidden=true;$('notesBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
-  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
+  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('vNotes').hidden=true;$('nFeed').innerHTML='';$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
   e.preventDefault();if(!auth)return;
