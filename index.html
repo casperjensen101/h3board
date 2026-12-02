@@ -83,7 +83,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 /* The frame fills the window: the sidebar stays put with brand on top and account at the bottom, only its middle and the content scroll */
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%}
 .side{min-height:0;background:var(--card);border-right:1px solid var(--line);padding:14px 12px 8px;display:flex;flex-direction:column;gap:14px}
-.sbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -12px;padding:2px 12px 6px;display:flex;flex-direction:column;gap:10px}
+.sbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -12px;padding:2px 12px 6px;display:flex;flex-direction:column;gap:16px}
 .main{min-height:0;overflow-y:auto;padding:0 28px 40px}
 
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 0 8px}
@@ -102,9 +102,8 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 @media(prefers-reduced-motion:no-preference){.cloud[data-s=wait] .wait circle{animation:cdot 1.2s ease-in-out infinite}.cloud[data-s=wait] .wait circle:nth-child(2){animation-delay:.2s}.cloud[data-s=wait] .wait circle:nth-child(3){animation-delay:.4s}}
 @keyframes cdot{0%,100%{opacity:.25}50%{opacity:1}}
 
-.snav,.views,.tools{display:flex;flex-direction:column;gap:2px}
-.tools{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.navi{display:flex;align-items:center;gap:10px;width:100%;height:31px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
+.snav,.views{display:flex;flex-direction:column;gap:2px}
+.navi{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
 .navi svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .navi:hover{background:var(--zone);color:var(--ink)}
 .navi[aria-selected=true]{background:var(--zone);color:var(--ink);font-weight:600}
@@ -119,7 +118,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 #members .note{padding:4px 10px 8px}
 .mem{display:flex;align-items:center;border-radius:8px}
 .mem:hover,.mem.on{background:var(--zone)}
-.pick{flex:1;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
+.pick{flex:1;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
 .pick>span:not(.av):not(.avw){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .mem.on .pick>span:not(.av):not(.avw){font-weight:600}
 .pick small{flex:none;color:var(--mute);font-size:12px}
@@ -179,6 +178,10 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 .search input{width:220px;height:34px;padding:0 10px 0 32px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:var(--fin)}
 .search input:hover{border-color:var(--line2)}
 .search input::placeholder{color:var(--mute)}
+.ibtn{position:relative;flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);cursor:pointer}
+.ibtn:hover{border-color:var(--line2);color:var(--ink)}
+.ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ibtn .lbadge{position:absolute;top:-7px;right:-7px;margin:0;box-shadow:0 0 0 2px var(--bg)}
 
 /* ---------- states ---------- */
 .offb{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line));font-size:13px}
@@ -568,7 +571,10 @@ dialog.drawer[open]{display:flex}
 
 /* ---------- notes page ---------- */
 .npage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;max-width:1180px;padding:2px 0 28px}
-.nside{position:sticky;top:72px}
+.nside{position:sticky;top:72px;display:grid;gap:14px}
+.nproto{display:grid;gap:8px;justify-items:start}
+.nproto .note{margin:0}
+.nproto .btn{height:32px;padding:0 12px;margin-top:2px}
 .ncard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .ncard h3{font-size:14px}
 .pnrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -584,7 +590,7 @@ dialog.drawer[open]{display:flex}
 .nday h3 em{font-style:normal;font-size:12px;font-weight:600;color:var(--cobi)}
 .nday h3 small{margin-left:auto;font-size:12px;font-weight:400;color:var(--mute)}
 .nfeed>#nFeed>.nempty{padding:28px 2px}
-@media(max-width:1100px){.npage{grid-template-columns:minmax(0,1fr);gap:18px}.nside{position:static;order:-1}}
+@media(max-width:1100px){.npage{grid-template-columns:minmax(0,1fr);gap:18px}.nside{position:static;order:-1}.nproto{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.nproto .note{display:none}.nproto .btn{margin:0}}
 
 /* ---------- floating bits ---------- */
 .cmenu{position:fixed;z-index:250;min-width:210px;max-width:min(300px,calc(100vw - 16px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
@@ -630,9 +636,6 @@ html,body{height:auto}
 .views .navi{width:auto;height:32px;padding:0 12px}
 .views .navi:hover{background:none}
 .views .navi[aria-selected=true]{background:var(--card);box-shadow:0 0 0 1px var(--line)}
-.tools{flex-direction:row;margin:0 0 0 auto;padding:0;border:0}
-.tools .navi{width:auto;padding:0 9px;gap:6px}
-.tools .lbadge{margin-left:0}
 .views .lbadge{margin-left:-2px}
 .team{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
 .thead{order:2;flex:none;padding:0}
@@ -658,9 +661,8 @@ html,body{height:auto}
 .notes{bottom:72px}
 }
 @media(max-width:600px){
-.tools .navi>span:not(.lbadge){display:none}
 .views{flex:1;overflow-x:auto;scrollbar-width:none}
-.views .navi{flex:none;padding:0 7px;gap:5px;font-size:13px}
+.views .navi{flex:1;justify-content:center;padding:0 7px;gap:5px;font-size:13px}
 .htitle{flex-basis:100%}
 .views .navi svg{display:none}
 .rail{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:1px 16px;flex-basis:calc(100% + 32px)}
@@ -700,10 +702,6 @@ html,body{height:auto}
       <button class="tab navi" type="button" role="tab" id="tBoard" data-v="board"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="1"/><rect x="6.4" y="2.5" width="3.2" height="6.5" rx="1"/><rect x="10.8" y="2.5" width="3.2" height="9" rx="1"/></svg>Kanban</button>
       <button class="tab navi" type="button" role="tab" id="tPlan" data-v="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Tidsplan</button>
       <button class="tab navi" type="button" role="tab" id="tNotes" data-v="notes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg><span>Noter</span><span class="lbadge" id="notesBadge" hidden></span></button>
-    </div>
-    <div class="tools">
-      <button class="navi" id="logBtn" type="button" aria-label="Historik"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Historik</span><span class="lbadge" id="logBadge" hidden></span></button>
-      <button class="navi" id="expBtn" type="button" aria-label="Eksportér til protokol"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 10v3.5h10V10"/></svg><span>Eksportér<span class="lg"> til protokol</span></span></button>
     </div>
   </nav>
 
@@ -752,6 +750,7 @@ html,body{height:auto}
     </div>
     <span class="sp"></span>
     <label class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input id="q" type="search" placeholder="Søg i opgaver" aria-label="Søg i opgaver eller enheder"></label>
+    <button class="ibtn" id="logBtn" type="button" aria-label="Historik" title="Historik"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span class="lbadge" id="logBadge" hidden></span></button>
     <button class="btn" id="newTask" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Ny opgave</button>
   </div>
 
@@ -795,6 +794,11 @@ html,body{height:auto}
           <div class="pnrow"><select class="nsel" id="pnDay" aria-label="Dag"></select><select class="nsel" id="pnTask" aria-label="Hører til opgave"></select></div>
           <div class="nrow"><span class="nhint">Ctrl + Enter tilføjer</span><button class="btn" type="submit" id="pnAdd">Tilføj note</button></div>
         </form>
+        <section class="ncard nproto" aria-labelledby="nprT">
+          <h3 id="nprT">Protokol</h3>
+          <p class="note">Kopiér opgaver og noter for en dag eller en uge til Google Docs.</p>
+          <button class="btn ghost" id="expBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2M5 5l3-3 3 3M3 10v3.5h10V10"/></svg>Eksportér til protokol</button>
+        </section>
       </aside>
     </div>
   </div>
@@ -1922,7 +1926,8 @@ document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c
 document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
 
-function expDays(scope){return scope==='w1'?[1,2,3,4,5]:scope==='w2'?[6,7,8,9,10]:scope==='all'?[1,2,3,4,5,6,7,8,9,10]:[planDay]}
+function expDays(scope){return scope==='w1'?[1,2,3,4,5]:scope==='w2'?[6,7,8,9,10]:scope==='all'?[1,2,3,4,5,6,7,8,9,10]:[expDay]}
+let expDay=1;
 const ownerName=t=>memberOf(t.owner)?.name||(t.owner==='*'?'Alle':'Ikke tildelt');
 const stName=t=>ST[STK.indexOf(stOf(t))][1];
 function buildLog(days,blank){
@@ -1975,9 +1980,11 @@ function renderExpPreview(keepScroll){
   const nT=tasks.filter(t=>days.includes(dayN(t))).length,nN=notesArr.filter(n=>days.includes(n.day)).length;
   $('expSum').textContent=`${days.length===1?DAYS[days[0]]:days.length+' dage'} · ${nT} opgave${nT===1?'':'r'}${blank?` · ${nN} note${nN===1?'':'r'}`:''}`;
 }
+// Opened from the Noter page: a day picked in the day row is the default, otherwise the week that day belongs to
 $('expBtn').onclick=()=>{
-  $('expDayLbl').textContent=`Den valgte dag (${DAYS[planDay]})`;
-  const want=planMode==='hour'?'day':(planWeek===2?'w2':'w1');
+  const picked=fDay!=='all';expDay=picked?Number(fDay):todayIdx()||focusDay();
+  $('expDayLbl').textContent=`${picked?'Den valgte dag':todayIdx()?'I dag':'Kun'} (${DAYS[expDay]})`;
+  const want=picked?'day':expDay>5?'w2':'w1';
   document.querySelectorAll('input[name=expScope]').forEach(r=>r.checked=r.value===want);
   $('expDlg').showModal();renderExpPreview();
 };
