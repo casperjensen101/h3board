@@ -133,8 +133,8 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 .team.editing .add{display:flex}
 .add input{flex:1;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;background:var(--card);font-size:var(--fin)}
 
-.prog{flex:none;display:flex;align-items:center;gap:10px;padding:12px 10px 0;border-top:1px solid var(--line)}
-.ring{flex:none;display:block;width:36px;height:36px}
+.prog{flex:none;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid var(--line)}
+.ring{flex:none;display:block;width:28px;height:28px}
 .ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:5}
 .ptx{line-height:1.4;font-size:12px;color:var(--mute)}
@@ -395,6 +395,8 @@ dialog.who{width:min(380px,calc(100vw - 24px));padding:24px 12px 16px}
 .bk h3{font-size:14px;margin:0 0 6px}
 .bk .note{margin:0 0 10px}
 .bk>.bkrow{margin:4px 0 12px}
+.bk .bksize{margin:0;padding:14px 0 8px;border-top:1px solid var(--line)}
+.bk .bksize:empty{display:none}
 .bkrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .bkrow .note{margin:0}
 .bkfile{display:block;margin-bottom:10px}
@@ -538,7 +540,6 @@ html,body{height:auto}
 #members .note{white-space:normal;flex:1;padding:4px 0}
 .add{order:3;flex-basis:100%;padding:0}
 .prog{padding:0;border:0}
-.ring{width:30px;height:30px}
 .meb{width:auto;height:40px;padding:0 6px}
 .meb small{display:none}
 .meb b{max-width:120px}
@@ -764,6 +765,7 @@ html,body{height:auto}
       <p class="bkinfo" id="bkInfo" hidden></p>
       <div class="bkrow"><button class="btn warn" type="button" id="bkRestore" disabled>Gendan</button><button class="btn ghost" type="button" id="bkCancel" hidden>Annullér</button></div>
     </section>
+    <p class="note bksize" id="bkSize" role="status"></p>
   </div>
 </dialog>
 <dialog id="discDlg" aria-labelledby="dcT">
@@ -805,7 +807,7 @@ html,body{height:auto}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch, setDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, getCountFromServer, collection, doc, onSnapshot, updateDoc, addDoc, deleteDoc, writeBatch, setDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // =====================================================================
@@ -1804,7 +1806,38 @@ function showBackupHint(){
 }
 let bkPending=null,bkSure=false;
 function bkReset(){bkPending=null;bkSure=false;$('bkFile').value='';$('bkInfo').hidden=true;$('bkInfo').className='bkinfo';$('bkRestore').disabled=true;$('bkRestore').textContent='Gendan';$('bkCancel').hidden=true}
-function openBackup(){bkReset();bkLastTxt();$('bkDlg').showModal()}
+// ---------- Plads i databasen (skøn) ----------
+// Firestore gives the browser no usage figure. This adds up every document and its automatic single-field
+// indexes (ascending + descending per field) by the size rules in firebase.google.com/docs/firestore/storage-size.
+const FREE_BYTES=1073741824; // 1 GiB of stored data on the free plan
+const strSize=s=>new TextEncoder().encode(String(s)).length+1;
+function valSize(v){return v===null||v===undefined?1:typeof v==='string'?strSize(v):typeof v==='number'?8:typeof v==='boolean'?1:Array.isArray(v)?v.reduce((a,x)=>a+valSize(x),0):typeof v==='object'?Object.keys(v).reduce((a,k)=>a+strSize(k)+valSize(v[k]),0):8}
+function docBytes(col,id,data){
+  const name=strSize(col)+strSize(id)+16;let fields=0,idx=0;
+  const walk=(o,path)=>{for(const k of Object.keys(o)){if(!path&&k==='_id')continue;const v=o[k],p=path?path+'.'+k:k;
+    if(!path)fields+=strSize(k)+valSize(v);
+    if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,p);
+    else if(!Array.isArray(v))idx+=2*(name+16+strSize(p)+Math.min(valSize(v),1500)+32)}};
+  walk(data||{},'');
+  return name+fields+32+idx;
+}
+const fmtBytes=n=>n<1048576?`${Math.max(1,Math.round(n/1024))} KB`:`${String(Math.round(n/1048576*10)/10).replace('.',',')} MB`;
+async function showDbSize(){
+  const el=$('bkSize');if(!fs||!loadedT||!loadedM){el.textContent='';return}
+  el.textContent='Beregner pladsen i databasen…';
+  let b=docBytes('settings','hours',{days:hours,by:'',at:0});
+  tasks.forEach(t=>b+=docBytes('tasks',t._id,t));
+  members.forEach(m=>b+=docBytes('members',m._id,m));
+  notesArr.forEach(n=>b+=docBytes('notes',n._id,n));
+  if(discCfg&&Object.keys(discCfg).length)b+=docBytes('settings','discord',discCfg);
+  // Only the latest 60 history entries are loaded: count the rest and use the average size of the loaded ones
+  let logN=logEntries.length,counted=logN<60;
+  if(!counted){try{logN=(await getCountFromServer(collection(fs,'log'))).data().count;counted=true}catch(_){}}
+  if(logEntries.length)b+=logEntries.reduce((a,e)=>a+docBytes('log',e._id,e),0)/logEntries.length*logN;
+  const pct=b/FREE_BYTES*100;
+  el.textContent=`Databasen fylder ${counted?'ca.':'mindst'} ${fmtBytes(b)} af 1 GB gratis plads (${pct<0.1?'under 0,1':String(Math.round(pct*10)/10).replace('.',',')} %). Anslået ud fra boardets indhold og indekser; det præcise tal står i Firebase-konsollen.`;
+}
+function openBackup(){bkReset();bkLastTxt();$('bkDlg').showModal();showDbSize()}
 function parseBackup(text){
   let d;try{d=JSON.parse(text)}catch(_){throw new Error('Filen er ikke en gyldig backup (kan ikke læses som JSON).')}
   if(!d||d.app!=='h3board'||!Array.isArray(d.tasks)||!Array.isArray(d.members))throw new Error('Filen er ikke en backup fra dette board.');
