@@ -391,6 +391,19 @@ dialog.who{width:min(380px,calc(100vw - 24px));padding:24px 12px 16px}
 .exb label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
 .exb input[type=radio],.exb input[type=checkbox]{width:17px;height:17px;accent-color:var(--cob)}
 .exb .note{margin:0}
+dialog.exp{width:min(1080px,calc(100vw - 24px))}
+.expg{display:grid;grid-template-columns:300px minmax(0,1fr)}
+.expg .exb{align-content:start;padding:16px 12px 16px 20px}
+.expv{padding:16px 20px 16px 8px}
+.expvh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.expvh b{font-size:12px;font-weight:600;color:var(--mute)}
+.expvh .note{font-size:12px;text-align:right}
+/* The preview is the document itself: always black on white, whatever the theme */
+.paper{height:min(60vh,620px);overflow:auto;background:#fff;color:#111;color-scheme:light;border:1px solid var(--line2);border-radius:8px;padding:26px 30px}
+.paper h1,.paper h2{letter-spacing:0;font-weight:700}
+.paper h1{margin:0 0 6pt}
+.paper>div>h2:first-child{margin-top:0!important}
+@media(max-width:760px){.expg{grid-template-columns:minmax(0,1fr)}.expg .exb{padding:16px 20px 8px}.expv{padding:0 20px 16px}.paper{height:auto;max-height:46vh;padding:16px}}
 .bk section+section{border-top:1px solid var(--line);margin-top:6px;padding-top:18px}
 .bk h3{font-size:14px;margin:0 0 6px}
 .bk .note{margin:0 0 10px}
@@ -864,20 +877,26 @@ html,body{height:auto}
   <p class="whof">Valget gemmes kun på denne enhed. Du kan altid skifte ved at klikke på dit navn.</p>
   <button class="x" type="button" id="whoX" aria-label="Luk">×</button>
 </dialog>
-<dialog id="expDlg" aria-labelledby="expT">
+<dialog id="expDlg" class="exp" aria-labelledby="expT">
   <form method="dialog">
     <div class="dh"><div><small>Protokol (dagbog)</small><h2 id="expT">Eksportér til protokol</h2></div><button class="x" value="cancel" aria-label="Luk">×</button></div>
-    <div class="exb">
-      <fieldset><legend>Hvad skal med?</legend>
-        <label><input type="radio" name="expScope" value="day" checked> <span id="expDayLbl">Den valgte dag</span></label>
-        <label><input type="radio" name="expScope" value="w1"> Uge 1 · Byg (dag 1–5)</label>
-        <label><input type="radio" name="expScope" value="w2"> Uge 2 · Rapport (dag 6–10)</label>
-        <label><input type="radio" name="expScope" value="all"> Alle 10 dage</label>
-      </fieldset>
-      <label class="chk"><input type="checkbox" id="expBlank" checked> Medtag noter (fremskridt, problemer og løsninger, beslutninger)</label>
-      <p class="note">Hver dag får en overskrift, arbejdstiden, en tabel over opgaverne, hvem der lavede hvad og dagens noter, i Times New Roman 12. Afsnit uden noter står tomme, så I kan skrive i dem bagefter. Kopiér og indsæt med Ctrl + V i Word eller Google Docs, eller hent en Word-fil.</p>
+    <div class="expg">
+      <div class="exb">
+        <fieldset><legend>Hvad skal med?</legend>
+          <label><input type="radio" name="expScope" value="day" checked> <span id="expDayLbl">Den valgte dag</span></label>
+          <label><input type="radio" name="expScope" value="w1"> Uge 1 · Byg (dag 1–5)</label>
+          <label><input type="radio" name="expScope" value="w2"> Uge 2 · Rapport (dag 6–10)</label>
+          <label><input type="radio" name="expScope" value="all"> Alle 10 dage</label>
+        </fieldset>
+        <label class="chk"><input type="checkbox" id="expBlank" checked> Medtag noter (fremskridt, problemer og løsninger, beslutninger)</label>
+        <p class="note">Afsnit uden noter står tomme, så I kan skrive i dem bagefter. Kopiér, og indsæt med Ctrl + V i Google Docs.</p>
+      </div>
+      <div class="expv">
+        <div class="expvh"><b>Forhåndsvisning</b><span class="note" id="expSum"></span></div>
+        <div class="paper" id="expPrev" tabindex="0" role="document" aria-label="Forhåndsvisning af protokollen"></div>
+      </div>
     </div>
-    <div class="df"><span class="sp"></span><button class="btn ghost" type="button" id="expDl">Hent Word-fil</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
+    <div class="df"><span class="sp"></span><button class="btn ghost" value="cancel">Luk</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
   </form>
 </dialog>
 <dialog id="bkDlg" aria-labelledby="bkT">
@@ -1364,7 +1383,7 @@ function setState(msg,html){const s=$('state');s.hidden=false;s.classList.remove
 
 function render(){
   if(drag){pendingRender=true;return}
-  renderTop();renderTeam();renderRail();
+  renderTop();renderTeam();renderRail();if($('expDlg').open)renderExpPreview(true);
   const ready=loadedT&&loadedM&&loadedH&&!failed;
   document.body.classList.toggle('loading',!ready&&!failed&&!document.body.classList.contains('locked'));
   if(ready){maybeBackupHint();touchSeen()}
@@ -1949,28 +1968,28 @@ function buildLog(days,blank){
   return {html,txt};
 }
 function expChoice(){const v=(document.querySelector('input[name=expScope]:checked')||{}).value||'day';return {days:expDays(v),blank:$('expBlank').checked,scope:v}}
+// Live preview: the dialog shows exactly what Kopiér puts on the clipboard, and follows the options and the board
+function renderExpPreview(keepScroll){
+  const {days,blank}=expChoice(),{html}=buildLog(days,blank),box=$('expPrev'),top=box.scrollTop;
+  box.innerHTML=html;box.scrollTop=keepScroll?top:0;
+  const nT=tasks.filter(t=>days.includes(dayN(t))).length,nN=notesArr.filter(n=>days.includes(n.day)).length;
+  $('expSum').textContent=`${days.length===1?DAYS[days[0]]:days.length+' dage'} · ${nT} opgave${nT===1?'':'r'}${blank?` · ${nN} note${nN===1?'':'r'}`:''}`;
+}
 $('expBtn').onclick=()=>{
   $('expDayLbl').textContent=`Den valgte dag (${DAYS[planDay]})`;
   const want=planMode==='hour'?'day':(planWeek===2?'w2':'w1');
   document.querySelectorAll('input[name=expScope]').forEach(r=>r.checked=r.value===want);
-  $('expDlg').showModal();
+  $('expDlg').showModal();renderExpPreview();
 };
+$('expDlg').addEventListener('change',()=>renderExpPreview());
 $('expCopy').onclick=async()=>{
   const {days,blank}=expChoice(),{html,txt}=buildLog(days,blank);
   let ok=false;
   try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);ok=true}}catch(_){}
-  if(!ok){try{const box=document.createElement('div');box.contentEditable='true';box.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';box.innerHTML=html;document.body.appendChild(box);const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');sel.removeAllRanges();box.remove()}catch(_){}}
+  if(!ok){try{const box=document.createElement('div');box.contentEditable='true';box.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';box.innerHTML=html;$('expDlg').appendChild(box);const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');sel.removeAllRanges();box.remove()}catch(_){}}
   if(!ok){try{await navigator.clipboard.writeText(txt);ok=true}catch(_){}}
-  $('expDlg').close();
-  toast(ok?`Kopieret (${days.length===1?DAYS[days[0]]:days.length+' dage'}). Indsæt med Ctrl + V i Word eller Google Docs.`:'Browseren blokerede kopieringen. Prøv Hent Word-fil i stedet.',false);
-};
-$('expDl').onclick=()=>{
-  const {days,blank,scope}=expChoice(),{html}=buildLog(days,blank);
-  const doc=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Protokol</title><style>@page{margin:2cm 2cm 2cm 2.5cm}body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.5}</style></head><body>${html}</body></html>`;
-  const name=scope==='day'?`protokol-dag-${days[0]}.doc`:scope==='all'?'protokol-alle-dage.doc':`protokol-uge-${scope==='w2'?2:1}.doc`;
-  const url=URL.createObjectURL(new Blob(['﻿',doc],{type:'application/msword'}));
-  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-  $('expDlg').close();toast(`${name} er hentet. Åbn den i Word, eller upload den til Google Docs.`,false);
+  if(ok){$('expDlg').close();toast(`Kopieret (${days.length===1?DAYS[days[0]]:days.length+' dage'}). Indsæt med Ctrl + V i Google Docs.`,false)}
+  else toast('Browseren blokerede kopieringen. Markér teksten i forhåndsvisningen, og kopiér med Ctrl + C.',false);
 };
 
 function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':h==='notes'?'notes':h==='board'?'board':'today';render()}
