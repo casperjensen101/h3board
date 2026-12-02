@@ -394,6 +394,10 @@ dialog.who{width:min(380px,calc(100vw - 24px));padding:24px 12px 16px}
 .exb label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
 .exb input[type=radio],.exb input[type=checkbox]{width:17px;height:17px;accent-color:var(--cob)}
 .exb .note{margin:0}
+.expsub{padding:0 0 4px 27px}
+.expsub.off{opacity:.5}
+.expsub label{min-height:32px}
+.expsub select{width:100%}
 dialog.exp{width:min(1080px,calc(100vw - 24px))}
 .expg{display:grid;grid-template-columns:300px minmax(0,1fr)}
 .expg .exb{align-content:start;padding:16px 12px 16px 20px}
@@ -408,6 +412,7 @@ dialog.exp{width:min(1080px,calc(100vw - 24px))}
 .paper.wide .ptb{min-width:calc(170px + var(--n,30)*17px)}
 .exb select{height:32px;border:1px solid var(--line2);border-radius:8px;padding:0 6px;background:var(--card);color:var(--ink);font-size:var(--fin)}
 .pexp{height:30px;padding:0 12px}
+.expmsg{flex:1;color:var(--ink)}
 .paper h1{margin:0 0 6pt}
 .paper>div>h2:first-child{margin-top:0!important}
 @media(max-width:760px){.expg{grid-template-columns:minmax(0,1fr)}.expg .exb{padding:16px 20px 8px}.expv{padding:0 20px 16px}.paper{height:auto;max-height:46vh;padding:16px}}
@@ -626,6 +631,20 @@ dialog.drawer[open]{display:flex}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:300}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.nt{animation:none}}
 
+/* ---------- print: only the exported document, used by "Gem som PDF" ---------- */
+#printBox{display:none}
+@media print{
+html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+body.printing>*:not(#printBox){display:none!important}
+body.printing>#printBox{display:block;color:#000}
+#printBox *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printBox h1,#printBox h2{letter-spacing:0;font-weight:700;break-after:avoid}
+#printBox h1{margin:0 0 6pt}
+#printBox tr{break-inside:avoid}
+#printBox li{break-inside:avoid}
+#printBox p:has(>b:only-child){break-after:avoid}
+}
+
 /* ---------- narrow screens ---------- */
 @media(max-width:1180px){.search input{width:170px}.lg{display:none}}
 @media(max-width:900px){
@@ -843,6 +862,7 @@ html,body{height:auto}
   </div>
 </main>
 </div>
+<div id="printBox" aria-hidden="true"></div>
 
 <dialog id="dlg" aria-labelledby="dTitle">
   <form method="dialog" id="dForm">
@@ -896,10 +916,13 @@ html,body{height:auto}
           <label><input type="radio" name="expDoc" value="plan"> Tidsplan i skemaform</label>
         </fieldset>
         <fieldset><legend>Hvad skal med?</legend>
-          <label><input type="radio" name="expScope" value="day" checked> <span id="expDayLbl">Den valgte dag</span></label>
-          <label><input type="radio" name="expScope" value="w1"> Uge 1 · Byg (dag 1–5)</label>
-          <label><input type="radio" name="expScope" value="w2"> Uge 2 · Rapport (dag 6–10)</label>
-          <label><input type="radio" name="expScope" value="all"> Alle 10 dage</label>
+          <label><input type="radio" name="expMode" value="weeks" checked> Hele uger</label>
+          <div class="expsub" id="expWeekBox">
+            <label><input type="checkbox" id="expW1" checked> Uge 1 · Byg (dag 1–5)</label>
+            <label><input type="checkbox" id="expW2"> Uge 2 · Rapport (dag 6–10)</label>
+          </div>
+          <label><input type="radio" name="expMode" value="day"> En enkelt dag</label>
+          <div class="expsub" id="expDayBox"><select id="expDaySel" aria-label="Vælg dag"></select></div>
         </fieldset>
         <label class="chk" id="expNotesRow"><input type="checkbox" id="expBlank" checked> Medtag noter (fremskridt, problemer og løsninger, beslutninger)</label>
         <label class="chk" id="expSlotRow" hidden>Kolonner <select id="expSlot" aria-label="Kolonner i skemaet"><option value="60">Hele timer</option><option value="30">Halve timer</option></select></label>
@@ -910,7 +933,7 @@ html,body{height:auto}
         <div class="paper" id="expPrev" tabindex="0" role="document" aria-label="Forhåndsvisning"></div>
       </div>
     </div>
-    <div class="df"><span class="sp"></span><button class="btn ghost" value="cancel">Luk</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
+    <div class="df"><span class="note expmsg" id="expMsg" role="status"></span><button class="btn ghost" value="cancel">Luk</button><button class="btn ghost" type="button" id="expPdf">Gem som PDF</button><button class="btn" type="button" id="expCopy">Kopiér</button></div>
   </form>
 </dialog>
 <dialog id="bkDlg" aria-labelledby="bkT">
@@ -1936,8 +1959,6 @@ document.addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c
 document.addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
 document.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const id=dragId;dragId=null;const t=tasks.find(x=>x._id===id);if(t&&stOf(t)!==col.dataset.st)patch(id,{status:col.dataset.st})});
 
-function expDays(scope){return scope==='w1'?[1,2,3,4,5]:scope==='w2'?[6,7,8,9,10]:scope==='all'?[1,2,3,4,5,6,7,8,9,10]:[expDay]}
-let expDay=1;
 const ownerName=t=>memberOf(t.owner)?.name||(t.owner==='*'?'Alle':'Ikke tildelt');
 const stName=t=>ST[STK.indexOf(stOf(t))][1];
 function buildLog(days,blank){
@@ -1982,7 +2003,6 @@ function buildLog(days,blank){
   html+='</div>';
   return {html,txt};
 }
-function expChoice(){const v=(document.querySelector('input[name=expScope]:checked')||{}).value||'day';return {days:expDays(v),blank:$('expBlank').checked,scope:v}}
 // ---------- Tidsplan i skemaform: activities down the side, the days split into time columns ----------
 // Each task is a row. Its cells are filled with the owner's colour and initials for the hours it is planned;
 // shared tasks are one grey block marked "alle", and a task without a time is a pale block across its day.
@@ -2045,23 +2065,37 @@ function renderExpPreview(keepScroll){
   const r=expBuild(),box=$('expPrev'),top=box.scrollTop,left=box.scrollLeft,plan=r.doc==='plan';
   $('expSub').textContent=plan?'Tidsplan i skemaform':'Protokol (dagbog)';
   $('expNotesRow').hidden=plan;$('expSlotRow').hidden=!plan;
-  $('expNote').textContent=plan?'Hver opgave er en række, og cellerne er farvet med den ansvarliges initialer i de timer, opgaven er planlagt. Kopiér, og indsæt med Ctrl + V i Google Docs. Brug en liggende side til alle 10 dage.':'Afsnit uden noter står tomme, så I kan skrive i dem bagefter. Kopiér, og indsæt med Ctrl + V i Google Docs.';
+  $('expNote').textContent=plan?'Hver opgave er en række, og cellerne er farvet med den ansvarliges initialer i de timer, opgaven er planlagt. Kopiér, og indsæt med Ctrl + V i Google Docs (brug en liggende side til alle 10 dage), eller gem som PDF.':'Afsnit uden noter står tomme, så I kan skrive i dem bagefter. Kopiér, og indsæt med Ctrl + V i Google Docs, eller gem som PDF.';
+  {const one=kindPicked('expMode')==='day';$('expWeekBox').classList.toggle('off',one);$('expDayBox').classList.toggle('off',!one)}
   box.classList.toggle('wide',plan);box.style.setProperty('--n',plan?r.cols:0);
-  box.innerHTML=r.html;box.scrollTop=keepScroll?top:0;box.scrollLeft=keepScroll?left:0;
+  box.innerHTML=r.html;box.scrollTop=keepScroll?top:0;box.scrollLeft=keepScroll?left:0;if(!keepScroll)$('expMsg').textContent='';
   $('expSum').textContent=`${r.days.length===1?DAYS[r.days[0]]:r.days.length+' dage'} · ${r.sum}`;
 }
-// Opened from Noter (protocol) or Tidsplan (schedule); the day or week on that page is the default
+// What to include: whole weeks (either or both) or one day
+function expChoice(){
+  const one=kindPicked('expMode')==='day';
+  return {days:one?[Math.min(MAXDAY,Math.max(1,Number($('expDaySel').value)||1))]:[...($('expW1').checked?[1,2,3,4,5]:[]),...($('expW2').checked?[6,7,8,9,10]:[])],blank:$('expBlank').checked};
+}
+$('expDaySel').innerHTML=`<optgroup label="Uge 1 · Byg">${[1,2,3,4,5].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup><optgroup label="Uge 2 · Rapport">${[6,7,8,9,10].map(d=>`<option value="${d}">${DAYS[d]}</option>`).join('')}</optgroup>`;
+// Opened from Noter (protocol) or Tidsplan (schedule); the day or week showing on that page is the default
 function openExport(doc){
-  let want;
-  if(doc==='plan'){expDay=planDay;want=planMode==='hour'?'day':planWeek===2?'w2':'w1';$('expDayLbl').textContent=`Den valgte dag (${DAYS[expDay]})`}
-  else{const picked=fDay!=='all';expDay=picked?Number(fDay):todayIdx()||focusDay();want=picked?'day':expDay>5?'w2':'w1';$('expDayLbl').textContent=`${picked?'Den valgte dag':todayIdx()?'I dag':'Kun'} (${DAYS[expDay]})`}
-  document.querySelectorAll('input[name=expScope]').forEach(r=>r.checked=r.value===want);
+  let day,one,wk;
+  if(doc==='plan'){day=planDay;one=planMode==='hour';wk=one?(day>5?2:1):planWeek}
+  else{one=fDay!=='all';day=one?Number(fDay):todayIdx()||focusDay();wk=day>5?2:1}
+  $('expDaySel').value=String(day);$('expW1').checked=wk!==2;$('expW2').checked=wk===2;
+  document.querySelectorAll('input[name=expMode]').forEach(r=>r.checked=r.value===(one?'day':'weeks'));
   document.querySelectorAll('input[name=expDoc]').forEach(r=>r.checked=r.value===doc);
   $('expDlg').showModal();renderExpPreview();
 }
 $('expBtn').onclick=()=>openExport('log');
 $('expPlanBtn').onclick=()=>openExport('plan');
-$('expDlg').addEventListener('change',()=>renderExpPreview());
+$('expDlg').addEventListener('change',e=>{
+  const id=e.target.id,mode=v=>{document.querySelector(`input[name=expMode][value=${v}]`).checked=true};
+  // Ticking a week or picking a day also selects that way of choosing; at least one week stays ticked
+  if(id==='expW1'||id==='expW2'){mode('weeks');if(!$('expW1').checked&&!$('expW2').checked)$(id==='expW1'?'expW2':'expW1').checked=true}
+  if(id==='expDaySel')mode('day');
+  renderExpPreview();
+});
 $('expCopy').onclick=async()=>{
   const {html,txt,days,doc}=expBuild();
   let ok=false;
@@ -2069,8 +2103,24 @@ $('expCopy').onclick=async()=>{
   if(!ok){try{const box=document.createElement('div');box.contentEditable='true';box.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';box.innerHTML=html;$('expDlg').appendChild(box);const r=document.createRange();r.selectNodeContents(box);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);ok=document.execCommand('copy');sel.removeAllRanges();box.remove()}catch(_){}}
   if(!ok){try{await navigator.clipboard.writeText(txt);ok=true}catch(_){}}
   if(ok){$('expDlg').close();toast(`${doc==='plan'?'Tidsplanen':'Protokollen'} er kopieret (${days.length===1?DAYS[days[0]]:days.length+' dage'}). Indsæt med Ctrl + V i Google Docs.`,false)}
-  else toast('Browseren blokerede kopieringen. Markér teksten i forhåndsvisningen, og kopiér med Ctrl + C.',false);
+  else $('expMsg').textContent='Browseren blokerede kopieringen. Markér teksten i forhåndsvisningen, og kopiér med Ctrl + C.';
 };
+
+// PDF: the browser's own print dialog does the work (choose "Gem som PDF" as the printer), so the PDF is the preview,
+// page for page, with the report's margins. Wide schedules are laid out on a landscape page.
+function printExport(){
+  const r=expBuild(),land=r.doc==='plan'&&r.cols>36,box=$('printBox');
+  box.innerHTML=r.html;
+  let st=document.getElementById('printPage');if(!st){st=document.createElement('style');st.id='printPage';document.head.appendChild(st)}
+  st.textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:2cm 2cm 2cm 2.5cm}`;
+  const title=document.title;
+  document.title=`${r.doc==='plan'?'Tidsplan':'Protokol'} - ${r.days.length===1?'dag '+r.days[0]:r.days.length===10?'alle dage':'uge '+(r.days[0]>5?2:1)}`; // becomes the suggested file name
+  document.body.classList.add('printing');
+  const done=()=>{window.removeEventListener('afterprint',done);setTimeout(()=>{document.body.classList.remove('printing');document.title=title;box.innerHTML=''},500)};
+  window.addEventListener('afterprint',done);
+  try{window.print()}catch(_){done();$('expMsg').textContent='Browseren kunne ikke åbne udskriftsdialogen.'}
+}
+$('expPdf').onclick=printExport;
 
 function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':h==='notes'?'notes':h==='board'?'board':'today';render()}
 window.addEventListener('hashchange',route);
