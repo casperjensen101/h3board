@@ -362,6 +362,19 @@ dialog::backdrop{background:rgba(10,13,24,.5)}
 .bkfile{display:block;margin-bottom:10px}
 .bkfile input{font-size:14px;max-width:100%}
 .bkinfo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--zone);font-size:14px;line-height:1.45}
+.dcstate{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:14px;font-weight:600}
+.dcstate::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.dcstate.on{color:#13703e}.dcstate.on::before{background:#178a4c}
+.dcstate.off{color:var(--mute)}
+.dclbl{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.dcrow{display:flex;gap:8px;margin-bottom:8px}
+.dcrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--card);color:var(--ink);font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.dcev{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.dcmsg{margin:12px 0 0;font-size:14px;min-height:1px}
+.dcmsg.good{color:#13703e;font-weight:600}.dcmsg.bad{color:#b3263a;font-weight:600}
+.dcrm{color:#b3263a;margin-left:auto}
+.dcrm.sure{background:color-mix(in srgb,#d1495b 12%,var(--card))}
+.bk>.bkrow{margin-top:12px}
 .bkinfo.err{background:color-mix(in srgb,#d1495b 12%,var(--card));color:#b3263a;font-weight:600}
 .meb[aria-expanded=true]{background:rgba(255,255,255,.22)}
 .meb{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 16px 5px 5px;border-radius:28px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;text-align:left;max-width:240px}
@@ -491,6 +504,7 @@ dialog.drawer[open]{display:flex}
         <div class="seen" id="seenBox"><h4>Sidst logget ind</h4><ul id="seenList"></ul></div>
         <button type="button" role="menuitem" id="mSwitch">Skift bruger</button>
         <button type="button" role="menuitem" id="mBackup">Backup og gendan</button>
+        <button type="button" role="menuitem" id="mDiscord">Discord-notifikationer</button>
         <a role="menuitem" id="mRepo" href="https://github.com/casperjensen101/h3board" target="_blank" rel="noopener noreferrer">GitHub-repo<span aria-hidden="true">↗</span></a>
         <button type="button" role="menuitem" class="lo" id="logout">Log ud</button>
       </div>
@@ -659,6 +673,24 @@ dialog.drawer[open]{display:flex}
       <p class="bkinfo" id="bkInfo" hidden></p>
       <div class="bkrow"><button class="btn warn" type="button" id="bkRestore" disabled>Gendan</button><button class="btn ghost" type="button" id="bkCancel" hidden>Annullér</button></div>
     </section>
+  </div>
+</dialog>
+<dialog id="discDlg" aria-labelledby="dcT">
+  <div class="dh"><div><small>Beskeder til jeres Discord-server</small><h2 id="dcT">Discord-notifikationer</h2></div><button class="x" type="button" id="dcX" aria-label="Luk">×</button></div>
+  <div class="exb bk">
+    <section>
+      <p class="dcstate off" id="dcState">Ikke forbundet endnu</p>
+      <label class="dclbl" for="dcUrl">Webhook-URL</label>
+      <div class="dcrow"><input id="dcUrl" type="password" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"><button class="btn ghost" type="button" id="dcShow">Vis</button></div>
+      <p class="note">Gemmes i databasen, som kun gruppens login kan læse. Læg den aldrig på GitHub.</p>
+    </section>
+    <section>
+      <h3>Send besked når</h3>
+      <div class="dcev" id="dcEvents"></div>
+      <p class="note">Beskeder sendes, når nogen laver ændringen på boardet. @-omtaler er slået fra, så ingen bliver pinget.</p>
+    </section>
+    <p class="dcmsg" id="dcMsg" role="status"></p>
+    <div class="bkrow"><button class="btn" type="button" id="dcSave">Gem</button><button class="btn ghost" type="button" id="dcTest">Send testbesked</button><button class="btn ghost dcrm" type="button" id="dcRemove" hidden>Fjern webhook</button></div>
   </div>
 </dialog>
 <dialog id="logDlg" class="drawer" aria-labelledby="logT">
@@ -1188,7 +1220,7 @@ async function patch(id,fields,canUndo=true){
   const t=tasks.find(x=>x._id===id);if(!t||!fs)return;
   if(canUndo&&fields.status==='done'&&stOf(t)!=='done'){confetti();setTimeout(()=>promptDoneNote(id),900)}
   const prev={};for(const k in fields)prev[k]=t[k]??null;
-  try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});logEvent((canUndo?'':'fortrød: ')+describe(t,{...t,...fields}),id,t.code);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
+  try{await updateDoc(doc(fs,'tasks',id),{...fields,...stamp()});logEvent((canUndo?'':'fortrød: ')+describe(t,{...t,...fields}),id,t.code);if(canUndo&&fields.status&&fields.status!==stOf({status:prev.status}))discTaskStatus({...t,...fields},fields.status);if(canUndo){undo={id,prev};toast(`${t.code||'Opgave'} gemt`,true)}}
   catch(e){fail(e)}
 }
 $('tUndo').onclick=async()=>{if(!undo)return;const u=undo;undo=null;$('toast').classList.remove('show');await patch(u.id,u.prev,false);toast('Ændring fortrudt',false)};
@@ -1220,7 +1252,7 @@ $('dSave').onclick=async()=>{
   $('dlg').close();
   if(editing==='new'){
     const n=tasks.filter(t=>/^N\d+$/.test(t.code||'')).length+1;
-    try{const code='N'+String(n).padStart(2,'0'),ref=await addDoc(collection(fs,'tasks'),{...v,code,created:Date.now(),...stamp()});logEvent(`tilføjede ${taskName(v)}`,ref&&ref.id,code);toast('Opgave tilføjet',false)}catch(e){fail(e)}
+    try{const code='N'+String(n).padStart(2,'0'),ref=await addDoc(collection(fs,'tasks'),{...v,code,created:Date.now(),...stamp()});logEvent(`tilføjede ${taskName(v)}`,ref&&ref.id,code);discSend('newtask',{title:`🆕 Ny opgave: ${code} · ${v.title||''}`,color:0x1240e0,day:Number(v.day)||0});toast('Opgave tilføjet',false)}catch(e){fail(e)}
   }else{
     const t=tasks.find(x=>x._id===editing);if(!t)return;
     const cur={...t,owner:ownerOK(t.owner)?t.owner:null,start:startOf(t),dur:durOf(t)},nz=x=>x==null?'':x;
@@ -1322,6 +1354,7 @@ async function addNote(kind,text,day,taskId){
   try{
     await addDoc(collection(fs,'notes'),{kind,text,day:Math.min(10,Math.max(1,Number(day)||1)),taskId:t?t._id:null,code:t?(t.code||null):null,by:me||null,at:Date.now(),solved:false,solution:''});
     logEvent(`skrev ${NWORD[kind]}${t?' på '+taskName(t):' i noterne for '+DAYS[day].split(' · ')[0].toLowerCase()}`,t?t._id:null,t?t.code:null);
+    discNote(kind,text,t||null,Math.min(10,Math.max(1,Number(day)||1)));
     return true;
   }catch(e){fail(e);return false}
 }
@@ -1385,7 +1418,7 @@ document.addEventListener('click',async e=>{
     else{const text=String(ed.text||'').trim().slice(0,2000);if(!text){focusNoteForm();return}upd={...base,text,kind:NKK.includes(ed.kind)?ed.kind:'prog'};
       if(upd.kind!=='prob')Object.assign(upd,{solved:false,solution:''});else if(n.solved){const sol=String(ed.sol||'').trim().slice(0,2000);upd.solution=sol;if(!sol)upd.solved=false}}
     nEdit=null;refreshNotesUI();
-    try{await updateDoc(doc(fs,'notes',id),upd);logEvent(ed.mode==='solve'?`markerede et problem som løst${where}`:`redigerede ${NWORD[upd.kind]}${where}`,t?t._id:null,t?t.code:null);toast(ed.mode==='solve'?'Problemet er markeret som løst':'Note gemt',false)}catch(err){fail(err)}
+    try{await updateDoc(doc(fs,'notes',id),upd);logEvent(ed.mode==='solve'?`markerede et problem som løst${where}`:`redigerede ${NWORD[upd.kind]}${where}`,t?t._id:null,t?t.code:null);if(ed.mode==='solve')discSolved(n,upd.solution);toast(ed.mode==='solve'?'Problemet er markeret som løst':'Note gemt',false)}catch(err){fail(err)}
   }
 });
 
@@ -1711,9 +1744,83 @@ $('bkDl').onclick=()=>{if(!loadedT||!loadedM){toast('Vent til boardet er indlæs
 $('bkX').onclick=()=>$('bkDlg').close();
 $('mBackup').onclick=()=>{setMenu(false);openBackup()};
 $('mRepo').onclick=()=>setMenu(false);
+// ---------- Discord-notifikationer ----------
+// The webhook URL is stored in Firestore (settings/discord), which only the group login can read. Never in the code.
+const DISC_EV=[['done','✅ Opgave færdig',true],['prob','⚠️ Nyt problem',true],['solved','🔧 Problem løst',true],['dec','📌 Ny beslutning',true],['prog','📝 Nyt fremskridt',false],['newtask','🆕 Ny opgave',false],['status','↔️ Opgave flyttet (alle statusskift)',false]];
+const DISC_RE=/^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,25}\/[A-Za-z0-9_-]{20,120}$/;
+let discCfg={},discQ=[],discBusy=false;
+const discDefaults=()=>Object.fromEntries(DISC_EV.map(([k,,on])=>[k,on]));
+const discOn=ev=>!!(discCfg.url&&DISC_RE.test(discCfg.url)&&{...discDefaults(),...(discCfg.events||{})}[ev]);
+const dTrim=(t,n)=>{t=String(t||'').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+function discPost(url,body){return fetch(url+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'H3Board',allowed_mentions:{parse:[]},...body})})}
+function discPump(){
+  if(discBusy||!discQ.length)return;discBusy=true;
+  const body=discQ.shift();
+  discPost(discCfg.url,body).catch(()=>{}).finally(()=>setTimeout(()=>{discBusy=false;discPump()},700));
+}
+function discSend(ev,emb){
+  if(!discOn(ev))return;
+  const who=memberOf(me),board=location.origin+location.pathname;
+  discQ.push({embeds:[{...emb,title:dTrim(emb.title,250),description:emb.description?dTrim(emb.description,1800):undefined,url:board,author:{name:who?who.name:'Nogen fra gruppen'},timestamp:new Date().toISOString(),footer:{text:'H3Board'+(emb.day?' · '+DAYS[emb.day]:'')}}]});
+  if(discQ.length>20)discQ.splice(0,discQ.length-20);
+  discPump();
+}
+const tLabel=t=>t?`${t.code?t.code+' · ':''}${t.title||''}`:'';
+function discTaskStatus(t,status){
+  if(!t)return;
+  if(status==='done')discSend('done',{title:`✅ Færdig: ${tLabel(t)}`,color:0x178a4c,day:dayN(t)});
+  else discSend('status',{title:`↔️ ${tLabel(t)}`,description:`Flyttet til **${ST[STK.indexOf(status)]?.[1]||status}**`,color:0x566078,day:dayN(t)});
+}
+function discNote(kind,text,t,day){
+  const map={prob:['prob','⚠️ Nyt problem',0xd1495b],dec:['dec','📌 Ny beslutning',0x7b3fe4],prog:['prog','📝 Fremskridt',0x178a4c]}[kind];if(!map)return;
+  discSend(map[0],{title:`${map[1]}${t?': '+tLabel(t):''}`,description:text,color:map[2],day});
+}
+function discSolved(n,sol){
+  const t=n.taskId&&tasks.find(x=>x._id===n.taskId);
+  discSend('solved',{title:`🔧 Problem løst${t?': '+tLabel(t):''}`,color:0x1240e0,day:n.day,fields:[{name:'Problem',value:dTrim(n.text,1000)||'–'},{name:'Løsning',value:dTrim(sol,1000)||'–'}]});
+}
+// Settings dialog
+function discRender(){
+  const has=!!discCfg.url,m=memberOf(discCfg.by);
+  $('dcState').className='dcstate '+(has?'on':'off');
+  $('dcState').textContent=has?`Forbundet${m?` · sat op af ${m.name}`:''}${discCfg.at?' · '+whenTxt(discCfg.at):''}`:'Ikke forbundet endnu';
+  $('dcUrl').value=discCfg.url||'';$('dcUrl').type='password';$('dcShow').textContent='Vis';
+  const ev={...discDefaults(),...(discCfg.events||{})};
+  $('dcEvents').innerHTML=DISC_EV.map(([k,l])=>`<label class="chk"><input type="checkbox" data-dce="${k}"${ev[k]?' checked':''}> ${esc(l)}</label>`).join('');
+  $('dcRemove').hidden=!has;$('dcMsg').textContent='';$('dcMsg').className='dcmsg';
+}
+function openDiscord(){discRender();$('discDlg').showModal()}
+const dcMsg=(t,bad)=>{$('dcMsg').textContent=t;$('dcMsg').className='dcmsg'+(bad?' bad':' good')};
+$('dcShow').onclick=()=>{const i=$('dcUrl'),show=i.type==='password';i.type=show?'text':'password';$('dcShow').textContent=show?'Skjul':'Vis'};
+$('dcTest').onclick=async()=>{
+  const url=$('dcUrl').value.trim();
+  if(!DISC_RE.test(url)){dcMsg('Det ligner ikke en Discord-webhook. Den skal starte med https://discord.com/api/webhooks/',true);return}
+  $('dcTest').disabled=true;dcMsg('Sender…');
+  try{const r=await discPost(url,{embeds:[{title:'🔔 Testbesked fra H3Board',description:'Discord-notifikationerne virker.',color:0x1240e0,author:{name:memberOf(me)?.name||'H3Board'},url:location.origin+location.pathname,timestamp:new Date().toISOString()}]});
+    if(r.ok)dcMsg('Testbeskeden er sendt. Tjek kanalen i Discord.');
+    else dcMsg(r.status===401||r.status===404?'Webhooken findes ikke. Den er måske slettet, eller URL\'en er forkert.':r.status===429?'Discord beder os vente lidt. Prøv igen om et øjeblik.':`Discord svarede med fejl ${r.status}.`,true);
+  }catch(_){dcMsg('Kunne ikke nå Discord. Tjek internetforbindelsen.',true)}
+  $('dcTest').disabled=false;
+};
+$('dcSave').onclick=async()=>{
+  if(!canEdit()||!fs)return;
+  const url=$('dcUrl').value.trim();
+  if(url&&!DISC_RE.test(url)){dcMsg('Det ligner ikke en Discord-webhook. Den skal starte med https://discord.com/api/webhooks/',true);return}
+  const events={};document.querySelectorAll('[data-dce]').forEach(c=>events[c.dataset.dce]=c.checked);
+  try{const first=!discCfg.url&&url;await setDoc(doc(fs,'settings','discord'),{url,events,by:me||null,at:Date.now()});
+    logEvent(url?(first?'forbandt boardet med Discord':'ændrede Discord-notifikationerne'):'fjernede Discord-webhooken');
+    $('discDlg').close();toast(url?'Discord-notifikationer gemt':'Discord-webhooken er fjernet',false)}catch(e){fail(e)}
+};
+$('dcRemove').onclick=async()=>{
+  const b=$('dcRemove');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Klik igen for at fjerne';return}
+  b.classList.remove('sure');b.textContent='Fjern webhook';$('dcUrl').value='';$('dcSave').click();
+};
+$('dcX').onclick=()=>$('discDlg').close();
+$('mDiscord').onclick=()=>{setMenu(false);openDiscord()};
+
 
 let auth=null,unsubs=[],timer=null;
-function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];logEntries=[];notesArr=[];prevNotes=null;nEdit=null;prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;loadedH=false;failed=false}
+function stopData(){unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];discCfg={};discQ=[];logEntries=[];notesArr=[];prevNotes=null;nEdit=null;prevTasks=null;prevMembers=null;prevHours=null;clearTimeout(timer);tasks=[];members=[];hours={};drag=null;loadedT=false;loadedM=false;loadedH=false;failed=false}
 function startData(){
   setSync('Forbinder…');
   {const st=$('state');st.hidden=false;st.className='state spin';st.textContent='Henter boardet…'}
@@ -1728,6 +1835,7 @@ function startData(){
     lastFromCache=!!s.metadata.fromCache;lastPending=!!s.metadata.hasPendingWrites;if(!s.metadata.fromCache)serverSeen=true;checkOffline();
     if(loadedT&&loadedM)clearTimeout(timer);render();
   },onErr));
+  unsubs.push(onSnapshot(doc(fs,'settings','discord'),s=>{discCfg=s.exists()?(s.data()||{}):{};if($('discDlg').open&&!$('dcUrl').matches(':focus'))discRender()},()=>{discCfg={}}));
   unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{const d=s.exists()?s.data():null;onHoursChange(d,s.metadata&&s.metadata.hasPendingWrites);hours=(d&&d.days)||{};loadedH=true;render()},()=>{loadedH=true;render()}));
   unsubs.push(onSnapshot(collection(fs,'notes'),s=>{onNoteChanges(s);notesArr=s.docs.map(x=>({...x.data(),_id:x.id}));render();refreshNotesUI()},()=>{}));
   unsubs.push(onSnapshot(query(collection(fs,'log'),orderBy('at','desc'),limit(60)),s=>{logEntries=s.docs.map(x=>({...x.data(),_id:x.id}));updateLogBadge();if($('logDlg').open)renderLog()},()=>{}));
@@ -1739,7 +1847,7 @@ function startData(){
 }
 function lock(on){
   if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
-  document.body.classList.toggle('locked',on);if(on)document.body.classList.remove('loading');$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();if($('notesDlg').open)$('notesDlg').close();$('logBadge').hidden=true;$('notesBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
+  document.body.classList.toggle('locked',on);if(on)document.body.classList.remove('loading');$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();if($('notesDlg').open)$('notesDlg').close();if($('discDlg').open)$('discDlg').close();$('logBadge').hidden=true;$('notesBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
   if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
