@@ -82,8 +82,8 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 /* ---------- frame ---------- */
 /* The frame fills the window: the sidebar stays put with brand on top and account at the bottom, only its middle and the content scroll */
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%}
-.side{min-height:0;background:var(--card);border-right:1px solid var(--line);padding:16px 12px 8px;display:flex;flex-direction:column;gap:14px}
-.sbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -12px;padding:2px 12px 6px;display:flex;flex-direction:column;gap:14px}
+.side{min-height:0;background:var(--card);border-right:1px solid var(--line);padding:14px 12px 8px;display:flex;flex-direction:column;gap:14px}
+.sbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:0 -12px;padding:2px 12px 6px;display:flex;flex-direction:column;gap:10px}
 .main{min-height:0;overflow-y:auto;padding:0 28px 40px}
 
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 0 8px}
@@ -103,8 +103,8 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 @keyframes cdot{0%,100%{opacity:.25}50%{opacity:1}}
 
 .snav,.views,.tools{display:flex;flex-direction:column;gap:2px}
-.tools{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.navi{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
+.tools{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.navi{display:flex;align-items:center;gap:10px;width:100%;height:31px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;cursor:pointer;text-align:left;white-space:nowrap}
 .navi svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .navi:hover{background:var(--zone);color:var(--ink)}
 .navi[aria-selected=true]{background:var(--zone);color:var(--ink);font-weight:600}
@@ -119,7 +119,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 #members .note{padding:4px 10px 8px}
 .mem{display:flex;align-items:center;border-radius:8px}
 .mem:hover,.mem.on{background:var(--zone)}
-.pick{flex:1;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
+.pick{flex:1;display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border:0;background:none;cursor:pointer;text-align:left;border-radius:8px}
 .pick>span:not(.av):not(.avw){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .mem.on .pick>span:not(.av):not(.avw){font-weight:600}
 .pick small{flex:none;color:var(--mute);font-size:12px}
@@ -192,7 +192,7 @@ h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.state.spin::before{animation-duration:2.4s}}
 .loading .snav,.loading .team,.loading .prog,.loading .acct{visibility:hidden}
-.loading .bar,.loading #vBoard,.loading #vPlan,.loading #vNotes{display:none!important}
+.loading .bar,.loading #vBoard,.loading #vPlan,.loading #vNotes,.loading #vHome{display:none!important}
 .locked .app{grid-template-columns:minmax(0,1fr)}
 .locked .side,.locked .bar{display:none}
 .login{max-width:380px;margin:14vh auto 60px;padding:32px 28px 24px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -481,6 +481,78 @@ dialog.drawer[open]{display:flex}
 .nsec{font-size:12px;font-weight:600;color:var(--mute);margin:8px 0}
 .nsec span{font-weight:400}
 
+/* ---------- overview ---------- */
+.htitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.htitle h2{font-size:18px;font-weight:700}
+.htitle span{color:var(--mute);font-size:13px}
+.hfacts{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 2px 14px;color:var(--mute);font-size:13px}
+.hfacts b{color:var(--ink);font-weight:600}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;max-width:1280px;padding-bottom:28px}
+.hmain,.hside{display:grid;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 6px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.panel h3{font-size:14px}
+.panel h3 span{margin-left:6px;font-weight:400;font-size:13px;color:var(--mute)}
+.plink{flex:none;border:0;background:none;padding:0;color:var(--cobi);font-size:12px;font-weight:500;cursor:pointer;border-radius:3px}
+.plink:hover{text-decoration:underline}
+.hempty{margin:0;padding:8px 0 10px;color:var(--mute);font-size:13px;list-style:none}
+.mut{color:var(--mute);font-size:13px}
+.stp{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.stp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.tlink{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px}
+.tlink:hover{text-decoration:underline}
+.tlink b{font-weight:600}
+.hnow{list-style:none;margin:0;padding:0}
+.hnow li{display:grid;grid-template-columns:28px 76px minmax(0,1fr);gap:0 10px;align-items:center;min-height:50px;padding:7px 0;border-top:1px solid var(--line)}
+.hnow li:first-child{border-top:0}
+.hnow .av{width:28px;height:28px;font-size:11px}
+.nwn{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nwt{line-height:1.45}
+.nw1{display:flex;align-items:baseline;gap:12px}
+.nw1 .tlink{flex:1}
+.nwm{flex:none;display:inline-flex;align-items:center;gap:12px;font-size:12px;color:var(--mute);white-space:nowrap}
+.nwm em{font-style:normal;font-weight:600;color:var(--badi)}
+.nw2{display:flex;align-items:baseline;gap:5px;font-size:12px;color:var(--mute);white-space:nowrap}
+.nw2 .tlink{font-size:12px;color:var(--mute)}
+.nw2 .tlink b{font-weight:500}
+.trow{display:grid;grid-template-columns:88px minmax(0,1fr) 104px auto;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:left;cursor:pointer;font-size:13px;color:var(--ink)}
+.trow:first-child{border-top:0}
+.trow:hover .tn{text-decoration:underline}
+.trow:focus-visible{outline-offset:-2px}
+.tw{font-size:12px;color:var(--mute);white-space:nowrap}
+.tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn b{font-weight:600}
+.trow.done .tn{color:var(--mute)}
+.to{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.to .av{width:20px;height:20px;font-size:9px}
+.to span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-width:92px}
+.ts em{font-style:normal;font-size:12px;font-weight:600;color:var(--badi);white-space:nowrap}
+.hside .nitem{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;margin:0}
+.hside .nitem:first-child{border-top:0}
+.hlogl{list-style:none;margin:0;padding:0}
+.hlogl li+li{border-top:1px solid var(--line)}
+.hlog{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;padding:9px 0;text-align:left;font-size:13px;line-height:1.45;cursor:pointer;color:var(--ink)}
+.hlog[disabled]{cursor:default}
+.hlog:hover:not([disabled]) span{text-decoration:underline}
+.hlog b{font-weight:600}
+.hlog small{display:block;color:var(--mute);font-size:12px;text-decoration:none}
+.hlog small i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cobi);margin-right:6px;vertical-align:1px}
+@media(max-width:1100px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.trow{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.trow .tn{grid-column:1;grid-row:1;white-space:normal}
+.trow .ts{grid-column:2;grid-row:1;min-width:0}
+.trow .tw{grid-column:1;grid-row:2}
+.trow .to{grid-column:2;grid-row:2;justify-content:flex-end}
+.hnow li{grid-template-columns:28px minmax(0,1fr);align-items:start}
+.nwn{line-height:28px}
+.nwt{grid-column:1/-1;padding-top:2px}
+.nw1{flex-wrap:wrap;gap:0 12px}
+.nw1 .tlink{flex:1 1 100%;white-space:normal}
+.nw2{white-space:normal;flex-wrap:wrap}
+}
+
 /* ---------- notes page ---------- */
 .npage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;max-width:1180px;padding:2px 0 28px}
 .nside{position:sticky;top:72px}
@@ -574,7 +646,9 @@ html,body{height:auto}
 }
 @media(max-width:600px){
 .tools .navi>span:not(.lbadge){display:none}
-.views .navi{padding:0 10px;gap:6px}
+.views{flex:1;overflow-x:auto;scrollbar-width:none}
+.views .navi{flex:none;padding:0 7px;gap:5px;font-size:13px}
+.htitle{flex-basis:100%}
 .views .navi svg{display:none}
 .rail{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:1px 16px;flex-basis:calc(100% + 32px)}
 .rail::-webkit-scrollbar{display:none}
@@ -609,6 +683,7 @@ html,body{height:auto}
   <div class="sbody">
   <nav class="snav" aria-label="Boardet">
     <div class="views" role="tablist" aria-label="Visning">
+      <button class="tab navi" type="button" role="tab" id="tHome" data-v="today"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.3 8 2.8l5.5 4.5v6.2h-3.6V9.6H6.1v3.9H2.5z"/></svg>Overblik</button>
       <button class="tab navi" type="button" role="tab" id="tBoard" data-v="board"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="1"/><rect x="6.4" y="2.5" width="3.2" height="6.5" rx="1"/><rect x="10.8" y="2.5" width="3.2" height="9" rx="1"/></svg>Kanban</button>
       <button class="tab navi" type="button" role="tab" id="tPlan" data-v="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>Tidsplan</button>
       <button class="tab navi" type="button" role="tab" id="tNotes" data-v="notes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg><span>Noter</span><span class="lbadge" id="notesBadge" hidden></span></button>
@@ -650,6 +725,7 @@ html,body{height:auto}
 
 <main class="main">
   <div class="bar">
+    <div class="htitle" id="hTitle" hidden></div>
     <div class="rail" id="fDay" role="group" aria-label="Filtrér efter dag"></div>
     <div class="pmode" id="pmodeBox" hidden>
       <div class="tabs" role="tablist" aria-label="Visning af tidsplan">
@@ -678,6 +754,20 @@ html,body{height:auto}
   </form>
   <div class="state spin" id="state">Henter boardet…</div>
   <div id="vBoard" class="scroll snap" hidden><div class="cols" id="cols"></div></div>
+  <div id="vHome" hidden>
+    <p class="hfacts" id="hFacts"></p>
+    <div class="hgrid">
+      <div class="hmain">
+        <section class="panel" id="hNowBox"><div class="ph"><h3 id="hNowT">Lige nu</h3><button class="plink" type="button" data-go="plan">Åbn i tidsplanen</button></div><ul class="hnow" id="hNow"></ul></section>
+        <section class="panel"><div class="ph"><h3 id="hDayT">Dagens opgaver</h3><button class="plink" type="button" data-go="board">Åbn i Kanban</button></div><div id="hDay"></div></section>
+        <section class="panel" id="hLateBox" hidden><div class="ph"><h3 id="hLateT">Ikke færdige fra tidligere dage</h3></div><div id="hLate"></div></section>
+      </div>
+      <aside class="hside">
+        <section class="panel"><div class="ph"><h3 id="hProbT">Uløste problemer</h3><button class="plink" type="button" data-go="open">Åbn i Noter</button></div><ul class="nlist" id="hProb"></ul></section>
+        <section class="panel"><div class="ph"><h3>Seneste ændringer</h3><button class="plink" type="button" data-go="log">Se hele historikken</button></div><ul class="hlogl" id="hLog"></ul></section>
+      </aside>
+    </div>
+  </div>
   <div id="vNotes" hidden>
     <div class="npage">
       <div class="nfeed">
@@ -1286,10 +1376,10 @@ function render(){
   else if(ready&&old.length){setState(`<p style="margin:0 0 12px"><b>En enklere plan er klar.</b> De ${old.length} detaljerede startopgaver kan erstattes af ${SEED.length} samlede: én opgave pr. server eller job pr. dag, med alle krav som tjekliste i opgavens detaljer. Gruppemedlemmer og opgaver, I selv har tilføjet, bliver bevaret.${touched?` <b>${touched} af de gamle opgaver er tildelt eller i gang; det følger ikke med over.</b>`:''}</p><button class="btn" type="button" id="migrateBtn">Skift til planen med ${SEED.length} opgaver</button>`,true)}
   else if(ready&&enTasks.length){setState(`<p style="margin:0 0 12px"><b>Opgaverne er stadig på engelsk.</b> ${enTasks.length} startopgaver kan oversættes til dansk. Ansvarlige, status og dage bliver ikke ændret, og tekst, I selv har rettet, bliver stående.</p><button class="btn" type="button" id="trBtn">Oversæt opgaverne til dansk</button>`,true)}
   else if(ready)$('state').hidden=true;
-  $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';$('vNotes').hidden=!ready||view!=='notes';$('tNotes').setAttribute('aria-selected',view==='notes');$('q').placeholder=view==='notes'?'Søg i noter':'Søg i opgaver';
+  $('vBoard').hidden=!ready||view!=='board';$('vPlan').hidden=!ready||view!=='plan';$('vNotes').hidden=!ready||view!=='notes';$('vHome').hidden=!ready||view!=='today';$('tHome').setAttribute('aria-selected',view==='today');$('hTitle').hidden=view!=='today';$('tNotes').setAttribute('aria-selected',view==='notes');$('q').placeholder=view==='notes'?'Søg i noter':'Søg i opgaver';
   $('tBoard').setAttribute('aria-selected',view==='board');$('tPlan').setAttribute('aria-selected',view==='plan');
-  $('fDay').hidden=view==='plan';$('pmodeBox').hidden=view!=='plan';
-  if(ready){view==='board'?renderBoard():view==='notes'?renderNotesPage():renderPlan()}
+  $('fDay').hidden=view==='plan'||view==='today';$('pmodeBox').hidden=view!=='plan';
+  if(ready){view==='board'?renderBoard():view==='notes'?renderNotesPage():view==='today'?renderHome():renderPlan()}
 }
 
 let tt=null;
@@ -1476,7 +1566,7 @@ function renderNotesDrawer(){
 }
 function notesSeen(){try{return Number(localStorage.getItem('h3board-notesseen'))||0}catch(_){return 0}}
 function updateNotesBadge(){const s=notesSeen(),n=notesArr.filter(x=>Number(x.at)>s&&!(x.by&&x.by===me)).length;$('notesBadge').hidden=!n;$('notesBadge').textContent=n>9?'9+':String(n);$('tNotes').setAttribute('aria-label',n?`Noter, ${n} nye`:'Noter')}
-function refreshNotesUI(){updateNotesBadge();if($('dlg').open)renderTaskNotes();if($('notesDlg').open)renderNotesDrawer();if(view==='notes'&&!$('vNotes').hidden)renderNotesPage()}
+function refreshNotesUI(){updateNotesBadge();if($('dlg').open)renderTaskNotes();if($('notesDlg').open)renderNotesDrawer();if(view==='notes'&&!$('vNotes').hidden)renderNotesPage();if(view==='today'&&!$('vHome').hidden)renderHome()}
 function openNotes(day){
   if(day)nDaySel=day;else if(!nDaySel)nDaySel=todayIdx()||planDay;
   nEdit=null;nDelArm=null;renderNotesDrawer();if(!$('notesDlg').open)$('notesDlg').showModal();
@@ -1567,6 +1657,78 @@ $('pnComp').onsubmit=async e=>{
   btn.disabled=false;if(ok){ta.value='';document.querySelector('input[name=pnKind][value=prog]').checked=true;toast('Note tilføjet',false)}
 };
 $('pnText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('pnComp').requestSubmit()}});
+// ---------- Overblik: hvad sker der lige nu ----------
+// One page that answers "what do I need to know right now": who is on what according to the time plan,
+// today's tasks, anything left over from earlier days, unsolved problems and the latest changes.
+// The team list and the search field filter it like the other views.
+const DUE=new Date(2026,11,13,11,0).getTime(); // hand-in: 13/12 at 11:00
+function focusDay(){const k=localKey(new Date());for(let d=1;d<=MAXDAY;d++)if(DATES[d]>=k)return d;return MAXDAY}
+const stPill=t=>{const i=STK.indexOf(stOf(t));return `<span class="stp" style="--c:${ST[i][2]}">${ST[i][1]}</span>`};
+const tLink=t=>`<button class="tlink" type="button" data-id="${esc(t._id)}"><b>${esc(t.code||'')}</b> ${esc(t.title||'')}</button>`;
+function dueFact(){
+  const ms=DUE-Date.now();if(ms<=0)return '<span><b>Afleveringsfristen</b> er passeret</span>';
+  const h=ms/3600000,v=h>=48?`${Math.floor(h/24)} dage`:h>=1?`${Math.floor(h)} time${Math.floor(h)===1?'':'r'}`:`${Math.max(1,Math.floor(ms/60000))} min.`;
+  return `<span><b>${v}</b> til aflevering</span>`;
+}
+function renderHome(){
+  const D=focusDay(),key=localKey(new Date()),isToday=DATES[D]===key,H=hrsOf(D),nd=new Date(),now=nd.getHours()*60+nd.getMinutes();
+  $('hTitle').innerHTML=`<h2>Overblik</h2><span>${isToday?'I dag':key>DATES[MAXDAY]?'Sidste dag':'Næste arbejdsdag'} · ${esc(DAYS[D])}</span>`;
+  const all=tasks.filter(t=>dayN(t)===D),dn=all.filter(t=>stOf(t)==='done').length;
+  const open=notesArr.filter(noteOpen).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('hFacts').innerHTML=`<span>Arbejdstid <b>${hm(H.s)}–${hm(H.e)}</b></span><span><b>${dn} af ${all.length}</b> af dagens opgaver færdige</span><span><b>${open.length}</b> uløst${open.length===1?'':'e'} problem${open.length===1?'':'er'}</span>${dueFact()}`;
+
+  // Right now: each member's task according to the time plan (shared tasks count for everyone)
+  const working=isToday&&now>=H.s&&now<H.e;
+  $('hNowT').innerHTML=working?`Lige nu <span>${hm(now)}</span>`:isToday&&now>=H.e?'Dagen er slut':'Dagens start';
+  const who=fWho!=='all'&&fWho!=='*'&&fWho!=='none'?members.filter(m=>m._id===fWho):members;
+  $('hNowBox').hidden=!who.length;
+  $('hNow').innerHTML=who.map(m=>{
+    const mine=all.filter(t=>(t.owner===m._id||t.owner==='*')&&startOf(t)!=null).sort((a,b)=>startOf(a)-startOf(b));
+    const left=all.filter(t=>t.owner===m._id&&stOf(t)!=='done').length;
+    let l1,l2='';
+    if(!mine.length)l1=`<span class="mut">Ingen planlagte opgaver${isToday?' i dag':''}</span>`;
+    else if(!isToday||now<H.s){const f=mine[0];l1=tLink(f);l2=`Starter ${hm(startOf(f))}`}
+    else if(now>=H.e)l1=`<span class="mut">${left?`${left} opgave${left>1?'r':''} er ikke færdig${left>1?'e':''}`:'Alle egne opgaver er færdige'}</span>`;
+    else{
+      // What the plan says now, and what is actually in progress: a started task wins over a slot that has not been started
+      const slot=mine.filter(t=>startOf(t)<=now&&now<startOf(t)+durOf(t)).sort((a,b)=>(stOf(a)==='done'?1:0)-(stOf(b)==='done'?1:0)||(a.owner==='*'?1:0)-(b.owner==='*'?1:0))[0];
+      const busy=t=>stOf(t)==='doing'||stOf(t)==='test',own=mine.filter(t=>t.owner===m._id);
+      const started=own.filter(busy).sort((a,b)=>startOf(b)-startOf(a))[0];
+      const missed=own.filter(t=>stOf(t)==='todo'&&startOf(t)+durOf(t)<=now)[0];
+      const nx=mine.find(t=>startOf(t)>now);
+      const cur=slot&&busy(slot)?slot:started||(slot&&stOf(slot)==='todo'?slot:missed||null);
+      if(cur){
+        const over=startOf(cur)+durOf(cur)<=now;
+        l1=`${tLink(cur)}<span class="nwm">${hm(startOf(cur))}–${hm(startOf(cur)+durOf(cur))}${over?'<em>Over tid</em>':''}${stPill(cur)}</span>`;
+        if(slot&&slot!==cur&&stOf(slot)!=='done')l2=`Planlagt nu ${tLink(slot)}`;else if(nx)l2=`Derefter ${hm(startOf(nx))} ${tLink(nx)}`;
+      }else{
+        l1=`<span class="mut">${nx?`Ingen opgave før ${hm(startOf(nx))}`:own.length&&own.every(t=>stOf(t)==='done')?'Dagens opgaver er færdige':'Ikke flere planlagte opgaver i dag'}</span>`;
+        if(nx)l2=`Derefter ${hm(startOf(nx))} ${tLink(nx)}`;
+      }
+    }
+    return `<li><span class="avw${isOn(m)?'':' idle'}">${avatar(m)}${isOn(m)?'<i class="ondot"></i>':''}</span><b class="nwn">${esc(m.name)}</b><div class="nwt"><div class="nw1">${l1}</div>${l2?`<div class="nw2">${l2}</div>`:''}</div></li>`;
+  }).join('');
+
+  // Today's tasks, then anything unfinished from earlier days
+  const late=t=>isToday&&stOf(t)!=='done'&&startOf(t)!=null&&startOf(t)+durOf(t)<=now;
+  const row=(t,lead)=>{const m=memberOf(t.owner);return `<button class="trow${stOf(t)==='done'?' done':''}" type="button" data-id="${esc(t._id)}"><span class="tw">${lead}</span><span class="tn"><b>${esc(t.code||'')}</b> ${esc(t.title||'')}</span><span class="to">${m?avatar(m)+`<span>${esc(m.name)}</span>`:t.owner==='*'?AV_ALL+'<span>Alle</span>':'<span>Ikke tildelt</span>'}</span><span class="ts">${late(t)?'<em>Over tid</em>':''}${stPill(t)}</span></button>`};
+  const day=all.filter(t=>visible(t,true)).sort(byPlan);
+  $('hDayT').innerHTML=`Dagens opgaver <span>${dn}/${all.length} færdige</span>`;
+  $('hDay').innerHTML=day.map(t=>{const s=startOf(t);return row(t,s!=null?`${hm(s)}–${hm(s+durOf(t))}`:'Uden tid')}).join('')||`<p class="hempty">${all.length?'Ingen af dagens opgaver passer til filteret.':'Ingen opgaver på denne dag.'}</p>`;
+  const old=tasks.filter(t=>dayN(t)&&dayN(t)<D&&stOf(t)!=='done'&&visible(t,true)).sort(byPlan);
+  $('hLateBox').hidden=!old.length;
+  $('hLateT').innerHTML=`Ikke færdige fra tidligere dage <span>${old.length}</span>`;
+  $('hLate').innerHTML=old.map(t=>row(t,`Dag ${dayN(t)}`)).join('');
+
+  // Unsolved problems (newest three) and the latest changes; a dot marks changes you have not seen in Historik
+  $('hProbT').innerHTML=`Uløste problemer <span>${open.length}</span>`;
+  $('hProb').innerHTML=open.slice(0,3).map(n=>noteHTML(n,true)).join('')+(open.length>3?`<li><button class="plink" type="button" data-go="open">${open.length-3} flere i Noter</button></li>`:'')||'<li class="hempty">Ingen uløste problemer.</li>';
+  const seen=logSeen();
+  $('hLog').innerHTML=logEntries.slice(0,6).map(e=>{const m=memberOf(e.by),ok=e.taskId&&tasks.some(t=>t._id===e.taskId),nw=Number(e.at)>seen&&!(e.by&&e.by===me);
+    return `<li><button class="hlog${nw?' new':''}" type="button" ${ok?`data-id="${esc(e.taskId)}"`:'disabled'}>${m?avatar(m):'<span class="av" style="background:#8a93a8">?</span>'}<span><b>${m?esc(m.name):'Nogen'}</b> ${esc(e.text)}<small>${nw?'<i title="Ny siden du sidst åbnede Historik"></i>':''}${esc(whenTxt(e.at))}</small></span></button></li>`}).join('')||'<li class="hempty">Ingen ændringer endnu.</li>';
+}
+// The clock moves on: refresh once a minute while the page is showing (not while a note is being edited)
+setInterval(()=>{if(view==='today'&&!$('vHome').hidden&&!nEdit&&document.visibilityState==='visible')renderHome()},60000);
 $('nX').onclick=()=>$('notesDlg').close();
 $('notesDlg').addEventListener('close',()=>{nEdit=null;nDelArm=null;nPin=null;$('nPrompt').hidden=true});
 // After you mark a task as done: open Noter with that task picked, as a reminder to document it
@@ -1621,7 +1783,7 @@ function openCm(id,x,y,from){
   const f=m.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true});
 }
 document.addEventListener('contextmenu',e=>{
-  const el=e.target.closest('.card[data-id],.gbar[data-bar],.chip[data-id]');
+  const el=e.target.closest('.card[data-id],.gbar[data-bar],.chip[data-id],.trow[data-id]');
   if(!el||el.closest('dialog')){closeCm();return}
   e.preventDefault();
   let x=e.clientX,y=e.clientY;if(!x&&!y){const r=el.getBoundingClientRect();x=r.left+12;y=r.top+Math.min(r.height,40)}
@@ -1705,7 +1867,8 @@ document.addEventListener('click',e=>{
   const wb=e.target.closest('.wkb');if(wb){planWeek=Number(wb.dataset.wk)===2?2:1;loadWk=null;render();return}
   const dj=e.target.closest('[data-jump]');if(dj){planDay=Number(dj.dataset.jump)||1;planWeek=planDay>5?2:1;setPlanMode('hour');return}
   const fd=e.target.closest('[data-fday]');if(fd){const v=fd.dataset.fday;fDay=v==='all'||fDay===v?'all':v;if(fDay!=='all'){planDay=Number(fDay);planWeek=planDay>5?2:1}render();return}
-  const c=e.target.closest('.card,.chip');if(c){openTask(c.dataset.id);return}
+  const go=e.target.closest('[data-go]');if(go){const g=go.dataset.go;if(g==='log')openLog();else if(g==='plan'){planDay=focusDay();planWeek=planDay>5?2:1;planMode='hour';location.hash='plan'}else if(g==='open'){nKindF='open';location.hash='notes'}else location.hash=g;return}
+  const c=e.target.closest('.card,.chip,.trow[data-id],.tlink[data-id],.hlog[data-id]');if(c){openTask(c.dataset.id);return}
   const p=e.target.closest('[data-who]');if(p){const w=p.dataset.who;fWho=w==='all'||fWho===w?'all':w;render();return}
   const r=e.target.closest('[data-rm]');if(r)removeMember(r);
   const v=e.target.closest('.tab');if(v){location.hash=v.dataset.v}
@@ -1810,7 +1973,7 @@ $('expDl').onclick=()=>{
   $('expDlg').close();toast(`${name} er hentet. Åbn den i Word, eller upload den til Google Docs.`,false);
 };
 
-function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':h==='notes'?'notes':'board';render()}
+function route(){const h=location.hash.slice(1);view=h==='plan'?'plan':h==='notes'?'notes':h==='board'?'board':'today';render()}
 window.addEventListener('hashchange',route);
 route();
 
@@ -2060,7 +2223,7 @@ function startData(){
   unsubs.push(onSnapshot(doc(fs,'settings','discord'),s=>{discCfg=s.exists()?(s.data()||{}):{};if($('discDlg').open&&!$('dcUrl').matches(':focus'))discRender()},()=>{discCfg={}}));
   unsubs.push(onSnapshot(doc(fs,'settings','hours'),s=>{const d=s.exists()?s.data():null;onHoursChange(d,s.metadata&&s.metadata.hasPendingWrites);hours=(d&&d.days)||{};loadedH=true;render()},()=>{loadedH=true;render()}));
   unsubs.push(onSnapshot(collection(fs,'notes'),s=>{onNoteChanges(s);notesArr=s.docs.map(x=>({...x.data(),_id:x.id}));render();refreshNotesUI()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(fs,'log'),orderBy('at','desc'),limit(60)),s=>{logEntries=s.docs.map(x=>({...x.data(),_id:x.id}));updateLogBadge();if($('logDlg').open)renderLog()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(fs,'log'),orderBy('at','desc'),limit(60)),s=>{logEntries=s.docs.map(x=>({...x.data(),_id:x.id}));updateLogBadge();if($('logDlg').open)renderLog();if(view==='today'&&!$('vHome').hidden&&!nEdit)renderHome()},()=>{}));
   unsubs.push(onSnapshot(collection(fs,'members'),s=>{
     members=s.docs.map(x=>({...x.data(),_id:x.id})).sort((a,b)=>(a.created||0)-(b.created||0));
     onMemberChanges(s);updateWho();
@@ -2070,7 +2233,7 @@ function startData(){
 function lock(on){
   if(on){serverSeen=false;lastFromCache=false;lastPending=false;setOffline(false)}
   document.body.classList.toggle('locked',on);if(on)document.body.classList.remove('loading');$('login').hidden=!on;$('logout').hidden=on;$('whoBtn').hidden=on;if(on){setMenu(false);$('notes').innerHTML='';if($('logDlg').open)$('logDlg').close();if($('notesDlg').open)$('notesDlg').close();if($('discDlg').open)$('discDlg').close();$('logBadge').hidden=true;$('notesBadge').hidden=true;if($('whoDlg').open)$('whoDlg').close()}
-  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('vNotes').hidden=true;$('nFeed').innerHTML='';$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
+  if(on){$('state').hidden=true;$('vBoard').hidden=true;$('vPlan').hidden=true;$('vNotes').hidden=true;$('nFeed').innerHTML='';$('vHome').hidden=true;$('cols').innerHTML='';$('plan').innerHTML='';$('planDays').innerHTML='';$('loadRows').innerHTML='';$('members').innerHTML='';setSync('Låst');setTimeout(()=>$('lPw').focus(),50)}
 }
 $('login').onsubmit=async e=>{
   e.preventDefault();if(!auth)return;
